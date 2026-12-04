@@ -26,14 +26,16 @@ img{max-width:100%;border-radius:10px}
 footer{text-align:center;padding:22px;color:#e5c477;border-top:1px solid #b99750}
 .searchBox{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
 .searchBox input{flex:1;min-width:180px;padding:12px;border-radius:6px;border:1px solid #aaa;font-size:16px}
-.searchBox button,.videoBtn{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;text-decoration:none;cursor:pointer}
-.videoBtn{display:inline-block;margin-top:8px}
+.searchBox button,.videoBtn,.downloadBtn{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;text-decoration:none;cursor:pointer}
+.videoBtn,.downloadBtn{display:inline-block;margin-top:8px}
 .songTitle{color:#f0d38e}
 .dateBtn,.letterBtn{display:inline-block;padding:9px 12px;margin:4px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;cursor:pointer;font-size:15px}
 .dateBtn.active,.letterBtn.active{background:#fff0bd;outline:2px solid white}
 .letterBox{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
-.galleryImage{width:100%;height:auto;margin-top:8px}
 audio{width:100%;margin-top:10px}
+.galleryImage{width:100%;height:auto;max-height:650px;object-fit:contain;margin-top:8px}
+.datePicker{width:100%;padding:13px;margin:10px 0;border-radius:6px;border:1px solid #aaa;font-size:16px}
+.downloadBtn{margin:10px 5px 10px 0}
 </style>
 </head>
 
@@ -62,7 +64,25 @@ audio{width:100%;margin-top:10px}
 
 <section class="card" id="gallery">
 <h2>🖼️ దేవుని వాగ్దానం</h2>
-<div id="galleryDates"></div>
+
+<label for="galleryDate" style="display:block;margin-top:15px">
+వాగ్దానం తేదీ ఎంచుకోండి
+</label>
+
+<input
+type="date"
+id="galleryDate"
+class="datePicker"
+>
+
+<button class="dateBtn" id="showSelectedDate">
+వాగ్దానం చూడండి
+</button>
+
+<button class="dateBtn" id="showAllGallery">
+అన్ని ఫోటోలు
+</button>
+
 <div id="galleryList">లోడ్ అవుతోంది...</div>
 </section>
 
@@ -381,6 +401,13 @@ document.getElementById("videosList").textContent = "వీడియోలు �
 
 let allGallery = [];
 
+function formatDate(date) {
+if(!date) return "";
+const parts = date.split("-");
+if(parts.length !== 3) return date;
+return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
 function showGallery(date) {
 
 const list = document.getElementById("galleryList");
@@ -390,29 +417,36 @@ const photos = date === "all"
 : allGallery.filter(d => d.date === date);
 
 if(photos.length === 0) {
-list.textContent = "ఈ తేదీకి ఫోటోలు లేవు.";
+list.textContent = "ఈ తేదీకి వాగ్దానం ఫోటో లేదు.";
 return;
 }
 
 list.innerHTML = photos.map(d => {
 
 const url = String(d.imageUrl || "");
-const valid = /^https:\/\//i.test(url) &&
-!url.includes("example.com");
+const valid = isHttpsUrl(url);
 
 return `
 <div class="item">
 <h3>${safeText(d.title)}</h3>
-${d.date ? `<p>తేదీ: ${safeText(d.date)}</p>` : ""}
+
+${d.date ? `<p>తేదీ: ${safeText(formatDate(d.date))}</p>` : ""}
+
 ${valid ? `
 <img class="galleryImage"
 src="${safeText(url)}"
 alt="${safeText(d.title)}"
 loading="lazy">
-<p><a href="${safeText(url)}"
-target="_blank"
-rel="noopener">ఫోటో చూడండి</a></p>
-` : ""}
+
+<br>
+
+<button class="downloadBtn"
+type="button"
+data-download="${safeText(d.id)}">
+⬇ Download Photo
+</button>
+` : `<p>ఫోటో URL అందుబాటులో లేదు.</p>`}
+
 </div>
 `;
 
@@ -420,60 +454,98 @@ rel="noopener">ఫోటో చూడండి</a></p>
 
 }
 
+/* Download Photo */
+document.getElementById("galleryList").addEventListener("click", async event => {
+
+const button = event.target.closest("[data-download]");
+if(!button) return;
+
+const photo = allGallery.find(item => item.id === button.dataset.download);
+if(!photo || !isHttpsUrl(photo.imageUrl)) return;
+
+const originalText = button.textContent;
+button.textContent = "డౌన్‌లోడ్ అవుతోంది...";
+
+try {
+const response = await fetch(photo.imageUrl);
+
+if(!response.ok) {
+throw new Error("ఫోటో అందుబాటులో లేదు.");
+}
+
+const blob = await response.blob();
+const objectUrl = URL.createObjectURL(blob);
+
+const link = document.createElement("a");
+link.href = objectUrl;
+link.download = "Pentekostu-Vagdanam-" + (photo.date || "Photo") + ".jpg";
+
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+URL.revokeObjectURL(objectUrl);
+button.textContent = "Download పూర్తయింది";
+
+} catch(error) {
+console.error(error);
+button.textContent = originalText;
+
+/* Cross-origin download అనుమతి లేకపోతే ఫోటోను కొత్త ట్యాబ్‌లో తెరుస్తుంది */
+window.open(photo.imageUrl, "_blank", "noopener");
+alert("ఫోటో కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది. అక్కడ ఫోటోను తెరిచి Download లేదా Save Image ఎంచుకోండి.");
+}
+
+});
+
 async function loadGallery() {
 
-const datesBox = document.getElementById("galleryDates");
 const list = document.getElementById("galleryList");
 
 try {
 allGallery = await getCollection("gallery");
+
+allGallery.sort((a,b) =>
+String(b.date || "").localeCompare(String(a.date || ""))
+);
 
 if(allGallery.length === 0) {
 list.textContent = "ఇంకా ఫోటోలు జోడించబడలేదు.";
 return;
 }
 
-const dates = [...new Set(
-allGallery.map(d => d.date).filter(Boolean)
-)].sort().reverse();
+/* మొదట తాజా వాగ్దానం తేదీని ఎంచుకో */
+const latestDate = allGallery.find(item => item.date)?.date || "";
 
-datesBox.innerHTML = dates.map(date => `
-<button class="dateBtn" data-date="${safeText(date)}">
-${safeText(date)}
-</button>
-`).join("");
+document.getElementById("galleryDate").value = latestDate;
 
-datesBox.innerHTML += `
-<button class="dateBtn" data-date="all">
-అన్ని ఫోటోలు
-</button>
-`;
-
-datesBox.addEventListener("click", event => {
-const button = event.target.closest("[data-date]");
-if(!button) return;
-
-datesBox.querySelectorAll(".dateBtn").forEach(b =>
-b.classList.remove("active")
-);
-
-button.classList.add("active");
-showGallery(button.dataset.date);
-});
-
-if(dates.length > 0) {
-const first = datesBox.querySelector("[data-date]");
-first.classList.add("active");
-showGallery(dates[0]);
-} else {
-showGallery("all");
-}
+showGallery(latestDate || "all");
 
 } catch(error) {
 console.error(error);
 list.textContent = "గ్యాలరీ లోడ్ కాలేదు.";
 }
 }
+
+/* తేదీ ఎంచుకొని వాగ్దానం చూడటం */
+document.getElementById("showSelectedDate").addEventListener("click", () => {
+
+const selectedDate = document.getElementById("galleryDate").value;
+
+if(!selectedDate) {
+alert("దయచేసి తేదీ ఎంచుకోండి.");
+return;
+}
+
+showGallery(selectedDate);
+
+});
+
+/* అన్ని ఫోటోలు */
+document.getElementById("showAllGallery").addEventListener("click", () => {
+document.getElementById("galleryDate").value = "";
+showGallery("all");
+});
 
 /* START */
 
