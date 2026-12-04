@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -6,14 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word of God - Admin</title>
 <style>
-body{margin:0;padding:20px;background:#071a38;color:white;font-family:Arial}
-.container{max-width:600px;margin:auto}
-.card{background:#10294e;border:1px solid #d6ad55;border-radius:12px;padding:20px;margin:15px 0}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#071a38;color:white;font-family:Arial,sans-serif}
+.container{max-width:700px;margin:auto}
+.card{background:#10294e;border:1px solid #d6ad55;border-radius:12px;padding:18px;margin:15px 0}
 h1,h2{color:#e5c477}
-input,textarea,select{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border-radius:6px;border:1px solid #aaa}
-button{padding:12px 18px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;margin:6px 0}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #aaa;font-size:16px}
+button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;margin:5px 3px;cursor:pointer}
+.danger{background:#b94a48;color:white}
+.item{border-bottom:1px solid #647895;padding:12px 0}
+.item:last-child{border:0}
 .hidden{display:none}
-#status{color:#f0d38e}
+#status,#loginStatus{color:#f0d38e;overflow-wrap:anywhere}
+.small{font-size:14px;color:#ddd}
 </style>
 </head>
 <body>
@@ -29,9 +33,11 @@ button{padding:12px 18px;background:#d6ad55;color:#071a38;border:0;border-radius
 <p id="loginStatus"></p>
 </div>
 
-<div class="card hidden" id="dashboard">
+<div class="hidden" id="dashboard">
+
+<div class="card">
 <h2>Content Management</h2>
-<p>మీ వెబ్‌సైట్‌కు కొత్త సమాచారాన్ని జోడించండి.</p>
+<p>మీ వెబ్‌సైట్ సమాచారాన్ని జోడించండి లేదా మార్చండి.</p>
 
 <label>విభాగం ఎంచుకోండి</label>
 <select id="section">
@@ -45,125 +51,284 @@ button{padding:12px 18px;background:#d6ad55;color:#071a38;border:0;border-radius
 
 <input id="title" placeholder="శీర్షిక / Title">
 <textarea id="content" rows="4" placeholder="వివరాలు / Content"></textarea>
-<input id="reference" placeholder="బైబిల్ రిఫరెన్స్ (ఉదా: కీర్తనలు 23:1)">
-<input id="url" placeholder="YouTube URL (వీడియోలకు)">
-<input id="imageUrl" placeholder="Image URL (గ్యాలరీకి)">
+<input id="reference" placeholder="బైబిల్ రిఫరెన్స్">
+<input id="url" placeholder="YouTube URL">
+<input id="imageUrl" placeholder="Image URL">
 
 <button id="saveBtn">Save Content</button>
+<button id="cancelEditBtn" class="hidden">Cancel Edit</button>
 <button id="logoutBtn">Logout</button>
 <p id="status"></p>
+</div>
+
+<div class="card">
+<h2>Manage Existing Content</h2>
+<p>మీరు చూడాలనుకునే విభాగాన్ని ఎంచుకోండి.</p>
+<select id="listSection">
+<option value="verses">బైబిల్ వాక్యాలు</option>
+<option value="messages">సందేశాలు</option>
+<option value="prayers">ప్రార్థనలు</option>
+<option value="songs">పాటలు</option>
+<option value="videos">వీడియోలు</option>
+<option value="gallery">గ్యాలరీ</option>
+</select>
+<button id="refreshBtn">Refresh List</button>
+<div id="contentList">సమాచారం లోడ్ అవుతోంది...</div>
+</div>
+
 </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import {
- getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+getAuth, signInWithEmailAndPassword,
+onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 import {
- getFirestore, collection, addDoc, serverTimestamp
+getFirestore, collection, addDoc, getDocs,
+doc, updateDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
- authDomain: "word-of-god-c7d8a.firebaseapp.com",
- projectId: "word-of-god-c7d8a",
- storageBucket: "word-of-god-c7d8a.firebasestorage.app",
- messagingSenderId: "710905619226",
- appId: "1:710905619226:web:69e0b4285340dd759b42a3",
- measurementId: "G-BWMSWMGRSJ"
+apiKey: "AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
+authDomain: "word-of-god-c7d8a.firebaseapp.com",
+projectId: "word-of-god-c7d8a",
+storageBucket: "word-of-god-c7d8a.firebasestorage.app",
+messagingSenderId: "710905619226",
+appId: "1:710905619226:web:69e0b4285340dd759b42a3",
+measurementId: "G-BWMSWMGRSJ"
 };
+
+const ADMIN_UID = "mlFXZs2tdGfDrgFbsK2RlcHzE962";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const loginBox = document.getElementById("loginBox");
-const dashboard = document.getElementById("dashboard");
-const loginStatus = document.getElementById("loginStatus");
-const status = document.getElementById("status");
+const $ = id => document.getElementById(id);
 
-onAuthStateChanged(auth, user => {
- loginBox.classList.toggle("hidden", !!user);
- dashboard.classList.toggle("hidden", !user);
+let editingId = null;
+let editingSection = null;
+
+function safeText(value) {
+return String(value ?? "").replace(/[&<>"']/g, c => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function setStatus(message) {
+$("status").textContent = message;
+}
+
+function resetForm() {
+editingId = null;
+editingSection = null;
+$("title").value = "";
+$("content").value = "";
+$("reference").value = "";
+$("url").value = "";
+$("imageUrl").value = "";
+$("section").disabled = false;
+$("saveBtn").textContent = "Save Content";
+$("cancelEditBtn").classList.add("hidden");
+}
+
+onAuthStateChanged(auth, async user => {
+if (user && user.uid === ADMIN_UID) {
+$("loginBox").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+await loadList();
+} else {
+$("dashboard").classList.add("hidden");
+$("loginBox").classList.remove("hidden");
+if (user) {
+await signOut(auth);
+$("loginStatus").textContent = "ఈ ఖాతాకు Admin అనుమతి లేదు.";
+}
+}
 });
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
- loginStatus.textContent = "Login అవుతోంది...";
- try {
-  await signInWithEmailAndPassword(
-   auth,
-   document.getElementById("email").value.trim(),
-   document.getElementById("password").value
-  );
-  loginStatus.textContent = "Login విజయవంతమైంది.";
- } catch(error) {
-  loginStatus.textContent = "Login విఫలమైంది. Email లేదా Password తనిఖీ చేయండి.";
- }
+$("loginBtn").addEventListener("click", async () => {
+$("loginStatus").textContent = "Login అవుతోంది...";
+try {
+await signInWithEmailAndPassword(
+auth,
+$("email").value.trim(),
+$("password").value
+);
+$("loginStatus").textContent = "Login విజయవంతమైంది.";
+} catch(error) {
+console.error(error);
+$("loginStatus").textContent = "Login విఫలమైంది. Email లేదా Password తనిఖీ చేయండి.";
+}
 });
 
-document.getElementById("saveBtn").addEventListener("click", async () => {
- const section = document.getElementById("section").value;
- const title = document.getElementById("title").value.trim();
- const content = document.getElementById("content").value.trim();
- const reference = document.getElementById("reference").value.trim();
- const url = document.getElementById("url").value.trim();
- const imageUrl = document.getElementById("imageUrl").value.trim();
+function makeData(section) {
+const title = $("title").value.trim();
+const content = $("content").value.trim();
+const reference = $("reference").value.trim();
+const url = $("url").value.trim();
+const imageUrl = $("imageUrl").value.trim();
 
- if (!auth.currentUser) {
-  status.textContent = "ముందుగా Admin Login చేయండి.";
-  return;
- }
+if (section === "verses") {
+if (!content || !reference) throw Error("వాక్యం మరియు రిఫరెన్స్ నమోదు చేయండి.");
+return {text:content, reference};
+}
 
- if (!title && section !== "verses") {
-  status.textContent = "శీర్షిక నమోదు చేయండి.";
-  return;
- }
+if (!title) throw Error("శీర్షిక నమోదు చేయండి.");
 
- let data = {createdAt: serverTimestamp()};
+if (section === "songs") {
+return {title, lyrics:content};
+}
 
- if (section === "verses") {
-  if (!content || !reference) {
-   status.textContent = "వాక్యం మరియు రిఫరెన్స్ నమోదు చేయండి.";
-   return;
-  }
-  data = {...data, text: content, reference};
- } else if (section === "songs") {
-  data = {...data, title, lyrics: content};
- } else if (section === "videos") {
-  if (!url.startsWith("https://")) {
-   status.textContent = "సరైన HTTPS వీడియో లింక్ ఇవ్వండి.";
-   return;
-  }
-  data = {...data, title, url};
- } else if (section === "gallery") {
-  if (!imageUrl.startsWith("https://")) {
-   status.textContent = "సరైన HTTPS Image URL ఇవ్వండి.";
-   return;
-  }
-  data = {...data, title, imageUrl};
- } else {
-  data = {...data, title, content};
- }
+if (section === "videos") {
+if (!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url))
+throw Error("సరైన YouTube URL నమోదు చేయండి.");
+return {title, url};
+}
 
- status.textContent = "సేవ్ అవుతోంది...";
- try {
-  await addDoc(collection(db, section), data);
-  status.textContent = "విజయవంతంగా సేవ్ అయింది!";
-  document.getElementById("title").value = "";
-  document.getElementById("content").value = "";
-  document.getElementById("reference").value = "";
-  document.getElementById("url").value = "";
-  document.getElementById("imageUrl").value = "";
- } catch(error) {
-  console.error(error);
-  status.textContent = "సేవ్ కాలేదు. Admin UID మరియు Rules తనిఖీ చేయాలి.";
- }
+if (section === "gallery") {
+if (!/^https:\/\//i.test(imageUrl) || imageUrl.includes("example.com"))
+throw Error("సరైన Image URL నమోదు చేయండి.");
+return {title, imageUrl};
+}
+
+return {title, content};
+}
+
+$("saveBtn").addEventListener("click", async () => {
+if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+setStatus("Admin Login అవసరం.");
+return;
+}
+
+const section = editingSection || $("section").value;
+
+try {
+const data = makeData(section);
+setStatus("సేవ్ అవుతోంది...");
+
+if (editingId) {
+await updateDoc(doc(db, section, editingId), {
+...data,
+updatedAt: serverTimestamp()
+});
+setStatus("మార్పులు విజయవంతంగా సేవ్ అయ్యాయి!");
+} else {
+await addDoc(collection(db, section), {
+...data,
+createdAt: serverTimestamp()
+});
+setStatus("విజయవంతంగా సేవ్ అయింది!");
+}
+
+$("listSection").value = section;
+resetForm();
+await loadList();
+} catch(error) {
+console.error(error);
+setStatus(error.message || "సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.");
+}
 });
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
- await signOut(auth);
- status.textContent = "Logout అయ్యారు.";
+$("cancelEditBtn").addEventListener("click", () => {
+resetForm();
+setStatus("Edit రద్దు చేయబడింది.");
+});
+
+async function loadList() {
+if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) return;
+
+const section = $("listSection").value;
+const list = $("contentList");
+list.textContent = "లోడ్ అవుతోంది...";
+
+try {
+const snapshot = await getDocs(collection(db, section));
+
+if (snapshot.empty) {
+list.textContent = "ఈ విభాగంలో సమాచారం లేదు.";
+return;
+}
+
+list.innerHTML = snapshot.docs.map(item => {
+const d = item.data();
+const heading = d.title || d.reference || "బైబిల్ వాక్యం";
+const detail = d.text || d.content || d.lyrics || d.url || d.imageUrl || "";
+
+return `<div class="item">
+<strong>${safeText(heading)}</strong>
+<p>${safeText(detail)}</p>
+<p class="small">Document ID: ${safeText(item.id)}</p>
+<button data-edit="${safeText(item.id)}">Edit</button>
+<button class="danger" data-delete="${safeText(item.id)}">Delete</button>
+</div>`;
+}).join("");
+
+} catch(error) {
+console.error(error);
+list.textContent = "సమాచారం లోడ్ కాలేదు.";
+}
+}
+
+$("contentList").addEventListener("click", async event => {
+const editId = event.target.dataset.edit;
+const deleteId = event.target.dataset.delete;
+const section = $("listSection").value;
+
+if (editId) {
+try {
+const snapshot = await getDocs(collection(db, section));
+const found = snapshot.docs.find(item => item.id === editId);
+if (!found) return;
+
+const d = found.data();
+editingId = editId;
+editingSection = section;
+$("section").value = section;
+$("section").disabled = true;
+
+$("title").value = d.title || "";
+$("content").value = d.text || d.content || d.lyrics || "";
+$("reference").value = d.reference || "";
+$("url").value = d.url || "";
+$("imageUrl").value = d.imageUrl || "";
+
+$("saveBtn").textContent = "Update Content";
+$("cancelEditBtn").classList.remove("hidden");
+setStatus("సమాచారాన్ని మార్చి Update Content నొక్కండి.");
+window.scrollTo({top:0, behavior:"smooth"});
+} catch(error) {
+console.error(error);
+setStatus("సమాచారం తెరవలేకపోయాం.");
+}
+}
+
+if (deleteId) {
+if (!confirm("ఈ సమాచారాన్ని శాశ్వతంగా తొలగించాలా?")) return;
+
+try {
+await deleteDoc(doc(db, section, deleteId));
+setStatus("సమాచారం తొలగించబడింది.");
+await loadList();
+} catch(error) {
+console.error(error);
+setStatus("తొలగించలేకపోయాం.");
+}
+}
+});
+
+$("listSection").addEventListener("change", loadList);
+$("refreshBtn").addEventListener("click", loadList);
+
+$("logoutBtn").addEventListener("click", async () => {
+resetForm();
+await signOut(auth);
+$("loginStatus").textContent = "Logout అయ్యారు.";
 });
 </script>
 </body>
