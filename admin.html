@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="te">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Word of God - Admin</title>
+<title>PENTEKOSTU MINISTRIES OFFICIAL CHP - Admin</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px;background:#071a38;color:white;font-family:Arial,sans-serif}
@@ -13,6 +14,7 @@ h1,h2{color:#e5c477}
 input,textarea,select{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #aaa;font-size:16px}
 button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;margin:5px 3px;cursor:pointer}
 .danger{background:#b94a48;color:white}
+.secondary{background:#56799f;color:white}
 .item{border-bottom:1px solid #647895;padding:12px 0}
 .item:last-child{border:0}
 .hidden{display:none}
@@ -22,7 +24,7 @@ button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius
 </head>
 <body>
 <div class="container">
-<h1>WORD OF GOD</h1>
+<h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
 <h2>Admin Dashboard</h2>
 
 <div class="card" id="loginBox">
@@ -41,22 +43,46 @@ button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius
 
 <label>విభాగం ఎంచుకోండి</label>
 <select id="section">
+<option value="gallery">దేవుని వాగ్దానం</option>
+<option value="songs">పాటలు</option>
+<option value="videos">వీడియోలు</option>
 <option value="verses">బైబిల్ వాక్యాలు</option>
 <option value="messages">సందేశాలు</option>
 <option value="prayers">ప్రార్థనలు</option>
-<option value="songs">పాటలు</option>
-<option value="videos">వీడియోలు</option>
-<option value="gallery">గ్యాలరీ</option>
 </select>
 
-<input id="title" placeholder="శీర్షిక / Title">
-<textarea id="content" rows="4" placeholder="వివరాలు / Content"></textarea>
-<input id="reference" placeholder="బైబిల్ రిఫరెన్స్">
-<input id="url" placeholder="YouTube URL">
-<input id="imageUrl" placeholder="Image URL">
+<div id="titleGroup">
+<label>శీర్షిక / Title</label>
+<input id="title" placeholder="శీర్షిక">
+</div>
+
+<div id="dateGroup">
+<label>తేదీ / Date</label>
+<input id="date" type="date">
+</div>
+
+<div id="contentGroup">
+<label>వివరాలు / పాటల సాహిత్యం</label>
+<textarea id="content" rows="5" placeholder="వివరాలు / Content"></textarea>
+</div>
+
+<div id="referenceGroup">
+<label>బైబిల్ రిఫరెన్స్</label>
+<input id="reference" placeholder="ఉదా: కీర్తనలు 23:1">
+</div>
+
+<div id="urlGroup">
+<label>YouTube URL</label>
+<input id="url" type="url" placeholder="https://www.youtube.com/...">
+</div>
+
+<div id="imageGroup">
+<label>Photo Image URL</label>
+<input id="imageUrl" type="url" placeholder="https://...">
+</div>
 
 <button id="saveBtn">Save Content</button>
-<button id="cancelEditBtn" class="hidden">Cancel Edit</button>
+<button id="cancelEditBtn" class="secondary hidden">Cancel Edit</button>
 <button id="logoutBtn">Logout</button>
 <p id="status"></p>
 </div>
@@ -65,12 +91,12 @@ button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius
 <h2>Manage Existing Content</h2>
 <p>మీరు చూడాలనుకునే విభాగాన్ని ఎంచుకోండి.</p>
 <select id="listSection">
+<option value="gallery">దేవుని వాగ్దానం</option>
+<option value="songs">పాటలు</option>
+<option value="videos">వీడియోలు</option>
 <option value="verses">బైబిల్ వాక్యాలు</option>
 <option value="messages">సందేశాలు</option>
 <option value="prayers">ప్రార్థనలు</option>
-<option value="songs">పాటలు</option>
-<option value="videos">వీడియోలు</option>
-<option value="gallery">గ్యాలరీ</option>
 </select>
 <button id="refreshBtn">Refresh List</button>
 <div id="contentList">సమాచారం లోడ్ అవుతోంది...</div>
@@ -124,10 +150,28 @@ function setStatus(message) {
 $("status").textContent = message;
 }
 
+function updateFields() {
+const section = $("section").value;
+
+$("dateGroup").classList.toggle("hidden", section !== "gallery");
+$("imageGroup").classList.toggle("hidden", section !== "gallery");
+$("urlGroup").classList.toggle("hidden", section !== "videos");
+$("referenceGroup").classList.toggle("hidden", section !== "verses");
+$("contentGroup").classList.toggle(
+"hidden",
+section === "gallery" || section === "videos"
+);
+$("titleGroup").classList.toggle("hidden", section === "verses");
+}
+
+$("section").addEventListener("change", updateFields);
+updateFields();
+
 function resetForm() {
 editingId = null;
 editingSection = null;
 $("title").value = "";
+$("date").value = "";
 $("content").value = "";
 $("reference").value = "";
 $("url").value = "";
@@ -135,6 +179,7 @@ $("imageUrl").value = "";
 $("section").disabled = false;
 $("saveBtn").textContent = "Save Content";
 $("cancelEditBtn").classList.add("hidden");
+updateFields();
 }
 
 onAuthStateChanged(auth, async user => {
@@ -173,15 +218,18 @@ const content = $("content").value.trim();
 const reference = $("reference").value.trim();
 const url = $("url").value.trim();
 const imageUrl = $("imageUrl").value.trim();
+const date = $("date").value;
 
 if (section === "verses") {
-if (!content || !reference) throw Error("వాక్యం మరియు రిఫరెన్స్ నమోదు చేయండి.");
+if (!content || !reference)
+throw Error("వాక్యం మరియు రిఫరెన్స్ నమోదు చేయండి.");
 return {text:content, reference};
 }
 
 if (!title) throw Error("శీర్షిక నమోదు చేయండి.");
 
 if (section === "songs") {
+if (!content) throw Error("పాటల సాహిత్యం నమోదు చేయండి.");
 return {title, lyrics:content};
 }
 
@@ -192,11 +240,16 @@ return {title, url};
 }
 
 if (section === "gallery") {
+if (!date)
+throw Error("ఫోటో తేదీ తప్పనిసరిగా నమోదు చేయండి.");
+
 if (!/^https:\/\//i.test(imageUrl) || imageUrl.includes("example.com"))
-throw Error("సరైన Image URL నమోదు చేయండి.");
-return {title, imageUrl};
+throw Error("సరైన HTTPS Image URL నమోదు చేయండి.");
+
+return {title, date, imageUrl};
 }
 
+if (!content) throw Error("వివరాలు నమోదు చేయండి.");
 return {title, content};
 }
 
@@ -229,15 +282,11 @@ setStatus("విజయవంతంగా సేవ్ అయింది!");
 $("listSection").value = section;
 resetForm();
 await loadList();
+
 } catch(error) {
 console.error(error);
 setStatus(error.message || "సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.");
 }
-});
-
-$("cancelEditBtn").addEventListener("click", () => {
-resetForm();
-setStatus("Edit రద్దు చేయబడింది.");
 });
 
 async function loadList() {
@@ -262,8 +311,10 @@ const detail = d.text || d.content || d.lyrics || d.url || d.imageUrl || "";
 
 return `<div class="item">
 <strong>${safeText(heading)}</strong>
+${d.date ? `<p>తేదీ: ${safeText(d.date)}</p>` : ""}
 <p>${safeText(detail)}</p>
 <p class="small">Document ID: ${safeText(item.id)}</p>
+<button data-view="${safeText(item.id)}">View</button>
 <button data-edit="${safeText(item.id)}">Edit</button>
 <button class="danger" data-delete="${safeText(item.id)}">Delete</button>
 </div>`;
@@ -276,32 +327,48 @@ list.textContent = "సమాచారం లోడ్ కాలేదు.";
 }
 
 $("contentList").addEventListener("click", async event => {
+const viewId = event.target.dataset.view;
 const editId = event.target.dataset.edit;
 const deleteId = event.target.dataset.delete;
 const section = $("listSection").value;
 
-if (editId) {
+if (viewId || editId) {
 try {
 const snapshot = await getDocs(collection(db, section));
-const found = snapshot.docs.find(item => item.id === editId);
+const found = snapshot.docs.find(item => item.id === (viewId || editId));
 if (!found) return;
 
 const d = found.data();
+
+if (viewId) {
+alert(
+"శీర్షిక: " + (d.title || "") +
+"\nతేదీ: " + (d.date || "") +
+"\nవివరాలు: " + (d.text || d.content || d.lyrics || "") +
+"\nరిఫరెన్స్: " + (d.reference || "") +
+"\nURL: " + (d.url || d.imageUrl || "")
+);
+return;
+}
+
 editingId = editId;
 editingSection = section;
 $("section").value = section;
 $("section").disabled = true;
 
 $("title").value = d.title || "";
+$("date").value = d.date || "";
 $("content").value = d.text || d.content || d.lyrics || "";
 $("reference").value = d.reference || "";
 $("url").value = d.url || "";
 $("imageUrl").value = d.imageUrl || "";
 
+updateFields();
 $("saveBtn").textContent = "Update Content";
 $("cancelEditBtn").classList.remove("hidden");
 setStatus("సమాచారాన్ని మార్చి Update Content నొక్కండి.");
 window.scrollTo({top:0, behavior:"smooth"});
+
 } catch(error) {
 console.error(error);
 setStatus("సమాచారం తెరవలేకపోయాం.");
@@ -324,6 +391,11 @@ setStatus("తొలగించలేకపోయాం.");
 
 $("listSection").addEventListener("change", loadList);
 $("refreshBtn").addEventListener("click", loadList);
+
+$("cancelEditBtn").addEventListener("click", () => {
+resetForm();
+setStatus("Edit రద్దు చేయబడింది.");
+});
 
 $("logoutBtn").addEventListener("click", async () => {
 resetForm();
