@@ -47,9 +47,6 @@ label{display:block;margin-top:10px}
 <option value="gallery">దేవుని వాగ్దానం</option>
 <option value="songs">పాటలు</option>
 <option value="videos">వీడియోలు</option>
-<option value="verses">బైబిల్ వాక్యాలు</option>
-<option value="messages">సందేశాలు</option>
-<option value="prayers">ప్రార్థనలు</option>
 </select>
 
 <div id="titleGroup">
@@ -63,13 +60,8 @@ label{display:block;margin-top:10px}
 </div>
 
 <div id="contentGroup">
-<label>వివరాలు / పాటల సాహిత్యం</label>
-<textarea id="content" rows="5" placeholder="వివరాలు / Content"></textarea>
-</div>
-
-<div id="referenceGroup">
-<label>బైబిల్ రిఫరెన్స్</label>
-<input id="reference" placeholder="ఉదా: కీర్తనలు 23:1">
+<label>పాటల సాహిత్యం</label>
+<textarea id="content" rows="8" placeholder="పాటల సాహిత్యం నమోదు చేయండి. ప్రతి చరణాన్ని కొత్త పేరాలో నమోదు చేయండి."></textarea>
 </div>
 
 <div id="urlGroup">
@@ -107,9 +99,6 @@ label{display:block;margin-top:10px}
 <option value="gallery">దేవుని వాగ్దానం</option>
 <option value="songs">పాటలు</option>
 <option value="videos">వీడియోలు</option>
-<option value="verses">బైబిల్ వాక్యాలు</option>
-<option value="messages">సందేశాలు</option>
-<option value="prayers">ప్రార్థనలు</option>
 </select>
 
 <button id="refreshBtn">Refresh List</button>
@@ -196,14 +185,10 @@ $("urlGroup").classList.toggle("hidden", section !== "videos");
 $("audioGroup").classList.toggle("hidden", section !== "songs");
 $("songVideoGroup").classList.toggle("hidden", section !== "songs");
 
-$("referenceGroup").classList.toggle("hidden", section !== "verses");
-
 $("contentGroup").classList.toggle(
 "hidden",
-section === "gallery" || section === "videos"
+section !== "songs"
 );
-
-$("titleGroup").classList.toggle("hidden", section === "verses");
 }
 
 $("section").addEventListener("change", updateFields);
@@ -216,7 +201,6 @@ editingSection = null;
 $("title").value = "";
 $("date").value = "";
 $("content").value = "";
-$("reference").value = "";
 $("url").value = "";
 $("audioUrl").value = "";
 $("songVideoUrl").value = "";
@@ -265,19 +249,11 @@ $("loginStatus").textContent =
 function makeData(section) {
 const title = $("title").value.trim();
 const content = $("content").value.trim();
-const reference = $("reference").value.trim();
 const url = $("url").value.trim();
 const audioUrl = $("audioUrl").value.trim();
 const songVideoUrl = $("songVideoUrl").value.trim();
 const imageUrl = $("imageUrl").value.trim();
 const date = $("date").value;
-
-if (section === "verses") {
-if (!content || !reference)
-throw Error("వాక్యం మరియు రిఫరెన్స్ నమోదు చేయండి.");
-
-return {text:content, reference};
-}
 
 if (!title)
 throw Error("శీర్షిక నమోదు చేయండి.");
@@ -317,10 +293,7 @@ throw Error("సరైన HTTPS Image URL నమోదు చేయండి.");
 return {title, date, imageUrl};
 }
 
-if (!content)
-throw Error("వివరాలు నమోదు చేయండి.");
-
-return {title, content};
+throw Error("సరైన విభాగాన్ని ఎంచుకోండి.");
 }
 
 $("saveBtn").addEventListener("click", async () => {
@@ -377,18 +350,19 @@ return;
 
 list.innerHTML = snapshot.docs.map(item => {
 const d = item.data();
-const heading = d.title || d.reference || "బైబిల్ వాక్యం";
+const heading = d.title || "శీర్షిక లేదు";
 
 const detail =
-d.text || d.content || d.lyrics || d.url || d.imageUrl || "";
+d.content || d.lyrics || d.url || d.imageUrl || "";
 
 return `<div class="item">
 <strong>${safeText(heading)}</strong>
 ${d.date ? `<p>తేదీ: ${safeText(d.date)}</p>` : ""}
-<p>${safeText(detail)}</p>
+<p style="white-space:pre-wrap">${safeText(detail)}</p>
 ${d.audioUrl ? `<p>ఆడియో: ${safeText(d.audioUrl)}</p>` : ""}
 ${d.songVideoUrl ? `<p>పాట వీడియో: ${safeText(d.songVideoUrl)}</p>` : ""}
 ${d.url ? `<p>వీడియో URL: ${safeText(d.url)}</p>` : ""}
+${d.imageUrl ? `<p>ఫోటో URL: ${safeText(d.imageUrl)}</p>` : ""}
 <p class="small">Document ID: ${safeText(item.id)}</p>
 <button data-view="${safeText(item.id)}">View</button>
 <button data-edit="${safeText(item.id)}">Edit</button>
@@ -424,8 +398,7 @@ if (viewId) {
 alert(
 "శీర్షిక: " + (d.title || "") +
 "\nతేదీ: " + (d.date || "") +
-"\nవివరాలు: " + (d.text || d.content || d.lyrics || "") +
-"\nరిఫరెన్స్: " + (d.reference || "") +
+"\nవివరాలు: " + (d.content || d.lyrics || "") +
 "\nఆడియో URL: " + (d.audioUrl || "") +
 "\nపాట వీడియో URL: " + (d.songVideoUrl || "") +
 "\nవీడియో URL: " + (d.url || "") +
@@ -442,8 +415,7 @@ $("section").disabled = true;
 
 $("title").value = d.title || "";
 $("date").value = d.date || "";
-$("content").value = d.text || d.content || d.lyrics || "";
-$("reference").value = d.reference || "";
+$("content").value = d.content || d.lyrics || "";
 $("url").value = d.url || "";
 $("audioUrl").value = d.audioUrl || "";
 $("songVideoUrl").value = d.songVideoUrl || "";
