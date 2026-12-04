@@ -16,14 +16,15 @@ button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius
 .danger{background:#b94a48;color:white}
 .secondary{background:#56799f;color:white}
 .item{border-bottom:1px solid #647895;padding:12px 0}
-.item:last-child{border:0}
 .hidden{display:none}
 #status,#loginStatus{color:#f0d38e;overflow-wrap:anywhere}
 .small{font-size:14px;color:#ddd}
+label{display:block;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="container">
+
 <h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
 <h2>Admin Dashboard</h2>
 
@@ -72,8 +73,19 @@ button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius
 </div>
 
 <div id="urlGroup">
-<label>YouTube URL</label>
+<label>YouTube Video URL</label>
 <input id="url" type="url" placeholder="https://www.youtube.com/...">
+</div>
+
+<div id="audioGroup" class="hidden">
+<label>పాట ఆడియో URL (ఐచ్ఛికం)</label>
+<input id="audioUrl" type="url" placeholder="https://...mp3">
+<p class="small">నేరుగా ప్లే అయ్యే HTTPS ఆడియో లింక్ ఇవ్వండి.</p>
+</div>
+
+<div id="songVideoGroup" class="hidden">
+<label>పాట వీడియో URL (ఐచ్ఛికం)</label>
+<input id="songVideoUrl" type="url" placeholder="https://www.youtube.com/...">
 </div>
 
 <div id="imageGroup">
@@ -90,6 +102,7 @@ button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius
 <div class="card">
 <h2>Manage Existing Content</h2>
 <p>మీరు చూడాలనుకునే విభాగాన్ని ఎంచుకోండి.</p>
+
 <select id="listSection">
 <option value="gallery">దేవుని వాగ్దానం</option>
 <option value="songs">పాటలు</option>
@@ -98,6 +111,7 @@ button{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius
 <option value="messages">సందేశాలు</option>
 <option value="prayers">ప్రార్థనలు</option>
 </select>
+
 <button id="refreshBtn">Refresh List</button>
 <div id="contentList">సమాచారం లోడ్ అవుతోంది...</div>
 </div>
@@ -141,8 +155,11 @@ let editingSection = null;
 
 function safeText(value) {
 return String(value ?? "").replace(/[&<>"']/g, c => ({
-"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
 }[c]));
 }
 
@@ -150,17 +167,42 @@ function setStatus(message) {
 $("status").textContent = message;
 }
 
+function isHttpsUrl(value) {
+try {
+const u = new URL(value);
+return u.protocol === "https:";
+} catch {
+return false;
+}
+}
+
+function isYouTubeUrl(value) {
+try {
+const u = new URL(value);
+return u.protocol === "https:" &&
+["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be"].includes(u.hostname);
+} catch {
+return false;
+}
+}
+
 function updateFields() {
 const section = $("section").value;
 
 $("dateGroup").classList.toggle("hidden", section !== "gallery");
 $("imageGroup").classList.toggle("hidden", section !== "gallery");
+
 $("urlGroup").classList.toggle("hidden", section !== "videos");
+$("audioGroup").classList.toggle("hidden", section !== "songs");
+$("songVideoGroup").classList.toggle("hidden", section !== "songs");
+
 $("referenceGroup").classList.toggle("hidden", section !== "verses");
+
 $("contentGroup").classList.toggle(
 "hidden",
 section === "gallery" || section === "videos"
 );
+
 $("titleGroup").classList.toggle("hidden", section === "verses");
 }
 
@@ -170,15 +212,20 @@ updateFields();
 function resetForm() {
 editingId = null;
 editingSection = null;
+
 $("title").value = "";
 $("date").value = "";
 $("content").value = "";
 $("reference").value = "";
 $("url").value = "";
+$("audioUrl").value = "";
+$("songVideoUrl").value = "";
 $("imageUrl").value = "";
+
 $("section").disabled = false;
 $("saveBtn").textContent = "Save Content";
 $("cancelEditBtn").classList.add("hidden");
+
 updateFields();
 }
 
@@ -190,6 +237,7 @@ await loadList();
 } else {
 $("dashboard").classList.add("hidden");
 $("loginBox").classList.remove("hidden");
+
 if (user) {
 await signOut(auth);
 $("loginStatus").textContent = "ఈ ఖాతాకు Admin అనుమతి లేదు.";
@@ -199,6 +247,7 @@ $("loginStatus").textContent = "ఈ ఖాతాకు Admin అనుమతి 
 
 $("loginBtn").addEventListener("click", async () => {
 $("loginStatus").textContent = "Login అవుతోంది...";
+
 try {
 await signInWithEmailAndPassword(
 auth,
@@ -208,7 +257,8 @@ $("password").value
 $("loginStatus").textContent = "Login విజయవంతమైంది.";
 } catch(error) {
 console.error(error);
-$("loginStatus").textContent = "Login విఫలమైంది. Email లేదా Password తనిఖీ చేయండి.";
+$("loginStatus").textContent =
+"Login విఫలమైంది. Email లేదా Password తనిఖీ చేయండి.";
 }
 });
 
@@ -217,25 +267,43 @@ const title = $("title").value.trim();
 const content = $("content").value.trim();
 const reference = $("reference").value.trim();
 const url = $("url").value.trim();
+const audioUrl = $("audioUrl").value.trim();
+const songVideoUrl = $("songVideoUrl").value.trim();
 const imageUrl = $("imageUrl").value.trim();
 const date = $("date").value;
 
 if (section === "verses") {
 if (!content || !reference)
 throw Error("వాక్యం మరియు రిఫరెన్స్ నమోదు చేయండి.");
+
 return {text:content, reference};
 }
 
-if (!title) throw Error("శీర్షిక నమోదు చేయండి.");
+if (!title)
+throw Error("శీర్షిక నమోదు చేయండి.");
 
 if (section === "songs") {
-if (!content) throw Error("పాటల సాహిత్యం నమోదు చేయండి.");
-return {title, lyrics:content};
+if (!content)
+throw Error("పాటల సాహిత్యం నమోదు చేయండి.");
+
+if (audioUrl && !isHttpsUrl(audioUrl))
+throw Error("సరైన HTTPS ఆడియో URL ఇవ్వండి.");
+
+if (songVideoUrl && !isYouTubeUrl(songVideoUrl))
+throw Error("సరైన YouTube పాట వీడియో URL ఇవ్వండి.");
+
+return {
+title,
+lyrics:content,
+audioUrl,
+songVideoUrl
+};
 }
 
 if (section === "videos") {
-if (!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url))
+if (!isYouTubeUrl(url))
 throw Error("సరైన YouTube URL నమోదు చేయండి.");
+
 return {title, url};
 }
 
@@ -243,13 +311,15 @@ if (section === "gallery") {
 if (!date)
 throw Error("ఫోటో తేదీ తప్పనిసరిగా నమోదు చేయండి.");
 
-if (!/^https:\/\//i.test(imageUrl) || imageUrl.includes("example.com"))
+if (!isHttpsUrl(imageUrl) || imageUrl.includes("example.com"))
 throw Error("సరైన HTTPS Image URL నమోదు చేయండి.");
 
 return {title, date, imageUrl};
 }
 
-if (!content) throw Error("వివరాలు నమోదు చేయండి.");
+if (!content)
+throw Error("వివరాలు నమోదు చేయండి.");
+
 return {title, content};
 }
 
@@ -294,6 +364,7 @@ if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) return;
 
 const section = $("listSection").value;
 const list = $("contentList");
+
 list.textContent = "లోడ్ అవుతోంది...";
 
 try {
@@ -307,12 +378,17 @@ return;
 list.innerHTML = snapshot.docs.map(item => {
 const d = item.data();
 const heading = d.title || d.reference || "బైబిల్ వాక్యం";
-const detail = d.text || d.content || d.lyrics || d.url || d.imageUrl || "";
+
+const detail =
+d.text || d.content || d.lyrics || d.url || d.imageUrl || "";
 
 return `<div class="item">
 <strong>${safeText(heading)}</strong>
 ${d.date ? `<p>తేదీ: ${safeText(d.date)}</p>` : ""}
 <p>${safeText(detail)}</p>
+${d.audioUrl ? `<p>ఆడియో: ${safeText(d.audioUrl)}</p>` : ""}
+${d.songVideoUrl ? `<p>పాట వీడియో: ${safeText(d.songVideoUrl)}</p>` : ""}
+${d.url ? `<p>వీడియో URL: ${safeText(d.url)}</p>` : ""}
 <p class="small">Document ID: ${safeText(item.id)}</p>
 <button data-view="${safeText(item.id)}">View</button>
 <button data-edit="${safeText(item.id)}">Edit</button>
@@ -335,7 +411,11 @@ const section = $("listSection").value;
 if (viewId || editId) {
 try {
 const snapshot = await getDocs(collection(db, section));
-const found = snapshot.docs.find(item => item.id === (viewId || editId));
+
+const found = snapshot.docs.find(
+item => item.id === (viewId || editId)
+);
+
 if (!found) return;
 
 const d = found.data();
@@ -346,13 +426,17 @@ alert(
 "\nతేదీ: " + (d.date || "") +
 "\nవివరాలు: " + (d.text || d.content || d.lyrics || "") +
 "\nరిఫరెన్స్: " + (d.reference || "") +
-"\nURL: " + (d.url || d.imageUrl || "")
+"\nఆడియో URL: " + (d.audioUrl || "") +
+"\nపాట వీడియో URL: " + (d.songVideoUrl || "") +
+"\nవీడియో URL: " + (d.url || "") +
+"\nఫోటో URL: " + (d.imageUrl || "")
 );
 return;
 }
 
 editingId = editId;
 editingSection = section;
+
 $("section").value = section;
 $("section").disabled = true;
 
@@ -361,12 +445,17 @@ $("date").value = d.date || "";
 $("content").value = d.text || d.content || d.lyrics || "";
 $("reference").value = d.reference || "";
 $("url").value = d.url || "";
+$("audioUrl").value = d.audioUrl || "";
+$("songVideoUrl").value = d.songVideoUrl || "";
 $("imageUrl").value = d.imageUrl || "";
 
 updateFields();
+
 $("saveBtn").textContent = "Update Content";
 $("cancelEditBtn").classList.remove("hidden");
+
 setStatus("సమాచారాన్ని మార్చి Update Content నొక్కండి.");
+
 window.scrollTo({top:0, behavior:"smooth"});
 
 } catch(error) {
