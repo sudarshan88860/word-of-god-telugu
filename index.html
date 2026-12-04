@@ -29,9 +29,11 @@ footer{text-align:center;padding:22px;color:#e5c477;border-top:1px solid #b99750
 .searchBox button,.videoBtn{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;text-decoration:none;cursor:pointer}
 .videoBtn{display:inline-block;margin-top:8px}
 .songTitle{color:#f0d38e}
-.dateBtn{display:inline-block;padding:10px 14px;margin:5px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
-.dateBtn.active{background:#fff0bd}
+.dateBtn,.letterBtn{display:inline-block;padding:9px 12px;margin:4px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;cursor:pointer;font-size:15px}
+.dateBtn.active,.letterBtn.active{background:#fff0bd;outline:2px solid white}
+.letterBox{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
 .galleryImage{width:100%;height:auto;margin-top:8px}
+audio{width:100%;margin-top:10px}
 </style>
 </head>
 
@@ -73,12 +75,20 @@ footer{text-align:center;padding:22px;color:#e5c477;border-top:1px solid #b99750
 <button id="clearSearch">Clear</button>
 </div>
 
+<h3>తెలుగు అక్షరాల ద్వారా పాటలు ఎంచుకోండి</h3>
+<div class="letterBox" id="songLetters"></div>
+
 <p id="songCount" class="status"></p>
 <div id="songsList">పాటలు లోడ్ అవుతున్నాయి...</div>
 </section>
 
 <section class="card" id="videos">
 <h2>🎬 క్రైస్తవ వీడియోలు</h2>
+
+<h3>తెలుగు అక్షరాల ద్వారా వీడియోలు ఎంచుకోండి</h3>
+<div class="letterBox" id="videoLetters"></div>
+
+<p id="videoCount" class="status"></p>
 <div id="videosList">లోడ్ అవుతోంది...</div>
 </section>
 
@@ -131,6 +141,14 @@ return false;
 }
 }
 
+function isHttpsUrl(value) {
+try {
+return new URL(value).protocol === "https:";
+} catch {
+return false;
+}
+}
+
 async function getCollection(name) {
 const snapshot = await getDocs(collection(db,name));
 return snapshot.docs.map(doc => ({
@@ -139,9 +157,55 @@ id:doc.id,
 }));
 }
 
+/* తెలుగు అక్షరాలు */
+
+const teluguLetters = [
+"అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ",
+"ఎ","ఏ","ఐ","ఒ","ఓ","ఔ",
+"క","ఖ","గ","ఘ","ఙ",
+"చ","ఛ","జ","ఝ","ఞ",
+"ట","ఠ","డ","ఢ","ణ",
+"త","థ","ద","ధ","న",
+"ప","ఫ","బ","భ","మ",
+"య","ర","ల","వ","శ","ష","స","హ","ళ","క్ష","ఱ"
+];
+
+function createLetterButtons(containerId, type) {
+const box = document.getElementById(containerId);
+
+box.innerHTML = `
+<button class="letterBtn active" data-letter="all">
+అన్ని ${type === "song" ? "పాటలు" : "వీడియోలు"}
+</button>
+` + teluguLetters.map(letter => `
+<button class="letterBtn" data-letter="${letter}">
+${letter}
+</button>
+`).join("");
+
+box.addEventListener("click", event => {
+const button = event.target.closest("[data-letter]");
+if(!button) return;
+
+box.querySelectorAll(".letterBtn").forEach(b =>
+b.classList.remove("active")
+);
+button.classList.add("active");
+
+if(type === "song") {
+selectedSongLetter = button.dataset.letter;
+renderSongs(document.getElementById("songSearch").value);
+} else {
+selectedVideoLetter = button.dataset.letter;
+renderVideos();
+}
+});
+}
+
 /* SONGS */
 
 let allSongs = [];
+let selectedSongLetter = "all";
 
 function renderSongs(searchText="") {
 
@@ -163,27 +227,48 @@ String(b.title || "")
 );
 
 const filtered = sortedSongs.filter(song => {
-const title = String(song.title || "").toLocaleLowerCase("te");
+const title = String(song.title || "").trim();
 const lyrics = String(song.lyrics || "").toLocaleLowerCase("te");
-return title.includes(query) || lyrics.includes(query);
+
+const matchesLetter =
+selectedSongLetter === "all" ||
+title.startsWith(selectedSongLetter);
+
+const matchesSearch =
+title.toLocaleLowerCase("te").includes(query) ||
+lyrics.includes(query);
+
+return matchesLetter && matchesSearch;
 });
 
 count.textContent = "మొత్తం పాటలు: " + filtered.length;
 
 if(filtered.length === 0) {
-list.textContent = "మీరు వెతికిన పాట కనిపించలేదు.";
+list.textContent = "ఈ అక్షరంతో పాటలు కనిపించలేదు.";
 return;
 }
 
 list.innerHTML = filtered.map(song => {
 
 const videoUrl = String(song.songVideoUrl || "");
+const audioUrl = String(song.audioUrl || "");
+
 const hasVideo = videoUrl && isYouTubeUrl(videoUrl);
+const hasAudio = audioUrl && isHttpsUrl(audioUrl);
 
 return `
 <div class="item">
 <h3 class="songTitle">${safeText(song.title)}</h3>
+
 <p style="white-space:pre-wrap;line-height:1.8">${safeText(song.lyrics)}</p>
+
+${hasAudio ? `
+<audio controls preload="none">
+<source src="${safeText(audioUrl)}">
+మీ బ్రౌజర్ ఆడియో ప్లే చేయడం లేదు.
+</audio>
+` : ""}
+
 ${hasVideo ? `
 <a class="videoBtn"
 href="${safeText(videoUrl)}"
@@ -192,6 +277,7 @@ rel="noopener noreferrer">
 ▶ వీడియో చూడండి
 </a>
 ` : ""}
+
 </div>
 `;
 
@@ -221,29 +307,54 @@ renderSongs(event.target.value);
 
 document.getElementById("clearSearch").addEventListener("click", () => {
 document.getElementById("songSearch").value = "";
+selectedSongLetter = "all";
+
+document.querySelectorAll("#songLetters .letterBtn").forEach(b => {
+b.classList.toggle("active", b.dataset.letter === "all");
+});
+
 renderSongs();
 });
 
 /* VIDEOS */
 
-async function loadVideos() {
+let allVideos = [];
+let selectedVideoLetter = "all";
+
+function renderVideos() {
 const list = document.getElementById("videosList");
+const count = document.getElementById("videoCount");
 
-try {
-const videos = await getCollection("videos");
+const collator = new Intl.Collator("te", {
+sensitivity:"base",
+numeric:false
+});
 
-if(videos.length === 0) {
-list.textContent = "ఇంకా వీడియోలు జోడించబడలేదు.";
+const sortedVideos = [...allVideos].sort((a,b) =>
+collator.compare(String(a.title || ""), String(b.title || ""))
+);
+
+const filtered = sortedVideos.filter(video => {
+const title = String(video.title || "").trim();
+
+return selectedVideoLetter === "all" ||
+title.startsWith(selectedVideoLetter);
+});
+
+count.textContent = "మొత్తం వీడియోలు: " + filtered.length;
+
+if(filtered.length === 0) {
+list.textContent = "ఈ అక్షరంతో వీడియోలు కనిపించలేదు.";
 return;
 }
 
-list.innerHTML = videos.map(d => {
-const url = String(d.url || "");
+list.innerHTML = filtered.map(video => {
+const url = String(video.url || "");
 const valid = isYouTubeUrl(url);
 
 return `
 <div class="item">
-<h3>${safeText(d.title)}</h3>
+<h3>${safeText(video.title)}</h3>
 ${valid ? `
 <a class="videoBtn"
 href="${safeText(url)}"
@@ -254,10 +365,15 @@ rel="noopener noreferrer">
 </div>
 `;
 }).join("");
+}
 
+async function loadVideos() {
+try {
+allVideos = await getCollection("videos");
+renderVideos();
 } catch(error) {
 console.error(error);
-list.textContent = "వీడియోలు లోడ్ కాలేదు.";
+document.getElementById("videosList").textContent = "వీడియోలు లోడ్ కాలేదు.";
 }
 }
 
@@ -360,6 +476,9 @@ list.textContent = "గ్యాలరీ లోడ్ కాలేదు.";
 }
 
 /* START */
+
+createLetterButtons("songLetters", "song");
+createLetterButtons("videoLetters", "video");
 
 async function startWebsite() {
 
