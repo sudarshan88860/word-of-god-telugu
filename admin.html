@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word of God - Admin</title>
+<style>
+body{margin:0;padding:20px;background:#071a38;color:white;font-family:Arial}
+.container{max-width:600px;margin:auto}
+.card{background:#10294e;border:1px solid #d6ad55;border-radius:12px;padding:20px;margin:15px 0}
+h1,h2{color:#e5c477}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border-radius:6px;border:1px solid #aaa}
+button{padding:12px 18px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;margin:6px 0}
+.hidden{display:none}
+#status{color:#f0d38e}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>WORD OF GOD</h1>
+<h2>Admin Dashboard</h2>
+
+<div class="card" id="loginBox">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="loginStatus"></p>
+</div>
+
+<div class="card hidden" id="dashboard">
+<h2>Content Management</h2>
+<p>మీ వెబ్‌సైట్‌కు కొత్త సమాచారాన్ని జోడించండి.</p>
+
+<label>విభాగం ఎంచుకోండి</label>
+<select id="section">
+<option value="verses">బైబిల్ వాక్యాలు</option>
+<option value="messages">సందేశాలు</option>
+<option value="prayers">ప్రార్థనలు</option>
+<option value="songs">పాటలు</option>
+<option value="videos">వీడియోలు</option>
+<option value="gallery">గ్యాలరీ</option>
+</select>
+
+<input id="title" placeholder="శీర్షిక / Title">
+<textarea id="content" rows="4" placeholder="వివరాలు / Content"></textarea>
+<input id="reference" placeholder="బైబిల్ రిఫరెన్స్ (ఉదా: కీర్తనలు 23:1)">
+<input id="url" placeholder="YouTube URL (వీడియోలకు)">
+<input id="imageUrl" placeholder="Image URL (గ్యాలరీకి)">
+
+<button id="saveBtn">Save Content</button>
+<button id="logoutBtn">Logout</button>
+<p id="status"></p>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+ getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+ getFirestore, collection, addDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
+ authDomain: "word-of-god-c7d8a.firebaseapp.com",
+ projectId: "word-of-god-c7d8a",
+ storageBucket: "word-of-god-c7d8a.firebasestorage.app",
+ messagingSenderId: "710905619226",
+ appId: "1:710905619226:web:69e0b4285340dd759b42a3",
+ measurementId: "G-BWMSWMGRSJ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const loginStatus = document.getElementById("loginStatus");
+const status = document.getElementById("status");
+
+onAuthStateChanged(auth, user => {
+ loginBox.classList.toggle("hidden", !!user);
+ dashboard.classList.toggle("hidden", !user);
+});
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+ loginStatus.textContent = "Login అవుతోంది...";
+ try {
+  await signInWithEmailAndPassword(
+   auth,
+   document.getElementById("email").value.trim(),
+   document.getElementById("password").value
+  );
+  loginStatus.textContent = "Login విజయవంతమైంది.";
+ } catch(error) {
+  loginStatus.textContent = "Login విఫలమైంది. Email లేదా Password తనిఖీ చేయండి.";
+ }
+});
+
+document.getElementById("saveBtn").addEventListener("click", async () => {
+ const section = document.getElementById("section").value;
+ const title = document.getElementById("title").value.trim();
+ const content = document.getElementById("content").value.trim();
+ const reference = document.getElementById("reference").value.trim();
+ const url = document.getElementById("url").value.trim();
+ const imageUrl = document.getElementById("imageUrl").value.trim();
+
+ if (!auth.currentUser) {
+  status.textContent = "ముందుగా Admin Login చేయండి.";
+  return;
+ }
+
+ if (!title && section !== "verses") {
+  status.textContent = "శీర్షిక నమోదు చేయండి.";
+  return;
+ }
+
+ let data = {createdAt: serverTimestamp()};
+
+ if (section === "verses") {
+  if (!content || !reference) {
+   status.textContent = "వాక్యం మరియు రిఫరెన్స్ నమోదు చేయండి.";
+   return;
+  }
+  data = {...data, text: content, reference};
+ } else if (section === "songs") {
+  data = {...data, title, lyrics: content};
+ } else if (section === "videos") {
+  if (!url.startsWith("https://")) {
+   status.textContent = "సరైన HTTPS వీడియో లింక్ ఇవ్వండి.";
+   return;
+  }
+  data = {...data, title, url};
+ } else if (section === "gallery") {
+  if (!imageUrl.startsWith("https://")) {
+   status.textContent = "సరైన HTTPS Image URL ఇవ్వండి.";
+   return;
+  }
+  data = {...data, title, imageUrl};
+ } else {
+  data = {...data, title, content};
+ }
+
+ status.textContent = "సేవ్ అవుతోంది...";
+ try {
+  await addDoc(collection(db, section), data);
+  status.textContent = "విజయవంతంగా సేవ్ అయింది!";
+  document.getElementById("title").value = "";
+  document.getElementById("content").value = "";
+  document.getElementById("reference").value = "";
+  document.getElementById("url").value = "";
+  document.getElementById("imageUrl").value = "";
+ } catch(error) {
+  console.error(error);
+  status.textContent = "సేవ్ కాలేదు. Admin UID మరియు Rules తనిఖీ చేయాలి.";
+ }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+ await signOut(auth);
+ status.textContent = "Logout అయ్యారు.";
+});
+</script>
+</body>
+</html>
