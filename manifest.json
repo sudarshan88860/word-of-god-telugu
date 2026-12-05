@@ -1,11 +1,11 @@
 
 {
+  "id": "/word-of-god-telugu/",
   "name": "PENTEKOSTU MINISTRIES OFFICIAL CHP",
   "short_name": "PENTEKOSTU",
   "description": "PENTEKOSTU MINISTRIES OFFICIAL CHP",
-  "id": "/word-of-god-telugu/",
-  "start_url": "/word-of-god-telugu/",
-  "scope": "/word-of-god-telugu/",
+  "start_url": "/word-of-god-telugu/index.html",
+  "scope": "/word-of-god-telugu/index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071326",
