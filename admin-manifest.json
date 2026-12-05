@@ -1,10 +1,11 @@
+
 {
   "id": "./admin.html",
   "name": "PENTEKOSTU MINISTRIES OFFICIAL CHP - Admin",
   "short_name": "PENTEKOSTU ADMIN",
   "description": "PENTEKOSTU MINISTRIES OFFICIAL CHP Admin Panel",
   "start_url": "./admin.html",
-  "scope": "./",
+  "scope": "./admin.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071326",
