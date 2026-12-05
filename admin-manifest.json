@@ -5,7 +5,7 @@
   "short_name": "PENTEKOSTU ADMIN",
   "description": "PENTEKOSTU MINISTRIES OFFICIAL CHP Admin Panel",
   "start_url": "/word-of-god-telugu/admin.html",
-  "scope": "/word-of-god-telugu/",
+  "scope": "/word-of-god-telugu/admin.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071326",
