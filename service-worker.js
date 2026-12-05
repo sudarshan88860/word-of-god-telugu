@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "pentekostu-app-v1";
+const CACHE_NAME = "pentekostu-public-v2";
 
 const APP_FILES = [
   "./",
@@ -9,8 +9,11 @@ const APP_FILES = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(APP_FILES)
+    )
   );
+
   self.skipWaiting();
 });
 
@@ -19,11 +22,15 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("pentekostu-public-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       )
     )
   );
+
   self.clients.claim();
 });
 
@@ -43,14 +50,19 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put("./index.html", copy)
-          );
+          if (response.ok) {
+            const copy = response.clone();
+
+            caches.open(CACHE_NAME).then(cache =>
+              cache.put("./index.html", copy)
+            );
+          }
+
           return response;
         })
         .catch(() => caches.match("./index.html"))
     );
+
     return;
   }
 
@@ -61,10 +73,12 @@ self.addEventListener("fetch", event => {
       return fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
+
           caches.open(CACHE_NAME).then(cache =>
             cache.put(request, copy)
           );
         }
+
         return response;
       });
     })
