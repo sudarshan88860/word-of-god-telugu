@@ -9,114 +9,318 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071a38;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:28px 12px;background:linear-gradient(135deg,#071a38,#173e70);border-bottom:2px solid #d6ad55}
-header h1{color:#e5c477;margin:0}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;padding:15px;background:#10294e}
-nav a{color:#f0d38e;text-decoration:none}
-main{max-width:900px;margin:auto;padding:18px}
-.hero,.card{background:#10294e;border:1px solid #b99750;border-radius:14px;padding:22px;margin-bottom:18px}
-.hero{text-align:center}
+body{
+ margin:0;
+ background:#071a38;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;
+ padding:22px 12px;
+ background:linear-gradient(135deg,#071a38,#173e70);
+ border-bottom:2px solid #d6ad55;
+}
+.logo{
+ width:105px;
+ height:105px;
+ object-fit:contain;
+ border-radius:50%;
+ margin-bottom:10px;
+}
+header h1{
+ color:#e5c477;
+ margin:5px 0;
+ font-size:22px;
+}
+header p{margin:7px 0;color:#f0d38e}
+main{max-width:850px;margin:auto;padding:16px}
 h2{color:#e5c477}
-.item{padding:12px 0;border-bottom:1px solid #536987}
+.card{
+ background:#10294e;
+ border:1px solid #b99750;
+ border-radius:14px;
+ padding:20px;
+ margin-bottom:18px;
+}
+.item{
+ padding:14px 0;
+ border-bottom:1px solid #536987;
+}
 .item:last-child{border:0}
 a{color:#f0d38e}
 img{max-width:100%;border-radius:10px}
-.status{color:#e5c477;text-align:center;padding:10px}
-footer{text-align:center;padding:22px;color:#e5c477;border-top:1px solid #b99750}
-.searchBox{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.searchBox input{flex:1;min-width:180px;padding:12px;border-radius:6px;border:1px solid #aaa;font-size:16px}
-.searchBox button,.videoBtn,.downloadBtn{padding:11px 15px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;text-decoration:none;cursor:pointer}
-.videoBtn,.downloadBtn{display:inline-block;margin-top:8px}
-.songTitle{color:#f0d38e}
-.dateBtn,.letterBtn{display:inline-block;padding:9px 12px;margin:4px;background:#d6ad55;color:#071a38;border:0;border-radius:6px;font-weight:bold;cursor:pointer;font-size:15px}
-.dateBtn.active,.letterBtn.active{background:#fff0bd;outline:2px solid white}
-.letterBox{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.status{
+ color:#e5c477;
+ text-align:center;
+ padding:10px;
+}
+footer{
+ text-align:center;
+ padding:22px;
+ color:#e5c477;
+ border-top:1px solid #b99750;
+}
+button{cursor:pointer}
+.dateBtn,.letterBtn,.videoBtn,.downloadBtn,.backBtn{
+ display:inline-block;
+ padding:11px 15px;
+ margin:5px 3px;
+ background:#d6ad55;
+ color:#071a38;
+ border:0;
+ border-radius:7px;
+ font-weight:bold;
+ text-decoration:none;
+ font-size:15px;
+}
+.dateBtn.active,.letterBtn.active{
+ background:#fff0bd;
+ outline:2px solid white;
+}
+.searchBox{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:15px 0;
+}
+.searchBox input{
+ flex:1;
+ min-width:180px;
+ padding:12px;
+ border-radius:6px;
+ border:1px solid #aaa;
+ font-size:16px;
+}
+.datePicker{
+ width:100%;
+ padding:13px;
+ margin:10px 0;
+ border-radius:6px;
+ border:1px solid #aaa;
+ font-size:16px;
+}
+.letterBox{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ margin:12px 0;
+}
 audio{width:100%;margin-top:10px}
-.galleryImage{width:100%;height:auto;max-height:650px;object-fit:contain;margin-top:8px}
-.datePicker{width:100%;padding:13px;margin:10px 0;border-radius:6px;border:1px solid #aaa;font-size:16px}
-.downloadBtn{margin:10px 5px 10px 0}
+.galleryImage{
+ width:100%;
+ height:auto;
+ max-height:650px;
+ object-fit:contain;
+ margin-top:8px;
+}
+.songTitle{color:#f0d38e}
+.videoBtn,.downloadBtn{margin-top:10px}
+
+/* Welcome screen */
+#welcomeScreen{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:linear-gradient(145deg,#06142c,#173e70);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:20px;
+}
+.welcomeContent img{
+ width:135px;
+ height:135px;
+ object-fit:contain;
+ border-radius:50%;
+}
+.welcomeContent h1{
+ color:#e5c477;
+ font-size:23px;
+}
+.welcomeContent p{color:#f0d38e}
+.welcomeLine{
+ width:100px;
+ height:3px;
+ background:#d6ad55;
+ margin:20px auto;
+}
+
+/* Main menu */
+#homePage{display:none}
+.menuCard{
+ display:block;
+ width:100%;
+ overflow:hidden;
+ padding:0;
+ margin:18px 0;
+ border:1px solid #d6ad55;
+ border-radius:15px;
+ background:#10294e;
+ color:white;
+ text-align:left;
+}
+.menuCard img{
+ display:block;
+ width:100%;
+ height:205px;
+ object-fit:cover;
+ border-radius:0;
+}
+.menuText{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ padding:16px 10px;
+ color:#f0d38e;
+ font-size:22px;
+ font-weight:bold;
+}
+.menuText span{font-size:25px}
+
+/* Page navigation */
+.contentPage{display:none}
+.backBtn{margin:0 0 15px}
 </style>
 </head>
 
 <body>
 
-<header>
-<h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
-<p>దేవుని వాగ్దానం</p>
-<p>తెలుగు క్రైస్తవ ఆధ్యాత్మిక వెబ్‌సైట్</p>
-</header>
+<!-- Welcome Screen -->
+<div id="welcomeScreen">
+ <div class="welcomeContent">
+  <img
+   src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png"
+   alt="Pentekostu Ministries Logo">
+  <h1>PENTEKOSTU MINISTRIES</h1>
+  <div class="welcomeLine"></div>
+  <p>తెలుగు క్రైస్తవ ఆధ్యాత్మిక వెబ్‌సైట్</p>
+ </div>
+</div>
 
-<nav>
-<a href="#gallery">దేవుని వాగ్దానం</a>
-<a href="#songs">పాటలు</a>
-<a href="#videos">వీడియోలు</a>
-</nav>
+<!-- Header -->
+<header>
+ <img
+  class="logo"
+  src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png"
+  alt="Pentekostu Ministries Logo">
+
+ <h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
+ <p>తెలుగు క్రైస్తవ ఆధ్యాత్మిక వెబ్‌సైట్</p>
+</header>
 
 <main>
 
-<section class="hero">
-<h2>దేవుని వాక్యానికి స్వాగతం</h2>
-<p>దేవుని వాక్యమును చదువుదాం, ధ్యానిద్దాం, ఆచరిద్దాం.</p>
+<!-- HOME MENU -->
+<section id="homePage">
+
+ <p class="status" id="status">
+ Firebase Database కనెక్ట్ అవుతోంది...
+ </p>
+
+ <button class="menuCard" data-open="gallery">
+  <img
+   src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85"
+   alt="బైబిల్ చదువుతున్న బాలుడు"
+   loading="lazy">
+  <div class="menuText">
+   <span>📖</span> దేవుని వాగ్దానం
+  </div>
+ </button>
+
+ <button class="menuCard" data-open="songs">
+  <img
+   src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=85"
+   alt="సంగీతాన్ని ఆస్వాదిస్తున్న పిల్లలు"
+   loading="lazy">
+  <div class="menuText">
+   <span>🎵</span> పాటలు
+  </div>
+ </button>
+
+ <button class="menuCard" data-open="videos">
+  <img
+   src="https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=1200&q=85"
+   alt="ప్రార్థన"
+   loading="lazy">
+  <div class="menuText">
+   <span>🎬</span> వీడియోలు
+  </div>
+ </button>
+
 </section>
 
-<p class="status" id="status">Firebase Database కనెక్ట్ అవుతోంది...</p>
+<!-- GALLERY PAGE -->
+<section class="contentPage" id="gallery">
+ <button class="backBtn" data-back>← వెనుకకు</button>
 
-<section class="card" id="gallery">
-<h2>🖼️ దేవుని వాగ్దానం</h2>
+ <section class="card">
+  <h2>📖 దేవుని వాగ్దానం</h2>
 
-<label for="galleryDate" style="display:block;margin-top:15px">
-వాగ్దానం తేదీ ఎంచుకోండి
-</label>
+  <label for="galleryDate" style="display:block;margin-top:15px">
+   వాగ్దానం తేదీ ఎంచుకోండి
+  </label>
 
-<input
-type="date"
-id="galleryDate"
-class="datePicker"
->
+  <input type="date" id="galleryDate" class="datePicker">
 
-<button class="dateBtn" id="showSelectedDate">
-వాగ్దానం చూడండి
-</button>
+  <button class="dateBtn" id="showSelectedDate">
+   వాగ్దానం చూడండి
+  </button>
 
-<button class="dateBtn" id="showAllGallery">
-అన్ని ఫోటోలు
-</button>
+  <button class="dateBtn" id="showAllGallery">
+   అన్ని ఫోటోలు
+  </button>
 
-<div id="galleryList">లోడ్ అవుతోంది...</div>
+  <div id="galleryList">లోడ్ అవుతోంది...</div>
+ </section>
 </section>
 
-<section class="card" id="songs">
-<h2>🎵 క్రైస్తవ పాటలు</h2>
+<!-- SONGS PAGE -->
+<section class="contentPage" id="songs">
+ <button class="backBtn" data-back>← వెనుకకు</button>
 
-<div class="searchBox">
-<input id="songSearch" type="search" placeholder="పాట పేరు లేదా సాహిత్యం వెతకండి...">
-<button id="searchBtn">Search</button>
-<button id="clearSearch">Clear</button>
-</div>
+ <section class="card">
+  <h2>🎵 క్రైస్తవ పాటలు</h2>
 
-<h3>తెలుగు అక్షరాల ద్వారా పాటలు ఎంచుకోండి</h3>
-<div class="letterBox" id="songLetters"></div>
+  <div class="searchBox">
+   <input
+    id="songSearch"
+    type="search"
+    placeholder="పాట పేరు లేదా సాహిత్యం వెతకండి...">
+   <button class="dateBtn" id="searchBtn">Search</button>
+   <button class="dateBtn" id="clearSearch">Clear</button>
+  </div>
 
-<p id="songCount" class="status"></p>
-<div id="songsList">పాటలు లోడ్ అవుతున్నాయి...</div>
+  <h3>తెలుగు అక్షరాల ద్వారా పాటలు ఎంచుకోండి</h3>
+  <div class="letterBox" id="songLetters"></div>
+
+  <p id="songCount" class="status"></p>
+  <div id="songsList">పాటలు లోడ్ అవుతున్నాయి...</div>
+ </section>
 </section>
 
-<section class="card" id="videos">
-<h2>🎬 క్రైస్తవ వీడియోలు</h2>
+<!-- VIDEOS PAGE -->
+<section class="contentPage" id="videos">
+ <button class="backBtn" data-back>← వెనుకకు</button>
 
-<h3>తెలుగు అక్షరాల ద్వారా వీడియోలు ఎంచుకోండి</h3>
-<div class="letterBox" id="videoLetters"></div>
+ <section class="card">
+  <h2>🎬 క్రైస్తవ వీడియోలు</h2>
 
-<p id="videoCount" class="status"></p>
-<div id="videosList">లోడ్ అవుతోంది...</div>
+  <h3>తెలుగు అక్షరాల ద్వారా వీడియోలు ఎంచుకోండి</h3>
+  <div class="letterBox" id="videoLetters"></div>
+
+  <p id="videoCount" class="status"></p>
+  <div id="videosList">లోడ్ అవుతోంది...</div>
+ </section>
 </section>
 
 </main>
 
 <footer>
-PENTEKOSTU MINISTRIES OFFICIAL CHP
-<p>© 2026 All Rights Reserved</p>
+ PENTEKOSTU MINISTRIES OFFICIAL CHP
+ <p>© 2026 All Rights Reserved</p>
 </footer>
 
 <script type="module">
@@ -125,101 +329,148 @@ import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-getFirestore, collection, getDocs
+ getFirestore, collection, getDocs
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey: "AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
-authDomain: "word-of-god-c7d8a.firebaseapp.com",
-projectId: "word-of-god-c7d8a",
-storageBucket: "word-of-god-c7d8a.firebasestorage.app",
-messagingSenderId: "710905619226",
-appId: "1:710905619226:web:69e0b4285340dd759b42a3",
-measurementId: "G-BWMSWMGRSJ"
+ apiKey: "AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
+ authDomain: "word-of-god-c7d8a.firebaseapp.com",
+ projectId: "word-of-god-c7d8a",
+ storageBucket: "word-of-god-c7d8a.firebasestorage.app",
+ messagingSenderId: "710905619226",
+ appId: "1:710905619226:web:69e0b4285340dd759b42a3",
+ measurementId: "G-BWMSWMGRSJ"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 function safeText(value) {
-return String(value ?? "").replace(/[&<>"']/g, c => ({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
 function isYouTubeUrl(value) {
-try {
-const u = new URL(value);
-return u.protocol === "https:" &&
-["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be"].includes(u.hostname);
-} catch {
-return false;
-}
+ try {
+  const u = new URL(value);
+  return u.protocol === "https:" &&
+   ["youtube.com","www.youtube.com","m.youtube.com",
+    "youtu.be","www.youtu.be"].includes(u.hostname);
+ } catch {
+  return false;
+ }
 }
 
 function isHttpsUrl(value) {
-try {
-return new URL(value).protocol === "https:";
-} catch {
-return false;
-}
+ try {
+  return new URL(value).protocol === "https:";
+ } catch {
+  return false;
+ }
 }
 
 async function getCollection(name) {
-const snapshot = await getDocs(collection(db,name));
-return snapshot.docs.map(doc => ({
-id:doc.id,
-...doc.data()
-}));
+ const snapshot = await getDocs(collection(db,name));
+ return snapshot.docs.map(doc => ({
+  id:doc.id,
+  ...doc.data()
+ }));
 }
+
+/* PAGE NAVIGATION */
+
+const homePage = document.getElementById("homePage");
+
+function openPage(pageId) {
+ homePage.style.display = "none";
+
+ document.querySelectorAll(".contentPage").forEach(page => {
+  page.style.display = "none";
+ });
+
+ const selectedPage = document.getElementById(pageId);
+
+ if(selectedPage) {
+  selectedPage.style.display = "block";
+ }
+
+ window.scrollTo(0,0);
+}
+
+function goHome() {
+ document.querySelectorAll(".contentPage").forEach(page => {
+  page.style.display = "none";
+ });
+
+ homePage.style.display = "block";
+ window.scrollTo(0,0);
+}
+
+document.querySelectorAll("[data-open]").forEach(button => {
+ button.addEventListener("click",() => {
+  openPage(button.dataset.open);
+ });
+});
+
+document.querySelectorAll("[data-back]").forEach(button => {
+ button.addEventListener("click",goHome);
+});
+
+/* WELCOME SCREEN */
+
+setTimeout(() => {
+ document.getElementById("welcomeScreen").style.display = "none";
+ homePage.style.display = "block";
+},3000);
 
 /* తెలుగు అక్షరాలు */
 
 const teluguLetters = [
-"అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ",
-"ఎ","ఏ","ఐ","ఒ","ఓ","ఔ",
-"క","ఖ","గ","ఘ","ఙ",
-"చ","ఛ","జ","ఝ","ఞ",
-"ట","ఠ","డ","ఢ","ణ",
-"త","థ","ద","ధ","న",
-"ప","ఫ","బ","భ","మ",
-"య","ర","ల","వ","శ","ష","స","హ","ళ","క్ష","ఱ"
+ "అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ",
+ "ఎ","ఏ","ఐ","ఒ","ఓ","ఔ",
+ "క","ఖ","గ","ఘ","ఙ",
+ "చ","ఛ","జ","ఝ","ఞ",
+ "ట","ఠ","డ","ఢ","ణ",
+ "త","థ","ద","ధ","న",
+ "ప","ఫ","బ","భ","మ",
+ "య","ర","ల","వ","శ","ష","స","హ","ళ","క్ష","ఱ"
 ];
 
-function createLetterButtons(containerId, type) {
-const box = document.getElementById(containerId);
+function createLetterButtons(containerId,type) {
+ const box = document.getElementById(containerId);
 
-box.innerHTML = `
-<button class="letterBtn active" data-letter="all">
-అన్ని ${type === "song" ? "పాటలు" : "వీడియోలు"}
-</button>
-` + teluguLetters.map(letter => `
-<button class="letterBtn" data-letter="${letter}">
-${letter}
-</button>
-`).join("");
+ box.innerHTML = `
+  <button class="letterBtn active" data-letter="all">
+   అన్ని ${type === "song" ? "పాటలు" : "వీడియోలు"}
+  </button>
+ ` + teluguLetters.map(letter => `
+  <button class="letterBtn" data-letter="${letter}">
+   ${letter}
+  </button>
+ `).join("");
 
-box.addEventListener("click", event => {
-const button = event.target.closest("[data-letter]");
-if(!button) return;
+ box.addEventListener("click",event => {
+  const button = event.target.closest("[data-letter]");
+  if(!button) return;
 
-box.querySelectorAll(".letterBtn").forEach(b =>
-b.classList.remove("active")
-);
-button.classList.add("active");
+  box.querySelectorAll(".letterBtn").forEach(b =>
+   b.classList.remove("active")
+  );
+  button.classList.add("active");
 
-if(type === "song") {
-selectedSongLetter = button.dataset.letter;
-renderSongs(document.getElementById("songSearch").value);
-} else {
-selectedVideoLetter = button.dataset.letter;
-renderVideos();
-}
-});
+  if(type === "song") {
+   selectedSongLetter = button.dataset.letter;
+   renderSongs(document.getElementById("songSearch").value);
+  } else {
+   selectedVideoLetter = button.dataset.letter;
+   renderVideos();
+  }
+ });
 }
 
 /* SONGS */
@@ -228,112 +479,107 @@ let allSongs = [];
 let selectedSongLetter = "all";
 
 function renderSongs(searchText="") {
+ const list = document.getElementById("songsList");
+ const count = document.getElementById("songCount");
 
-const list = document.getElementById("songsList");
-const count = document.getElementById("songCount");
+ const query = searchText.trim().toLocaleLowerCase("te");
 
-const query = searchText.trim().toLocaleLowerCase("te");
+ const collator = new Intl.Collator("te",{
+  sensitivity:"base",
+  numeric:false
+ });
 
-const collator = new Intl.Collator("te", {
-sensitivity:"base",
-numeric:false
-});
+ const sortedSongs = [...allSongs].sort((a,b) =>
+  collator.compare(String(a.title || ""),String(b.title || ""))
+ );
 
-const sortedSongs = [...allSongs].sort((a,b) =>
-collator.compare(
-String(a.title || ""),
-String(b.title || "")
-)
-);
+ const filtered = sortedSongs.filter(song => {
+  const title = String(song.title || "").trim();
+  const lyrics = String(song.lyrics || "").toLocaleLowerCase("te");
 
-const filtered = sortedSongs.filter(song => {
-const title = String(song.title || "").trim();
-const lyrics = String(song.lyrics || "").toLocaleLowerCase("te");
+  const matchesLetter =
+   selectedSongLetter === "all" ||
+   title.startsWith(selectedSongLetter);
 
-const matchesLetter =
-selectedSongLetter === "all" ||
-title.startsWith(selectedSongLetter);
+  const matchesSearch =
+   title.toLocaleLowerCase("te").includes(query) ||
+   lyrics.includes(query);
 
-const matchesSearch =
-title.toLocaleLowerCase("te").includes(query) ||
-lyrics.includes(query);
+  return matchesLetter && matchesSearch;
+ });
 
-return matchesLetter && matchesSearch;
-});
+ count.textContent = "మొత్తం పాటలు: " + filtered.length;
 
-count.textContent = "మొత్తం పాటలు: " + filtered.length;
+ if(filtered.length === 0) {
+  list.textContent = "ఈ అక్షరంతో పాటలు కనిపించలేదు.";
+  return;
+ }
 
-if(filtered.length === 0) {
-list.textContent = "ఈ అక్షరంతో పాటలు కనిపించలేదు.";
-return;
-}
+ list.innerHTML = filtered.map(song => {
+  const videoUrl = String(song.songVideoUrl || "");
+  const audioUrl = String(song.audioUrl || "");
 
-list.innerHTML = filtered.map(song => {
+  const hasVideo = videoUrl && isYouTubeUrl(videoUrl);
+  const hasAudio = audioUrl && isHttpsUrl(audioUrl);
 
-const videoUrl = String(song.songVideoUrl || "");
-const audioUrl = String(song.audioUrl || "");
+  return `
+   <div class="item">
+    <h3 class="songTitle">${safeText(song.title)}</h3>
 
-const hasVideo = videoUrl && isYouTubeUrl(videoUrl);
-const hasAudio = audioUrl && isHttpsUrl(audioUrl);
+    <p style="white-space:pre-wrap;line-height:1.8">
+     ${safeText(song.lyrics)}
+    </p>
 
-return `
-<div class="item">
-<h3 class="songTitle">${safeText(song.title)}</h3>
+    ${hasAudio ? `
+     <audio controls preload="none">
+      <source src="${safeText(audioUrl)}">
+      మీ బ్రౌజర్ ఆడియో ప్లే చేయడం లేదు.
+     </audio>
+    ` : ""}
 
-<p style="white-space:pre-wrap;line-height:1.8">${safeText(song.lyrics)}</p>
-
-${hasAudio ? `
-<audio controls preload="none">
-<source src="${safeText(audioUrl)}">
-మీ బ్రౌజర్ ఆడియో ప్లే చేయడం లేదు.
-</audio>
-` : ""}
-
-${hasVideo ? `
-<a class="videoBtn"
-href="${safeText(videoUrl)}"
-target="_blank"
-rel="noopener noreferrer">
-▶ వీడియో చూడండి
-</a>
-` : ""}
-
-</div>
-`;
-
-}).join("");
+    ${hasVideo ? `
+     <a class="videoBtn"
+      href="${safeText(videoUrl)}"
+      target="_blank"
+      rel="noopener noreferrer">
+      ▶ వీడియో చూడండి
+     </a>
+    ` : ""}
+   </div>
+  `;
+ }).join("");
 }
 
 async function loadSongs() {
-try {
-allSongs = await getCollection("songs");
-renderSongs();
-} catch(error) {
-console.error(error);
-document.getElementById("songsList").textContent =
-"పాటలు లోడ్ కాలేదు. తర్వాత ప్రయత్నించండి.";
-}
+ try {
+  allSongs = await getCollection("songs");
+  renderSongs();
+ } catch(error) {
+  console.error(error);
+  document.getElementById("songsList").textContent =
+   "పాటలు లోడ్ కాలేదు. తర్వాత ప్రయత్నించండి.";
+ }
 }
 
-document.getElementById("searchBtn").addEventListener("click", () => {
-renderSongs(document.getElementById("songSearch").value);
+document.getElementById("searchBtn").addEventListener("click",() => {
+ renderSongs(document.getElementById("songSearch").value);
 });
 
-document.getElementById("songSearch").addEventListener("keydown", event => {
-if(event.key === "Enter") {
-renderSongs(event.target.value);
-}
+document.getElementById("songSearch").addEventListener("keydown",event => {
+ if(event.key === "Enter") {
+  renderSongs(event.target.value);
+ }
 });
 
-document.getElementById("clearSearch").addEventListener("click", () => {
-document.getElementById("songSearch").value = "";
-selectedSongLetter = "all";
+document.getElementById("clearSearch").addEventListener("click",() => {
+ document.getElementById("songSearch").value = "";
+ selectedSongLetter = "all";
 
-document.querySelectorAll("#songLetters .letterBtn").forEach(b => {
-b.classList.toggle("active", b.dataset.letter === "all");
-});
+ document.querySelectorAll("#songLetters .letterBtn").forEach(b => {
+  b.classList.toggle("active",b.dataset.letter === "all");
+ });
 
-renderSongs();
+ renderSongs();
 });
 
 /* VIDEOS */
@@ -342,59 +588,61 @@ let allVideos = [];
 let selectedVideoLetter = "all";
 
 function renderVideos() {
-const list = document.getElementById("videosList");
-const count = document.getElementById("videoCount");
+ const list = document.getElementById("videosList");
+ const count = document.getElementById("videoCount");
 
-const collator = new Intl.Collator("te", {
-sensitivity:"base",
-numeric:false
-});
+ const collator = new Intl.Collator("te",{
+  sensitivity:"base",
+  numeric:false
+ });
 
-const sortedVideos = [...allVideos].sort((a,b) =>
-collator.compare(String(a.title || ""), String(b.title || ""))
-);
+ const sortedVideos = [...allVideos].sort((a,b) =>
+  collator.compare(String(a.title || ""),String(b.title || ""))
+ );
 
-const filtered = sortedVideos.filter(video => {
-const title = String(video.title || "").trim();
+ const filtered = sortedVideos.filter(video => {
+  const title = String(video.title || "").trim();
 
-return selectedVideoLetter === "all" ||
-title.startsWith(selectedVideoLetter);
-});
+  return selectedVideoLetter === "all" ||
+   title.startsWith(selectedVideoLetter);
+ });
 
-count.textContent = "మొత్తం వీడియోలు: " + filtered.length;
+ count.textContent = "మొత్తం వీడియోలు: " + filtered.length;
 
-if(filtered.length === 0) {
-list.textContent = "ఈ అక్షరంతో వీడియోలు కనిపించలేదు.";
-return;
-}
+ if(filtered.length === 0) {
+  list.textContent = "ఈ అక్షరంతో వీడియోలు కనిపించలేదు.";
+  return;
+ }
 
-list.innerHTML = filtered.map(video => {
-const url = String(video.url || "");
-const valid = isYouTubeUrl(url);
+ list.innerHTML = filtered.map(video => {
+  const url = String(video.url || "");
+  const valid = isYouTubeUrl(url);
 
-return `
-<div class="item">
-<h3>${safeText(video.title)}</h3>
-${valid ? `
-<a class="videoBtn"
-href="${safeText(url)}"
-target="_blank"
-rel="noopener noreferrer">
-▶ వీడియో చూడండి
-</a>` : ""}
-</div>
-`;
-}).join("");
+  return `
+   <div class="item">
+    <h3>${safeText(video.title)}</h3>
+    ${valid ? `
+     <a class="videoBtn"
+      href="${safeText(url)}"
+      target="_blank"
+      rel="noopener noreferrer">
+      ▶ వీడియో చూడండి
+     </a>
+    ` : ""}
+   </div>
+  `;
+ }).join("");
 }
 
 async function loadVideos() {
-try {
-allVideos = await getCollection("videos");
-renderVideos();
-} catch(error) {
-console.error(error);
-document.getElementById("videosList").textContent = "వీడియోలు లోడ్ కాలేదు.";
-}
+ try {
+  allVideos = await getCollection("videos");
+  renderVideos();
+ } catch(error) {
+  console.error(error);
+  document.getElementById("videosList").textContent =
+   "వీడియోలు లోడ్ కాలేదు.";
+ }
 }
 
 /* GALLERY */
@@ -402,173 +650,175 @@ document.getElementById("videosList").textContent = "వీడియోలు �
 let allGallery = [];
 
 function formatDate(date) {
-if(!date) return "";
-const parts = date.split("-");
-if(parts.length !== 3) return date;
-return `${parts[2]}-${parts[1]}-${parts[0]}`;
+ if(!date) return "";
+ const parts = date.split("-");
+ if(parts.length !== 3) return date;
+ return `${parts[2]}-${parts[1]}-${parts[0]}`;
 }
 
 function showGallery(date) {
+ const list = document.getElementById("galleryList");
 
-const list = document.getElementById("galleryList");
+ const photos = date === "all"
+  ? allGallery
+  : allGallery.filter(d => d.date === date);
 
-const photos = date === "all"
-? allGallery
-: allGallery.filter(d => d.date === date);
+ if(photos.length === 0) {
+  list.textContent = "ఈ తేదీకి వాగ్దానం ఫోటో లేదు.";
+  return;
+ }
 
-if(photos.length === 0) {
-list.textContent = "ఈ తేదీకి వాగ్దానం ఫోటో లేదు.";
-return;
-}
+ list.innerHTML = photos.map(d => {
+  const url = String(d.imageUrl || "");
+  const valid = isHttpsUrl(url);
 
-list.innerHTML = photos.map(d => {
+  return `
+   <div class="item">
+    <h3>${safeText(d.title)}</h3>
 
-const url = String(d.imageUrl || "");
-const valid = isHttpsUrl(url);
+    ${d.date ? `
+     <p>తేదీ: ${safeText(formatDate(d.date))}</p>
+    ` : ""}
 
-return `
-<div class="item">
-<h3>${safeText(d.title)}</h3>
+    ${valid ? `
+     <img class="galleryImage"
+      src="${safeText(url)}"
+      alt="${safeText(d.title)}"
+      loading="lazy">
 
-${d.date ? `<p>తేదీ: ${safeText(formatDate(d.date))}</p>` : ""}
+     <br>
 
-${valid ? `
-<img class="galleryImage"
-src="${safeText(url)}"
-alt="${safeText(d.title)}"
-loading="lazy">
-
-<br>
-
-<button class="downloadBtn"
-type="button"
-data-download="${safeText(d.id)}">
-⬇ Download Photo
-</button>
-` : `<p>ఫోటో URL అందుబాటులో లేదు.</p>`}
-
-</div>
-`;
-
-}).join("");
-
+     <button class="downloadBtn"
+      type="button"
+      data-download="${safeText(d.id)}">
+      ⬇ Download Photo
+     </button>
+    ` : `
+     <p>ఫోటో URL అందుబాటులో లేదు.</p>
+    `}
+   </div>
+  `;
+ }).join("");
 }
 
 /* Download Photo */
-document.getElementById("galleryList").addEventListener("click", async event => {
 
-const button = event.target.closest("[data-download]");
-if(!button) return;
+document.getElementById("galleryList").addEventListener("click",async event => {
+ const button = event.target.closest("[data-download]");
+ if(!button) return;
 
-const photo = allGallery.find(item => item.id === button.dataset.download);
-if(!photo || !isHttpsUrl(photo.imageUrl)) return;
+ const photo = allGallery.find(item => item.id === button.dataset.download);
 
-const originalText = button.textContent;
-button.textContent = "డౌన్‌లోడ్ అవుతోంది...";
+ if(!photo || !isHttpsUrl(photo.imageUrl)) return;
 
-try {
-const response = await fetch(photo.imageUrl);
+ const originalText = button.textContent;
+ button.textContent = "డౌన్‌లోడ్ అవుతోంది...";
 
-if(!response.ok) {
-throw new Error("ఫోటో అందుబాటులో లేదు.");
-}
+ try {
+  const response = await fetch(photo.imageUrl);
 
-const blob = await response.blob();
-const objectUrl = URL.createObjectURL(blob);
+  if(!response.ok) {
+   throw new Error("ఫోటో అందుబాటులో లేదు.");
+  }
 
-const link = document.createElement("a");
-link.href = objectUrl;
-link.download = "Pentekostu-Vagdanam-" + (photo.date || "Photo") + ".jpg";
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
 
-document.body.appendChild(link);
-link.click();
-link.remove();
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = "Pentekostu-Vagdanam-" +
+   (photo.date || "Photo") + ".jpg";
 
-URL.revokeObjectURL(objectUrl);
-button.textContent = "Download పూర్తయింది";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
-} catch(error) {
-console.error(error);
-button.textContent = originalText;
+  URL.revokeObjectURL(objectUrl);
+  button.textContent = "Download పూర్తయింది";
 
-/* Cross-origin download అనుమతి లేకపోతే ఫోటోను కొత్త ట్యాబ్‌లో తెరుస్తుంది */
-window.open(photo.imageUrl, "_blank", "noopener");
-alert("ఫోటో కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది. అక్కడ ఫోటోను తెరిచి Download లేదా Save Image ఎంచుకోండి.");
-}
+ } catch(error) {
+  console.error(error);
+  button.textContent = originalText;
 
+  window.open(photo.imageUrl,"_blank","noopener");
+
+  alert(
+   "ఫోటో కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది. అక్కడ ఫోటోను తెరిచి Download లేదా Save Image ఎంచుకోండి."
+  );
+ }
 });
 
+/* Load Gallery */
+
 async function loadGallery() {
+ const list = document.getElementById("galleryList");
 
-const list = document.getElementById("galleryList");
+ try {
+  allGallery = await getCollection("gallery");
 
-try {
-allGallery = await getCollection("gallery");
+  allGallery.sort((a,b) =>
+   String(b.date || "").localeCompare(String(a.date || ""))
+  );
 
-allGallery.sort((a,b) =>
-String(b.date || "").localeCompare(String(a.date || ""))
-);
+  if(allGallery.length === 0) {
+   list.textContent = "ఇంకా ఫోటోలు జోడించబడలేదు.";
+   return;
+  }
 
-if(allGallery.length === 0) {
-list.textContent = "ఇంకా ఫోటోలు జోడించబడలేదు.";
-return;
-}
+  const latestDate =
+   allGallery.find(item => item.date)?.date || "";
 
-/* మొదట తాజా వాగ్దానం తేదీని ఎంచుకో */
-const latestDate = allGallery.find(item => item.date)?.date || "";
+  document.getElementById("galleryDate").value = latestDate;
 
-document.getElementById("galleryDate").value = latestDate;
+  showGallery(latestDate || "all");
 
-showGallery(latestDate || "all");
-
-} catch(error) {
-console.error(error);
-list.textContent = "గ్యాలరీ లోడ్ కాలేదు.";
-}
+ } catch(error) {
+  console.error(error);
+  list.textContent = "గ్యాలరీ లోడ్ కాలేదు.";
+ }
 }
 
 /* తేదీ ఎంచుకొని వాగ్దానం చూడటం */
-document.getElementById("showSelectedDate").addEventListener("click", () => {
 
-const selectedDate = document.getElementById("galleryDate").value;
+document.getElementById("showSelectedDate").addEventListener("click",() => {
+ const selectedDate = document.getElementById("galleryDate").value;
 
-if(!selectedDate) {
-alert("దయచేసి తేదీ ఎంచుకోండి.");
-return;
-}
+ if(!selectedDate) {
+  alert("దయచేసి తేదీ ఎంచుకోండి.");
+  return;
+ }
 
-showGallery(selectedDate);
-
+ showGallery(selectedDate);
 });
 
 /* అన్ని ఫోటోలు */
-document.getElementById("showAllGallery").addEventListener("click", () => {
-document.getElementById("galleryDate").value = "";
-showGallery("all");
+
+document.getElementById("showAllGallery").addEventListener("click",() => {
+ document.getElementById("galleryDate").value = "";
+ showGallery("all");
 });
 
 /* START */
 
-createLetterButtons("songLetters", "song");
-createLetterButtons("videoLetters", "video");
+createLetterButtons("songLetters","song");
+createLetterButtons("videoLetters","video");
 
 async function startWebsite() {
+ try {
+  await Promise.all([
+   loadSongs(),
+   loadVideos(),
+   loadGallery()
+  ]);
 
-try {
-await Promise.all([
-loadSongs(),
-loadVideos(),
-loadGallery()
-]);
+  document.getElementById("status").textContent =
+   "డేటా విజయవంతంగా లోడ్ అయింది.";
 
-document.getElementById("status").textContent =
-"దేవుని వాక్య వెబ్‌సైట్‌కు స్వాగతం!";
-
-} catch(error) {
-console.error(error);
-document.getElementById("status").textContent =
-"కనెక్షన్‌లో సమస్య వచ్చింది.";
-}
+ } catch(error) {
+  console.error(error);
+  document.getElementById("status").textContent =
+   "కనెక్షన్‌లో సమస్య వచ్చింది.";
+ }
 }
 
 startWebsite();
