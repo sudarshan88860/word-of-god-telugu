@@ -5,7 +5,7 @@
   "short_name": "PENTEKOSTU",
   "description": "PENTEKOSTU MINISTRIES OFFICIAL CHP",
   "start_url": "/word-of-god-telugu/index.html",
-  "scope": "/word-of-god-telugu/index.html",
+  "scope": "/word-of-god-telugu/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071326",
