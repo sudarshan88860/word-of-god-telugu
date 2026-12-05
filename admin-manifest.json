@@ -1,24 +1,24 @@
 
 {
-  "id": "./admin.html",
+  "id": "/word-of-god-telugu/admin.html",
   "name": "PENTEKOSTU MINISTRIES OFFICIAL CHP - Admin",
   "short_name": "PENTEKOSTU ADMIN",
   "description": "PENTEKOSTU MINISTRIES OFFICIAL CHP Admin Panel",
-  "start_url": "./admin.html",
-  "scope": "./admin.html",
+  "start_url": "/word-of-god-telugu/admin.html",
+  "scope": "/word-of-god-telugu/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071326",
   "theme_color": "#071326",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "/word-of-god-telugu/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "/word-of-god-telugu/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
