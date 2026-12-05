@@ -1756,47 +1756,55 @@ function renderVideos() {
 // SAVE VIDEO
 // ===============================
 
-$("videoForm").addEventListener("submit", async e => {
+$("saveVideoBtn").addEventListener("click", async function(e) {
   e.preventDefault();
 
   const title = $("videoTitle").value.trim();
   const url = $("videoUrl").value.trim();
 
-  if (!title || !url || !getYouTubeId(url)) {
-    showStatus("వీడియో పేరు మరియు సరైన YouTube లింక్ ఇవ్వండి.", true);
+  if (!title || !url) {
+    alert("వీడియో పేరు మరియు లింక్ ఇవ్వండి");
+    return;
+  }
+
+  const videoId = getYouTubeId(url);
+
+  if (!videoId) {
+    alert("సరైన YouTube లింక్ ఇవ్వండి");
     return;
   }
 
   try {
+    this.disabled = true;
+    this.textContent = "సేవ్ అవుతోంది...";
+
     const videoData = {
-      title,
-      url,
+      title: title,
+      url: url,
       updatedAt: serverTimestamp()
     };
 
     if (editingVideoId) {
-      await updateDoc(
-        doc(db, "videos", editingVideoId),
-        videoData
-      );
-      showStatus("వీడియో వివరాలు మార్చబడ్డాయి.");
+      await updateDoc(doc(db, "videos", editingVideoId), videoData);
     } else {
       videoData.createdAt = serverTimestamp();
-
-      await addDoc(
-        collection(db, "videos"),
-        videoData
-      );
-
-      showStatus("వీడియో విజయవంతంగా జోడించబడింది.");
+      await addDoc(collection(db, "videos"), videoData);
     }
+
+    alert("వీడియో విజయవంతంగా సేవ్ అయింది!");
 
     resetVideoForm();
     await loadVideos();
 
   } catch (error) {
-    console.error(error);
-    showStatus("వీడియో సేవ్ చేయడంలో సమస్య వచ్చింది.", true);
+    console.error("VIDEO SAVE ERROR:", error);
+    alert("సేవ్ కాలేదు: " + error.message);
+
+  } finally {
+    this.disabled = false;
+    this.textContent = editingVideoId
+      ? "మార్పులు సేవ్ చేయండి"
+      : "వీడియో సేవ్ చేయండి";
   }
 });
 
