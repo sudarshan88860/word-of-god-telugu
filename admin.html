@@ -16,357 +16,153 @@
  --gold:#e4c276;
  --line:rgba(228,194,118,.35);
 }
-
 *{box-sizing:border-box}
-
 body{
- margin:0;
- padding:0;
- min-height:100vh;
- background:
+ margin:0;min-height:100vh;background:
  radial-gradient(ellipse at top left,rgba(40,83,135,.32),transparent 45%),
  radial-gradient(ellipse at bottom right,rgba(91,55,130,.22),transparent 45%),
- var(--navy);
- color:white;
- font-family:'Noto Sans Telugu',Arial,sans-serif;
+ var(--navy);color:white;font-family:'Noto Sans Telugu',Arial,sans-serif;
 }
-
 button,input,textarea,select{font-family:inherit}
 button{cursor:pointer}
-
 header{
- text-align:center;
- padding:20px 14px;
+ text-align:center;padding:20px 14px;
  background:linear-gradient(135deg,#071326,#16365f,#101c39);
  border-bottom:1px solid var(--line);
 }
-
 .logo{
- width:85px;
- height:85px;
- object-fit:contain;
- border-radius:50%;
- padding:5px;
- background:rgba(255,255,255,.08);
- border:2px solid var(--gold);
+ width:85px;height:85px;object-fit:contain;border-radius:50%;
+ padding:5px;background:rgba(255,255,255,.08);border:2px solid var(--gold);
 }
-
-header h1{
- color:var(--gold);
- margin:10px 0 0;
- font-size:17px;
- font-weight:600;
-}
-
-header p{
- color:#d5deeb;
- font-size:13px;
- margin:6px 0 0;
-}
-
-.container{
- width:100%;
- max-width:900px;
- margin:auto;
- padding:16px 14px 30px;
-}
-
-h2{
- color:var(--gold);
- font-size:18px;
- font-weight:600;
- margin:0 0 14px;
-}
-
-h3{
- color:#f0d99e;
- font-size:15px;
- font-weight:600;
-}
-
+header h1{color:var(--gold);margin:10px 0 0;font-size:17px;font-weight:600}
+header p{color:#d5deeb;font-size:13px;margin:6px 0 0}
+.container{width:100%;max-width:900px;margin:auto;padding:16px 14px 30px}
+h2{color:var(--gold);font-size:18px;font-weight:600;margin:0 0 14px}
+h3{color:#f0d99e;font-size:15px;font-weight:600}
 .card{
  background:linear-gradient(145deg,rgba(24,53,88,.88),rgba(10,29,55,.92));
- border:1px solid var(--line);
- border-radius:16px;
- padding:17px;
- margin-bottom:17px;
+ border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:17px;
  box-shadow:0 10px 28px rgba(0,0,0,.22);
 }
-
 input,textarea,select{
- width:100%;
- padding:12px;
- margin:8px 0;
- border-radius:9px;
- border:1px solid #8ba5c5;
- background:#f8fbff;
- color:#172d4a;
- font-size:15px;
+ width:100%;padding:12px;margin:8px 0;border-radius:9px;
+ border:1px solid #8ba5c5;background:#f8fbff;color:#172d4a;font-size:15px;
 }
-
-textarea{
- resize:vertical;
- line-height:1.8;
-}
-
-label{
- display:block;
- margin-top:12px;
- color:#f0d99e;
- font-size:14px;
-}
-
+textarea{resize:vertical;line-height:1.8}
+label{display:block;margin-top:12px;color:#f0d99e;font-size:14px}
 button{
- border:1px solid transparent;
- border-radius:9px;
- padding:10px 14px;
- margin:5px 3px;
- font-size:14px;
- font-weight:600;
+ border:1px solid transparent;border-radius:9px;padding:10px 14px;
+ margin:5px 3px;font-size:14px;font-weight:600;
 }
-
-.primary{
- color:#10213a;
- background:linear-gradient(135deg,#f0d99e,#c49a4b);
-}
-
-.secondary{
- color:white;
- background:#365b83;
- border-color:rgba(255,255,255,.15);
-}
-
-.danger{
- color:white;
- background:#a93e46;
-}
-
+.primary{color:#10213a;background:linear-gradient(135deg,#f0d99e,#c49a4b)}
+.secondary{color:white;background:#365b83;border-color:rgba(255,255,255,.15)}
+.danger{color:white;background:#a93e46}
 .hidden{display:none!important}
-
-.small{
- color:#d5deeb;
- font-size:13px;
- overflow-wrap:anywhere;
-}
-
-#status,#loginStatus{
- color:#f0d38e;
- overflow-wrap:anywhere;
- font-size:14px;
-}
-
+.small{color:#d5deeb;font-size:13px;overflow-wrap:anywhere}
+#status,#loginStatus{color:#f0d38e;overflow-wrap:anywhere;font-size:14px}
 .menuCard{
- display:block;
- width:100%;
- padding:0;
- margin:12px 0;
- overflow:hidden;
- border:1px solid rgba(228,194,118,.5);
- border-radius:15px;
- background:linear-gradient(135deg,#183c68,#101d38);
- color:white;
- text-align:left;
+ display:block;width:100%;padding:0;margin:12px 0;overflow:hidden;
+ border:1px solid rgba(228,194,118,.5);border-radius:15px;
+ background:linear-gradient(135deg,#183c68,#101d38);color:white;text-align:left;
  box-shadow:0 8px 22px rgba(0,0,0,.25);
 }
-
-.menuCard img{
- display:block;
- width:100%;
- height:130px;
- object-fit:cover;
-}
-
+.menuCard img{display:block;width:100%;height:130px;object-fit:cover}
 .menuText{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- padding:13px 15px;
- color:#f0d99e;
- font-size:15px;
- font-weight:600;
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:13px 15px;color:#f0d99e;font-size:15px;font-weight:600;
 }
-
-.menuText small{
- display:block;
- color:#d5deeb;
- font-size:12px;
- font-weight:400;
- margin-top:3px;
-}
-
-.menuArrow{
- color:var(--gold);
- font-size:19px;
-}
-
+.menuText small{display:block;color:#d5deeb;font-size:12px;font-weight:400;margin-top:3px}
+.menuArrow{color:var(--gold);font-size:19px}
 .panel{display:none}
-
 .backBtn{
- color:var(--gold);
- background:rgba(255,255,255,.07);
- border:1px solid var(--line);
- margin:0 0 14px;
+ color:var(--gold);background:rgba(255,255,255,.07);
+ border:1px solid var(--line);margin:0 0 14px;
 }
-
-.alphabet-buttons{
- display:flex;
- flex-wrap:wrap;
- gap:6px;
- margin:12px 0;
-}
-
+.alphabet-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .alphabet-buttons button{
- min-width:39px;
- padding:9px 10px;
- margin:0;
- color:#f5e4bb;
- background:rgba(255,255,255,.07);
- border:1px solid rgba(228,194,118,.3);
+ min-width:39px;padding:9px 10px;margin:0;color:#f5e4bb;
+ background:rgba(255,255,255,.07);border:1px solid rgba(228,194,118,.3);
 }
-
 .alphabet-buttons button.active{
- color:#071326;
- background:var(--gold);
- border-color:white;
+ color:#071326;background:var(--gold);border-color:white;
 }
-
 .gallery-image{
- display:block;
- width:100%;
- max-width:300px;
- max-height:280px;
- height:auto;
- object-fit:contain;
- border-radius:10px;
- border:1px solid var(--gold);
- margin:12px 0;
- background:#071326;
+ display:block;width:100%;max-width:300px;max-height:280px;height:auto;
+ object-fit:contain;border-radius:10px;border:1px solid var(--gold);
+ margin:12px 0;background:#071326;
 }
-
-.item{
- padding:14px 0;
- border-bottom:1px solid rgba(255,255,255,.15);
- overflow-wrap:anywhere;
-}
-
+.item{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.15);overflow-wrap:anywhere}
 .item:last-child{border-bottom:0}
-
-.item p{
- font-size:13px;
- color:#d5deeb;
- overflow-wrap:anywhere;
-}
-
+.item p{font-size:13px;color:#d5deeb;overflow-wrap:anywhere}
 .item strong{color:#f4dfac}
-
 .previewVideo{
- width:100%;
- max-width:500px;
- aspect-ratio:16/9;
- border:0;
- border-radius:10px;
- margin:10px 0;
- background:#000;
+ width:100%;max-width:500px;aspect-ratio:16/9;border:0;
+ border-radius:10px;margin:10px 0;background:#000;
 }
-
-.status{
- color:#d9c38f;
- text-align:center;
- padding:8px;
- font-size:13px;
-}
-
+.status{color:#d9c38f;text-align:center;padding:8px;font-size:13px}
 .shareQR{
- display:block;
- width:190px;
- height:190px;
- margin:18px auto;
- padding:7px;
- background:white;
- border-radius:12px;
+ display:block;width:190px;height:190px;margin:18px auto;padding:7px;
+ background:white;border-radius:12px;
 }
-
-.shareButtons{
- display:grid;
- grid-template-columns:1fr;
- gap:9px;
- margin-top:15px;
-}
-
+.shareButtons{display:grid;grid-template-columns:1fr;gap:9px;margin-top:15px}
 .shareButton{
- width:100%;
- padding:12px;
- border:1px solid rgba(228,194,118,.4);
- border-radius:10px;
- color:#f4e4bd;
- background:linear-gradient(120deg,#1b426e,#102442);
+ width:100%;padding:12px;border:1px solid rgba(228,194,118,.4);
+ border-radius:10px;color:#f4e4bd;background:linear-gradient(120deg,#1b426e,#102442);
 }
-
-.shareButton.primary{
- color:#10213a;
- background:linear-gradient(135deg,#f0d99e,#c49a4b);
-}
-
-.socialHeading{
- text-align:center;
- color:var(--gold);
- font-size:16px;
- margin:24px 0 8px;
-}
-
-.socialGrid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:9px;
-}
-
+.shareButton.primary{color:#10213a;background:linear-gradient(135deg,#f0d99e,#c49a4b)}
+.socialHeading{text-align:center;color:var(--gold);font-size:16px;margin:24px 0 8px}
+.socialGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .socialCard{
- display:flex;
- align-items:center;
- gap:9px;
- min-width:0;
- padding:11px 9px;
- border-radius:10px;
- border:1px solid rgba(228,194,118,.35);
+ display:flex;align-items:center;gap:9px;min-width:0;padding:11px 9px;
+ border-radius:10px;border:1px solid rgba(228,194,118,.35);
  background:linear-gradient(120deg,#1b426e,#102442);
- color:white;
- text-decoration:none;
- font-size:12px;
+ color:white;text-decoration:none;font-size:12px;
 }
-
-.socialCard img{
- width:27px;
- height:27px;
- object-fit:contain;
+.socialCard img{width:27px;height:27px;object-fit:contain}
+.songTitleButton,.videoTitleButton{
+ display:block;width:100%;margin:0;padding:12px 10px;text-align:left;
+ color:#f4dfac;background:rgba(255,255,255,.06);
+ border:1px solid rgba(228,194,118,.3);font-size:16px;
 }
-
+.songTitleButton:active,.videoTitleButton:active{background:#365b83}
+.videoThumb{
+ width:100%;max-width:360px;aspect-ratio:16/9;object-fit:cover;
+ display:block;border-radius:10px;margin:10px 0;background:#000;
+}
+.readerOverlay{
+ position:fixed;inset:0;z-index:9999;background:#071326;
+ display:none;overflow-y:auto;padding:16px;
+}
+.readerOverlay.show{display:block}
+.readerBox{max-width:800px;margin:auto;padding:15px}
+.readerHeader{
+ position:sticky;top:0;background:#071326;padding:10px 0;
+ border-bottom:1px solid var(--line);display:flex;
+ justify-content:space-between;align-items:center;gap:10px;z-index:2;
+}
+.readerTitle{color:var(--gold);font-size:20px;margin:10px 0}
+.readerLyrics{
+ white-space:pre-wrap;line-height:2.1;font-size:17px;
+ color:#fff;overflow-wrap:anywhere;padding:15px 0;
+}
+.readerMedia{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.readerMedia audio{width:100%}
+.readerMedia iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
 footer{
- text-align:center;
- padding:20px 12px;
- color:#d9bd7c;
- border-top:1px solid var(--line);
- background:rgba(0,0,0,.12);
- font-size:12px;
+ text-align:center;padding:20px 12px;color:#d9bd7c;
+ border-top:1px solid var(--line);background:rgba(0,0,0,.12);font-size:12px;
 }
-
 @media(min-width:650px){
- .menuCard{
-  display:grid;
-  grid-template-columns:38% 62%;
-  align-items:center;
-  min-height:120px;
- }
+ .menuCard{display:grid;grid-template-columns:38% 62%;align-items:center;min-height:120px}
  .menuCard img{height:120px}
  .menuText{padding:18px;font-size:16px}
  .shareButtons{grid-template-columns:1fr 1fr}
  .socialGrid{grid-template-columns:repeat(3,1fr)}
 }
-
 @media(max-width:380px){
- .card{padding:14px}
- .menuText{font-size:14px}
+ .card{padding:14px}.menuText{font-size:14px}
  .socialGrid{grid-template-columns:1fr 1fr}
+ .readerLyrics{font-size:16px}
 }
 </style>
 </head>
@@ -383,70 +179,49 @@ footer{
 
 <div class="container">
 
-<!-- LOGIN -->
-
 <div class="card" id="loginBox">
  <h2>అడ్మిన్ లాగిన్ | Admin Login</h2>
-
  <label>Email</label>
  <input id="email" type="email" placeholder="Admin Email">
-
  <label>Password</label>
  <input id="password" type="password" placeholder="Password">
-
  <button class="primary" id="loginBtn">లాగిన్ | Login</button>
  <p id="loginStatus"></p>
 </div>
 
-<!-- DASHBOARD -->
-
 <div id="dashboard" class="hidden">
 
- <section id="homePanel">
-  <div class="card">
-   <h2>వెబ్‌సైట్ నిర్వహణ | Website Management</h2>
-   <p class="small">మీ పబ్లిక్ వెబ్‌సైట్‌లోని విభాగాలను ఇక్కడ నిర్వహించండి.</p>
-  </div>
+<section id="homePanel">
+ <div class="card">
+  <h2>వెబ్‌సైట్ నిర్వహణ | Website Management</h2>
+  <p class="small">మీ పబ్లిక్ వెబ్‌సైట్‌లోని విభాగాలను ఇక్కడ నిర్వహించండి.</p>
+ </div>
 
-  <button class="menuCard" data-panel="galleryPanel">
-   <img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85" alt="God's Promises">
-   <div class="menuText">
-    <span>దేవుని వాగ్దానాలు<small>God's Promises – ఫోటోలు, తేదీలు నిర్వహించండి</small></span>
-    <span class="menuArrow">›</span>
-   </div>
-  </button>
+ <button class="menuCard" data-panel="galleryPanel">
+  <img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85" alt="God's Promises">
+  <div class="menuText"><span>దేవుని వాగ్దానాలు<small>God's Promises – ఫోటోలు, తేదీలు నిర్వహించండి</small></span><span class="menuArrow">›</span></div>
+ </button>
 
-  <button class="menuCard" data-panel="songsPanel">
-   <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=85" alt="Songs">
-   <div class="menuText">
-    <span>పాటలు<small>Songs – అక్షరాలవారీగా పాటలు నిర్వహించండి</small></span>
-    <span class="menuArrow">›</span>
-   </div>
-  </button>
+ <button class="menuCard" data-panel="songsPanel">
+  <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=85" alt="Songs">
+  <div class="menuText"><span>పాటలు<small>Songs – అక్షరాలవారీగా పాటలు నిర్వహించండి</small></span><span class="menuArrow">›</span></div>
+ </button>
 
-  <button class="menuCard" data-panel="videosPanel">
-   <img src="https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=1200&q=85" alt="Videos">
-   <div class="menuText">
-    <span>వీడియోలు<small>Videos – అక్షరాలవారీగా వీడియోలు నిర్వహించండి</small></span>
-    <span class="menuArrow">›</span>
-   </div>
-  </button>
+ <button class="menuCard" data-panel="videosPanel">
+  <img src="https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=1200&q=85" alt="Videos">
+  <div class="menuText"><span>వీడియోలు<small>Videos – అక్షరాలవారీగా వీడియోలు నిర్వహించండి</small></span><span class="menuArrow">›</span></div>
+ </button>
 
-  <button class="menuCard" data-panel="sharingPanel">
-   <div class="menuText">
-    <span>షేర్<small>Share – QR కోడ్, సోషల్ మీడియా లింకులు</small></span>
-    <span class="menuArrow">›</span>
-   </div>
-  </button>
+ <button class="menuCard" data-panel="sharingPanel">
+  <div class="menuText"><span>షేర్<small>Share – QR కోడ్, సోషల్ మీడియా లింకులు</small></span><span class="menuArrow">›</span></div>
+ </button>
 
-  <div class="card">
-   <button class="secondary" id="refreshHomeBtn">డేటా రిఫ్రెష్ | Refresh Data</button>
-   <button class="danger" id="logoutBtn">లాగ్ అవుట్ | Logout</button>
-   <p id="status"></p>
-  </div>
- </section>
-
-<!-- GALLERY PANEL -->
+ <div class="card">
+  <button class="secondary" id="refreshHomeBtn">డేటా రిఫ్రెష్ | Refresh Data</button>
+  <button class="danger" id="logoutBtn">లాగ్ అవుట్ | Logout</button>
+  <p id="status"></p>
+ </div>
+</section>
 
 <section class="panel" id="galleryPanel">
  <button class="backBtn" data-home>వెనుకకు | Back</button>
@@ -454,18 +229,13 @@ footer{
  <div class="card">
   <h2>దేవుని వాగ్దానాలు | God's Promises</h2>
   <p class="small">తేదీ, వాగ్దానం పేరు, ఫోటో URL నమోదు చేయండి.</p>
-
   <label>వాగ్దానం పేరు | Title</label>
   <input id="galleryTitle" placeholder="వాగ్దానం పేరు">
-
   <label>తేదీ | Date</label>
   <input id="galleryDate" type="date">
-
   <label>ఫోటో URL | Photo URL</label>
   <input id="galleryImageUrl" type="url" placeholder="https://...">
-
   <img id="galleryImagePreview" class="gallery-image hidden" alt="Photo Preview">
-
   <button class="primary" id="saveGalleryBtn">సేవ్ చేయండి | Save</button>
   <button class="secondary hidden" id="cancelGalleryBtn">రద్దు | Cancel Edit</button>
   <p id="galleryStatus" class="status"></p>
@@ -473,17 +243,12 @@ footer{
 
  <div class="card">
   <h2>వాగ్దానాల జాబితా | Manage Promises</h2>
-
   <label>తేదీ ద్వారా చూడండి | Select Date</label>
   <input id="galleryDateFilter" type="date">
-  <button class="secondary" id="clearGalleryDate">అన్ని తేదీలు | All Dates</button>
   <button class="secondary" id="refreshGallery">Refresh</button>
-
-  <div id="galleryList" class="emptyMessage">సమాచారం లోడ్ అవుతోంది...</div>
+  <div id="galleryList" class="emptyMessage">ముందుగా తేదీ ఎంచుకోండి.</div>
  </div>
 </section>
-
-<!-- SONGS PANEL -->
 
 <section class="panel" id="songsPanel">
  <button class="backBtn" data-home>వెనుకకు | Back</button>
@@ -491,19 +256,14 @@ footer{
  <div class="card">
   <h2>పాటలు | Songs</h2>
   <p class="small">పాట పేరు, సాహిత్యం, ఆడియో మరియు వీడియో లింకులు నమోదు చేయండి.</p>
-
   <label>పాట పేరు | Song Title</label>
   <input id="songTitle" placeholder="పాట పేరు">
-
   <label>పాటల సాహిత్యం | Lyrics</label>
   <textarea id="songLyrics" rows="8" placeholder="పాటల సాహిత్యం నమోదు చేయండి. ప్రతి చరణాన్ని కొత్త పేరాలో నమోదు చేయండి."></textarea>
-
   <label>పాట ఆడియో URL | Audio URL (Optional)</label>
   <input id="songAudioUrl" type="url" placeholder="https://...mp3">
-
   <label>పాట వీడియో URL | Song Video URL (Optional)</label>
   <input id="songVideoUrl" type="url" placeholder="https://www.youtube.com/...">
-
   <button class="primary" id="saveSongBtn">సేవ్ చేయండి | Save</button>
   <button class="secondary hidden" id="cancelSongBtn">రద్దు | Cancel Edit</button>
   <p id="songStatus" class="status"></p>
@@ -511,18 +271,19 @@ footer{
 
  <div class="card">
   <h2>పాటల నిర్వహణ | Manage Songs</h2>
-
-  <h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
-  <div id="songAlphabet" class="alphabet-buttons"></div>
-
-  <input id="songSearch" type="search" placeholder="పాట పేరు వెతకండి | Search Song">
-
-  <button class="secondary" id="refreshSongs">Refresh</button>
-  <div id="songsList" class="emptyMessage">పాటలను లోడ్ చేస్తోంది...</div>
+  <div id="songAlphabetSection">
+   <h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
+   <div id="songAlphabet" class="alphabet-buttons"></div>
+  </div>
+  <div id="songResultsSection" class="hidden">
+   <p id="selectedSongLetterText" class="status"></p>
+   <button class="secondary" id="changeSongLetter">అక్షరం మార్చండి | Change Letter</button>
+   <input id="songSearch" type="search" placeholder="పాట పేరు వెతకండి | Search Song">
+   <button class="secondary" id="refreshSongs">Refresh</button>
+   <div id="songsList"></div>
+  </div>
  </div>
 </section>
-
-<!-- VIDEOS PANEL -->
 
 <section class="panel" id="videosPanel">
  <button class="backBtn" data-home>వెనుకకు | Back</button>
@@ -530,15 +291,11 @@ footer{
  <div class="card">
   <h2>వీడియోలు | Videos</h2>
   <p class="small">వీడియో పేరు, YouTube లింక్ నమోదు చేయండి.</p>
-
   <label>వీడియో పేరు | Video Title</label>
   <input id="videoTitle" placeholder="వీడియో పేరు">
-
   <label>YouTube URL</label>
   <input id="videoUrl" type="url" placeholder="https://www.youtube.com/...">
-
   <div id="videoPreviewArea"></div>
-
   <button class="primary" id="saveVideoBtn">సేవ్ చేయండి | Save</button>
   <button class="secondary hidden" id="cancelVideoBtn">రద్దు | Cancel Edit</button>
   <p id="videoStatus" class="status"></p>
@@ -546,69 +303,78 @@ footer{
 
  <div class="card">
   <h2>వీడియోల నిర్వహణ | Manage Videos</h2>
-
-  <h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
-  <div id="videoAlphabet" class="alphabet-buttons"></div>
-
-  <button class="secondary" id="refreshVideos">Refresh</button>
-  <div id="videosList" class="emptyMessage">వీడియోలను లోడ్ చేస్తోంది...</div>
+  <div id="videoAlphabetSection">
+   <h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
+   <div id="videoAlphabet" class="alphabet-buttons"></div>
+  </div>
+  <div id="videoResultsSection" class="hidden">
+   <p id="selectedVideoLetterText" class="status"></p>
+   <button class="secondary" id="changeVideoLetter">అక్షరం మార్చండి | Change Letter</button>
+   <button class="secondary" id="refreshVideos">Refresh</button>
+   <div id="videosList"></div>
+  </div>
  </div>
 </section>
 
-<!-- SHARE PANEL -->
-
 <section class="panel" id="sharingPanel">
  <button class="backBtn" data-home>వెనుకకు | Back</button>
-
  <div class="card">
   <h2>షేర్ | Share</h2>
-
   <p class="status">PENTEKOSTU MINISTRIES OFFICIAL CHP</p>
-
   <p class="status">వెబ్‌సైట్ QR కోడ్ | Website QR Code</p>
-
   <img id="qrImage" class="shareQR" alt="Website QR Code">
-
   <div class="shareButtons">
    <button class="shareButton primary" id="copyLink">లింక్ కాపీ | Copy Link</button>
    <button class="shareButton" id="whatsappShare">WhatsApp ద్వారా షేర్ | Share on WhatsApp</button>
   </div>
-
   <p id="shareStatus" class="status"></p>
-
   <h3 class="socialHeading">మా సోషల్ మీడియా | Our Social Media</h3>
   <p class="status">మా అధికారిక పేజీలను అనుసరించండి | Follow Our Official Pages</p>
-
   <div class="socialGrid">
-   <a class="socialCard" href="https://whatsapp.com/channel/0029VaKwKwX3mFY3bnLmMU0p" target="_blank" rel="noopener noreferrer">
-    <img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp">
-    <span>WhatsApp Channel</span>
-   </a>
-
-   <a class="socialCard" href="https://www.youtube.com/@PENTEKOSTUMINISTRIESOFFICIAL" target="_blank" rel="noopener noreferrer">
-    <img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube">
-    <span>YouTube Channel</span>
-   </a>
-
-   <a class="socialCard" href="https://www.facebook.com/share/g/18bkEnrLpq/" target="_blank" rel="noopener noreferrer">
-    <img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook">
-    <span>Facebook</span>
-   </a>
-
-   <a class="socialCard" href="https://www.instagram.com/sudarshan.88860?jplx=Z20yMncxZjl3c3V4" target="_blank" rel="noopener noreferrer">
-    <img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram">
-    <span>Instagram</span>
-   </a>
-
-   <a class="socialCard" href="https://www.threads.com/@sudarshan.88860" target="_blank" rel="noopener noreferrer">
-    <img src="https://cdn.simpleicons.org/threads/FFFFFF" alt="Threads">
-    <span>Threads</span>
-   </a>
+   <a class="socialCard" href="https://whatsapp.com/channel/0029VaKwKwX3mFY3bnLmMU0p" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp"><span>WhatsApp Channel</span></a>
+   <a class="socialCard" href="https://www.youtube.com/@PENTEKOSTUMINISTRIESOFFICIAL" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube"><span>YouTube Channel</span></a>
+   <a class="socialCard" href="https://www.facebook.com/share/g/18bkEnrLpq/" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook"><span>Facebook</span></a>
+   <a class="socialCard" href="https://www.instagram.com/sudarshan.88860?jplx=Z20yMncxZjl3c3V4" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram"><span>Instagram</span></a>
+   <a class="socialCard" href="https://www.threads.com/@sudarshan.88860" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/threads/FFFFFF" alt="Threads"><span>Threads</span></a>
   </div>
  </div>
 </section>
 
 </div>
+</div>
+
+<!-- SONG READER -->
+<div class="readerOverlay" id="songReader">
+ <div class="readerBox">
+  <div class="readerHeader">
+   <strong style="color:#e4c276">పాటల సాహిత్యం | Song Reader</strong>
+   <button class="danger" id="closeSongReader">మూసివేయండి ✕</button>
+  </div>
+  <h2 class="readerTitle" id="readerSongTitle"></h2>
+  <div class="readerLyrics" id="readerSongLyrics"></div>
+  <div class="readerMedia hidden" id="readerAudioArea">
+   <h3>పాట వినండి | Listen Audio</h3>
+   <audio id="readerAudio" controls preload="metadata"></audio>
+  </div>
+  <div class="readerMedia hidden" id="readerVideoArea">
+   <h3>పాట వీడియో | Song Video</h3>
+   <iframe id="readerVideo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  </div>
+ </div>
+</div>
+
+<!-- VIDEO PLAYER -->
+<div class="readerOverlay" id="videoReader">
+ <div class="readerBox">
+  <div class="readerHeader">
+   <strong style="color:#e4c276">వీడియో | Video Player</strong>
+   <button class="danger" id="closeVideoReader">మూసివేయండి ✕</button>
+  </div>
+  <h2 class="readerTitle" id="readerVideoTitle"></h2>
+  <iframe id="readerVideoFrame" class="previewVideo"
+   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+   allowfullscreen></iframe>
+ </div>
 </div>
 
 <footer>
@@ -617,41 +383,34 @@ footer{
 </footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
- getAuth, signInWithEmailAndPassword,
- onAuthStateChanged, signOut
+ getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
 import {
- getFirestore, collection, addDoc, getDocs,
- doc, updateDoc, deleteDoc, serverTimestamp
+ getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 /* FIREBASE CONFIG - UNCHANGED */
-
-const firebaseConfig = {
- apiKey: "AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
- authDomain: "word-of-god-c7d8a.firebaseapp.com",
- projectId: "word-of-god-c7d8a",
- storageBucket: "word-of-god-c7d8a.firebasestorage.app",
- messagingSenderId: "710905619226",
- appId: "1:710905619226:web:69e0b4285340dd759b42a3",
- measurementId: "G-BWMSWMGRSJ"
+const firebaseConfig={
+ apiKey:"AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
+ authDomain:"word-of-god-c7d8a.firebaseapp.com",
+ projectId:"word-of-god-c7d8a",
+ storageBucket:"word-of-god-c7d8a.firebasestorage.app",
+ messagingSenderId:"710905619226",
+ appId:"1:710905619226:web:69e0b4285340dd759b42a3",
+ measurementId:"G-BWMSWMGRSJ"
 };
 
-const ADMIN_UID = "mlFXZs2tdGfDrgFbsK2RlcHzE962";
+const ADMIN_UID="mlFXZs2tdGfDrgFbsK2RlcHzE962";
+const WEBSITE_URL="https://sudarshan88860.github.io/word-of-god-telugu/";
 
-const WEBSITE_URL = "https://sudarshan88860.github.io/word-of-god-telugu/";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const $ = id => document.getElementById(id);
-
-const TELUGU_LETTERS = [
+const TELUGU_LETTERS=[
  "అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ",
  "క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ",
  "ట","ఠ","డ","ఢ","ణ","త","థ","ద","ధ","న",
@@ -659,99 +418,63 @@ const TELUGU_LETTERS = [
  "శ","ష","స","హ","ళ","క్ష","ఱ"
 ];
 
-let editingId = null;
-let selectedSongLetter = "";
-let selectedVideoLetter = "";
-let allSongs = [];
-let allVideos = [];
-let allGallery = [];
-let editingGalleryId = null;
-let editingSongId = null;
-let editingVideoId = null;
+let allSongs=[];
+let allVideos=[];
+let allGallery=[];
+let selectedSongLetter="";
+let selectedVideoLetter="";
+let editingGalleryId=null;
+let editingSongId=null;
+let editingVideoId=null;
 
 function safeText(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
+ return String(value??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
 function isHttpsUrl(value){
- try{
-  return new URL(value).protocol === "https:";
- }catch{
-  return false;
- }
+ try{return new URL(value).protocol==="https:"}catch{return false}
 }
-
-function isYouTubeUrl(value){
- return !!getYouTubeId(value);
-}
-
 function getYouTubeId(value){
  try{
-  const u = new URL(value);
-  if(!["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be"].includes(u.hostname)) return "";
-
-  if(u.hostname.includes("youtu.be")) return u.pathname.slice(1).split("/")[0];
-
-  if(u.pathname === "/watch") return u.searchParams.get("v") || "";
-
-  const parts = u.pathname.split("/");
-  if(["embed","shorts","live"].includes(parts[1])) return parts[2] || "";
-
+  const u=new URL(value);
+  const host=u.hostname.toLowerCase();
+  if(!["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be"].includes(host))return "";
+  if(host.includes("youtu.be"))return u.pathname.slice(1).split("/")[0];
+  if(u.pathname==="/watch")return u.searchParams.get("v")||"";
+  const parts=u.pathname.split("/");
+  if(["embed","shorts","live"].includes(parts[1]))return parts[2]||"";
   return "";
- }catch{
-  return "";
- }
+ }catch{return ""}
 }
-
 function youtubeEmbed(url){
- const id = getYouTubeId(url);
- return id ? "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) : "";
+ const id=getYouTubeId(url);
+ return id?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id):"";
 }
-
-function showStatus(id,message){
- $(id).textContent = message;
-}
+function showStatus(id,message){$(id).textContent=message}
 
 /* NAVIGATION */
-
 function openPanel(panelId){
- $("homePanel").style.display = "none";
-
- document.querySelectorAll(".panel").forEach(panel=>{
-  panel.style.display = "none";
- });
-
- const panel = $(panelId);
- if(panel) panel.style.display = "block";
-
+ $("homePanel").style.display="none";
+ document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+ if($(panelId))$(panelId).style.display="block";
  window.scrollTo(0,0);
 }
-
 function goHome(){
- document.querySelectorAll(".panel").forEach(panel=>{
-  panel.style.display = "none";
- });
-
- $("homePanel").style.display = "block";
+ document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+ $("homePanel").style.display="block";
  window.scrollTo(0,0);
 }
-
 document.querySelectorAll("[data-panel]").forEach(button=>{
- button.addEventListener("click",()=>{
-  openPanel(button.dataset.panel);
- });
+ button.addEventListener("click",()=>openPanel(button.dataset.panel));
 });
-
 document.querySelectorAll("[data-home]").forEach(button=>{
  button.addEventListener("click",goHome);
 });
 
 /* LOGIN */
-
 onAuthStateChanged(auth,async user=>{
- if(user && user.uid === ADMIN_UID){
+ if(user&&user.uid===ADMIN_UID){
   $("loginBox").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   goHome();
@@ -759,129 +482,80 @@ onAuthStateChanged(auth,async user=>{
  }else{
   $("dashboard").classList.add("hidden");
   $("loginBox").classList.remove("hidden");
-
   if(user){
    await signOut(auth);
-   $("loginStatus").textContent = "ఈ ఖాతాకు Admin అనుమతి లేదు.";
+   $("loginStatus").textContent="ఈ ఖాతాకు Admin అనుమతి లేదు.";
   }
  }
 });
-
 $("loginBtn").addEventListener("click",async()=>{
- $("loginStatus").textContent = "Login అవుతోంది...";
-
+ showStatus("loginStatus","Login అవుతోంది...");
  try{
-  await signInWithEmailAndPassword(
-   auth,
-   $("email").value.trim(),
-   $("password").value
-  );
-  $("loginStatus").textContent = "Login విజయవంతమైంది.";
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  showStatus("loginStatus","Login విజయవంతమైంది.");
  }catch(error){
   console.error(error);
-  $("loginStatus").textContent = "Login విఫలమైంది. Email లేదా Password తనిఖీ చేయండి.";
+  showStatus("loginStatus","Login విఫలమైంది. Email లేదా Password తనిఖీ చేయండి.");
  }
 });
-
-$("password").addEventListener("keydown",event=>{
- if(event.key === "Enter") $("loginBtn").click();
+$("password").addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("loginBtn").click();
 });
 
-/* GALLERY IMAGE PREVIEW */
-
+/* GALLERY */
 function updateGalleryPreview(){
- const url = $("galleryImageUrl").value.trim();
- const preview = $("galleryImagePreview");
-
+ const url=$("galleryImageUrl").value.trim();
+ const img=$("galleryImagePreview");
  if(isHttpsUrl(url)){
-  preview.src = url;
-  preview.classList.remove("hidden");
-  preview.onerror = ()=>{
-   preview.classList.add("hidden");
+  img.src=url;
+  img.classList.remove("hidden");
+  img.onerror=()=>{
+   img.classList.add("hidden");
    showStatus("galleryStatus","ఫోటో లోడ్ కాలేదు. URL తనిఖీ చేయండి.");
   };
  }else{
-  preview.removeAttribute("src");
-  preview.classList.add("hidden");
+  img.removeAttribute("src");
+  img.classList.add("hidden");
  }
 }
-
 $("galleryImageUrl").addEventListener("input",updateGalleryPreview);
 
-/* RESET FORMS */
-
 function resetGalleryForm(){
- editingGalleryId = null;
- $("galleryTitle").value = "";
- $("galleryDate").value = "";
- $("galleryImageUrl").value = "";
+ editingGalleryId=null;
+ $("galleryTitle").value="";
+ $("galleryDate").value="";
+ $("galleryImageUrl").value="";
  $("galleryImagePreview").removeAttribute("src");
  $("galleryImagePreview").classList.add("hidden");
- $("saveGalleryBtn").textContent = "సేవ్ చేయండి | Save";
+ $("saveGalleryBtn").textContent="సేవ్ చేయండి | Save";
  $("cancelGalleryBtn").classList.add("hidden");
 }
-
-function resetSongForm(){
- editingSongId = null;
- $("songTitle").value = "";
- $("songLyrics").value = "";
- $("songAudioUrl").value = "";
- $("songVideoUrl").value = "";
- $("saveSongBtn").textContent = "సేవ్ చేయండి | Save";
- $("cancelSongBtn").classList.add("hidden");
-}
-
-function resetVideoForm(){
- editingVideoId = null;
- $("videoTitle").value = "";
- $("videoUrl").value = "";
- $("videoPreviewArea").innerHTML = "";
- $("saveVideoBtn").textContent = "సేవ్ చేయండి | Save";
- $("cancelVideoBtn").classList.add("hidden");
-}
-
-/* SAVE GALLERY */
+$("cancelGalleryBtn").addEventListener("click",()=>{
+ resetGalleryForm();
+ showStatus("galleryStatus","Edit రద్దు చేయబడింది.");
+});
 
 $("saveGalleryBtn").addEventListener("click",async()=>{
- if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
-  showStatus("galleryStatus","Admin Login అవసరం.");
-  return;
+ if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){
+  showStatus("galleryStatus","Admin Login అవసరం.");return;
  }
-
- const title = $("galleryTitle").value.trim();
- const date = $("galleryDate").value;
- const imageUrl = $("galleryImageUrl").value.trim();
-
- if(!title){
-  showStatus("galleryStatus","వాగ్దానం పేరు నమోదు చేయండి.");
-  return;
- }
- if(!date){
-  showStatus("galleryStatus","తేదీ ఎంచుకోండి.");
-  return;
- }
- if(!isHttpsUrl(imageUrl)){
-  showStatus("galleryStatus","సరైన HTTPS ఫోటో URL నమోదు చేయండి.");
-  return;
- }
-
+ const title=$("galleryTitle").value.trim();
+ const date=$("galleryDate").value;
+ const imageUrl=$("galleryImageUrl").value.trim();
+ if(!title){showStatus("galleryStatus","వాగ్దానం పేరు నమోదు చేయండి.");return}
+ if(!date){showStatus("galleryStatus","తేదీ ఎంచుకోండి.");return}
+ if(!isHttpsUrl(imageUrl)){showStatus("galleryStatus","సరైన HTTPS ఫోటో URL నమోదు చేయండి.");return}
  try{
   showStatus("galleryStatus","సేవ్ అవుతోంది...");
-  const data = {title,date,imageUrl};
-
+  const data={title,date,imageUrl};
   if(editingGalleryId){
-   await updateDoc(doc(db,"gallery",editingGalleryId),{
-    ...data,updatedAt:serverTimestamp()
-   });
+   await updateDoc(doc(db,"gallery",editingGalleryId),{...data,updatedAt:serverTimestamp()});
    showStatus("galleryStatus","వాగ్దానం మార్పులు సేవ్ అయ్యాయి.");
   }else{
-   await addDoc(collection(db,"gallery"),{
-    ...data,createdAt:serverTimestamp()
-   });
+   await addDoc(collection(db,"gallery"),{...data,createdAt:serverTimestamp()});
    showStatus("galleryStatus","వాగ్దానం విజయవంతంగా సేవ్ అయింది.");
   }
-
-  $("galleryDateFilter").value = date;
+  $("galleryDateFilter").value=date;
   resetGalleryForm();
   await loadGallery();
  }catch(error){
@@ -890,90 +564,67 @@ $("saveGalleryBtn").addEventListener("click",async()=>{
  }
 });
 
-$("cancelGalleryBtn").addEventListener("click",()=>{
- resetGalleryForm();
- showStatus("galleryStatus","Edit రద్దు చేయబడింది.");
-});
-
-/* LOAD GALLERY */
-
 async function loadGallery(){
- if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) return;
-
- $("galleryList").textContent = "లోడ్ అవుతోంది...";
-
+ if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
+ $("galleryList").textContent="లోడ్ అవుతోంది...";
  try{
-  const snapshot = await getDocs(collection(db,"gallery"));
-  allGallery = snapshot.docs.map(item=>({id:item.id,...item.data()}));
-
+  const snap=await getDocs(collection(db,"gallery"));
+  allGallery=snap.docs.map(d=>({id:d.id,...d.data()}));
   allGallery.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
   renderGallery();
  }catch(error){
   console.error(error);
-  $("galleryList").textContent = "వాగ్దానాలు లోడ్ కాలేదు.";
+  $("galleryList").textContent="వాగ్దానాలు లోడ్ కాలేదు.";
  }
 }
-
 function renderGallery(){
- const filterDate = $("galleryDateFilter").value;
-
- const filtered = allGallery.filter(item=>
-  !filterDate || item.date === filterDate
- );
-
- if(!filtered.length){
-  $("galleryList").textContent = filterDate
-   ? "ఈ తేదీకి వాగ్దానాలు లేవు."
-   : "వాగ్దానాలు ఇంకా జోడించలేదు.";
+ const date=$("galleryDateFilter").value;
+ if(!date){
+  $("galleryList").textContent="వాగ్దానాలు చూడటానికి ముందుగా తేదీ ఎంచుకోండి.";
   return;
  }
-
- $("galleryList").innerHTML = filtered.map(item=>`
+ const filtered=allGallery.filter(item=>item.date===date);
+ if(!filtered.length){
+  $("galleryList").textContent="ఈ తేదీకి వాగ్దానాలు లేవు.";
+  return;
+ }
+ $("galleryList").innerHTML=filtered.map(item=>`
   <div class="item">
-   <strong>${safeText(item.title || "వాగ్దానం")}</strong>
-   <p>తేదీ | Date: ${safeText(item.date || "")}</p>
-
-   ${isHttpsUrl(item.imageUrl) ? `
-    <img class="gallery-image"
-     src="${safeText(item.imageUrl)}"
-     alt="${safeText(item.title)}"
-     loading="lazy">
-    <p><a href="${safeText(item.imageUrl)}" target="_blank" rel="noopener noreferrer">ఫోటో చూడండి | View Photo</a></p>
-   ` : ""}
-
-   <p class="small">ID: ${safeText(item.id)}</p>
+   <strong>${safeText(item.title||"వాగ్దానం")}</strong>
+   <p>తేదీ | Date: ${safeText(item.date||"")}</p>
+   ${isHttpsUrl(item.imageUrl)?`
+    <a href="${safeText(item.imageUrl)}" target="_blank" rel="noopener noreferrer">
+     <img class="gallery-image" src="${safeText(item.imageUrl)}" alt="${safeText(item.title)}" loading="lazy">
+    </a>
+    <p><a href="${safeText(item.imageUrl)}" target="_blank" rel="noopener noreferrer">ఫోటో చూడండి | View Original Photo</a></p>
+   `:""}
    <button class="secondary" data-gallery-edit="${safeText(item.id)}">Edit</button>
    <button class="danger" data-gallery-delete="${safeText(item.id)}">Delete</button>
   </div>
  `).join("");
 }
+$("galleryDateFilter").addEventListener("change",renderGallery);
+$("refreshGallery").addEventListener("click",loadGallery);
 
-$("galleryList").addEventListener("click",async event=>{
- const editButton = event.target.closest("[data-gallery-edit]");
- const deleteButton = event.target.closest("[data-gallery-delete]");
-
- if(editButton){
-  const item = allGallery.find(x=>x.id === editButton.dataset.galleryEdit);
-  if(!item) return;
-
-  editingGalleryId = item.id;
-  $("galleryTitle").value = item.title || "";
-  $("galleryDate").value = item.date || "";
-  $("galleryImageUrl").value = item.imageUrl || "";
+$("galleryList").addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-gallery-edit]");
+ const del=e.target.closest("[data-gallery-delete]");
+ if(edit){
+  const item=allGallery.find(x=>x.id===edit.dataset.galleryEdit);
+  if(!item)return;
+  editingGalleryId=item.id;
+  $("galleryTitle").value=item.title||"";
+  $("galleryDate").value=item.date||"";
+  $("galleryImageUrl").value=item.imageUrl||"";
   updateGalleryPreview();
-
-  $("saveGalleryBtn").textContent = "Update Content";
+  $("saveGalleryBtn").textContent="Update Content";
   $("cancelGalleryBtn").classList.remove("hidden");
-
   window.scrollTo({top:0,behavior:"smooth"});
  }
-
- if(deleteButton){
-  const id = deleteButton.dataset.galleryDelete;
-  if(!confirm("ఈ వాగ్దానాన్ని తొలగించాలా?")) return;
-
+ if(del){
+  if(!confirm("ఈ వాగ్దానాన్ని తొలగించాలా?"))return;
   try{
-   await deleteDoc(doc(db,"gallery",id));
+   await deleteDoc(doc(db,"gallery",del.dataset.galleryDelete));
    showStatus("galleryStatus","వాగ్దానం తొలగించబడింది.");
    await loadGallery();
   }catch(error){
@@ -983,152 +634,134 @@ $("galleryList").addEventListener("click",async event=>{
  }
 });
 
-$("galleryDateFilter").addEventListener("change",renderGallery);
-$("clearGalleryDate").addEventListener("click",()=>{
- $("galleryDateFilter").value = "";
- renderGallery();
-});
-$("refreshGallery").addEventListener("click",loadGallery);
-
-/* ALPHABET FILTERS */
-
-function createAlphabet(containerId,type){
- const box = $(containerId);
- const letters = ["అన్ని",...TELUGU_LETTERS];
-
- box.innerHTML = letters.map(letter=>{
-  const value = letter === "అన్ని" ? "" : letter;
-  const active = type === "song"
-   ? selectedSongLetter === value
-   : selectedVideoLetter === value;
-
-  return `<button type="button"
-   class="${active ? "active" : ""}"
-   data-letter="${safeText(value)}">${letter}</button>`;
- }).join("");
-
- box.addEventListener("click",event=>{
-  const button = event.target.closest("[data-letter]");
-  if(!button) return;
-
-  if(type === "song"){
-   selectedSongLetter = button.dataset.letter;
-   renderAlphabet("song");
-   renderSongs();
-  }else{
-   selectedVideoLetter = button.dataset.letter;
-   renderAlphabet("video");
-   renderVideos();
-  }
- });
-}
-
+/* ALPHABET */
 function renderAlphabet(type){
- const container = type === "song" ? "songAlphabet" : "videoAlphabet";
- const box = $(container);
- const selected = type === "song" ? selectedSongLetter : selectedVideoLetter;
- const letters = ["అన్ని",...TELUGU_LETTERS];
-
- box.innerHTML = letters.map(letter=>{
-  const value = letter === "అన్ని" ? "" : letter;
-  return `<button type="button"
-   class="${selected === value ? "active" : ""}"
-   data-letter="${safeText(value)}">${letter}</button>`;
- }).join("");
+ const isSong=type==="song";
+ const container=$(isSong?"songAlphabet":"videoAlphabet");
+ const selected=isSong?selectedSongLetter:selectedVideoLetter;
+ container.innerHTML=TELUGU_LETTERS.map(letter=>`
+  <button type="button" class="${selected===letter?"active":""}" data-letter="${safeText(letter)}">${letter}</button>
+ `).join("");
 }
+function showSongLetters(){
+ selectedSongLetter="";
+ $("songAlphabetSection").classList.remove("hidden");
+ $("songResultsSection").classList.add("hidden");
+ $("songSearch").value="";
+ renderAlphabet("song");
+}
+function showVideoLetters(){
+ selectedVideoLetter="";
+ $("videoAlphabetSection").classList.remove("hidden");
+ $("videoResultsSection").classList.add("hidden");
+ renderAlphabet("video");
+}
+$("songAlphabet").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-letter]");
+ if(!btn)return;
+ selectedSongLetter=btn.dataset.letter;
+ $("selectedSongLetterText").textContent="ఎంచుకున్న అక్షరం: "+selectedSongLetter;
+ $("songAlphabetSection").classList.add("hidden");
+ $("songResultsSection").classList.remove("hidden");
+ $("songSearch").value="";
+ renderSongs();
+});
+$("videoAlphabet").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-letter]");
+ if(!btn)return;
+ selectedVideoLetter=btn.dataset.letter;
+ $("selectedVideoLetterText").textContent="ఎంచుకున్న అక్షరం: "+selectedVideoLetter;
+ $("videoAlphabetSection").classList.add("hidden");
+ $("videoResultsSection").classList.remove("hidden");
+ renderVideos();
+});
+$("changeSongLetter").addEventListener("click",showSongLetters);
+$("changeVideoLetter").addEventListener("click",showVideoLetters);
 
 /* SONGS */
-
+function resetSongForm(){
+ editingSongId=null;
+ $("songTitle").value="";
+ $("songLyrics").value="";
+ $("songAudioUrl").value="";
+ $("songVideoUrl").value="";
+ $("saveSongBtn").textContent="సేవ్ చేయండి | Save";
+ $("cancelSongBtn").classList.add("hidden");
+}
+$("cancelSongBtn").addEventListener("click",()=>{
+ resetSongForm();
+ showStatus("songStatus","Edit రద్దు చేయబడింది.");
+});
 async function loadSongs(){
- if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) return;
-
- $("songsList").textContent = "పాటలు లోడ్ అవుతున్నాయి...";
-
+ if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
+ $("songsList").textContent="పాటలు లోడ్ అవుతున్నాయి...";
  try{
-  const snapshot = await getDocs(collection(db,"songs"));
-  allSongs = snapshot.docs.map(item=>({id:item.id,...item.data()}));
+  const snap=await getDocs(collection(db,"songs"));
+  allSongs=snap.docs.map(d=>({id:d.id,...d.data()}));
   renderSongs();
  }catch(error){
   console.error(error);
-  $("songsList").textContent = "పాటలు లోడ్ కాలేదు.";
+  $("songsList").textContent="పాటలు లోడ్ కాలేదు.";
  }
 }
-
 function renderSongs(){
- const query = $("songSearch").value.trim().toLocaleLowerCase("te");
- const collator = new Intl.Collator("te",{sensitivity:"base"});
-
- const filtered = [...allSongs]
-  .sort((a,b)=>collator.compare(String(a.title||""),String(b.title||"")))
-  .filter(item=>{
-   const title = String(item.title||"").trim();
-   const letterMatch = !selectedSongLetter || title.startsWith(selectedSongLetter);
-   const searchMatch = !query || title.toLocaleLowerCase("te").includes(query);
-   return letterMatch && searchMatch;
-  });
-
- if(!filtered.length){
-  $("songsList").textContent = "ఈ ఎంపికకు పాటలు లేవు.";
+ if(!selectedSongLetter){
+  $("songsList").textContent="ముందుగా అక్షరం ఎంచుకోండి.";
   return;
  }
-
- $("songsList").innerHTML = filtered.map(item=>`
+ const query=$("songSearch").value.trim().toLocaleLowerCase("te");
+ const collator=new Intl.Collator("te",{sensitivity:"base"});
+ const filtered=[...allSongs]
+  .sort((a,b)=>collator.compare(String(a.title||""),String(b.title||"")))
+  .filter(item=>{
+   const title=String(item.title||"").trim();
+   return title.startsWith(selectedSongLetter)&&
+    (!query||title.toLocaleLowerCase("te").includes(query));
+  });
+ if(!filtered.length){
+  $("songsList").textContent="ఈ అక్షరంతో పాటలు లేవు.";
+  return;
+ }
+ $("songsList").innerHTML=filtered.map(item=>`
   <div class="item">
-   <strong>${safeText(item.title || "పాట పేరు లేదు")}</strong>
-   <p>అక్షరం | Letter: ${safeText(String(item.title||"").trim().charAt(0))}</p>
-   <p style="white-space:pre-wrap">${safeText(item.lyrics || "")}</p>
-   ${item.audioUrl ? `<p>ఆడియో URL: ${safeText(item.audioUrl)}</p>` : ""}
-   ${item.songVideoUrl ? `<p>పాట వీడియో URL: ${safeText(item.songVideoUrl)}</p>` : ""}
-   <p class="small">ID: ${safeText(item.id)}</p>
+   <button class="songTitleButton" data-song-open="${safeText(item.id)}">
+    🎵 ${safeText(item.title||"పాట పేరు లేదు")}
+   </button>
    <button class="secondary" data-song-edit="${safeText(item.id)}">Edit</button>
    <button class="danger" data-song-delete="${safeText(item.id)}">Delete</button>
   </div>
  `).join("");
 }
-
 $("songSearch").addEventListener("input",renderSongs);
 $("refreshSongs").addEventListener("click",loadSongs);
 
 $("saveSongBtn").addEventListener("click",async()=>{
- if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
-  showStatus("songStatus","Admin Login అవసరం.");
-  return;
+ if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){
+  showStatus("songStatus","Admin Login అవసరం.");return;
  }
-
- const title = $("songTitle").value.trim();
- const lyrics = $("songLyrics").value.trim();
- const audioUrl = $("songAudioUrl").value.trim();
- const songVideoUrl = $("songVideoUrl").value.trim();
-
- if(!title || !lyrics){
-  showStatus("songStatus","పాట పేరు, సాహిత్యం తప్పనిసరిగా నమోదు చేయండి.");
-  return;
+ const title=$("songTitle").value.trim();
+ const lyrics=$("songLyrics").value.trim();
+ const audioUrl=$("songAudioUrl").value.trim();
+ const songVideoUrl=$("songVideoUrl").value.trim();
+ if(!title||!lyrics){
+  showStatus("songStatus","పాట పేరు, సాహిత్యం తప్పనిసరిగా నమోదు చేయండి.");return;
  }
- if(audioUrl && !isHttpsUrl(audioUrl)){
-  showStatus("songStatus","సరైన HTTPS ఆడియో URL ఇవ్వండి.");
-  return;
+ if(audioUrl&&!isHttpsUrl(audioUrl)){
+  showStatus("songStatus","సరైన HTTPS ఆడియో URL ఇవ్వండి.");return;
  }
- if(songVideoUrl && !isYouTubeUrl(songVideoUrl)){
-  showStatus("songStatus","సరైన YouTube పాట వీడియో URL ఇవ్వండి.");
-  return;
+ if(songVideoUrl&&!getYouTubeId(songVideoUrl)){
+  showStatus("songStatus","సరైన YouTube పాట వీడియో URL ఇవ్వండి.");return;
  }
-
  try{
   showStatus("songStatus","సేవ్ అవుతోంది...");
-  const data = {title,lyrics,audioUrl,songVideoUrl};
-
+  const data={title,lyrics,audioUrl,songVideoUrl};
   if(editingSongId){
-   await updateDoc(doc(db,"songs",editingSongId),{
-    ...data,updatedAt:serverTimestamp()
-   });
+   await updateDoc(doc(db,"songs",editingSongId),{...data,updatedAt:serverTimestamp()});
    showStatus("songStatus","పాట మార్పులు సేవ్ అయ్యాయి.");
   }else{
-   await addDoc(collection(db,"songs"),{
-    ...data,createdAt:serverTimestamp()
-   });
+   await addDoc(collection(db,"songs"),{...data,createdAt:serverTimestamp()});
    showStatus("songStatus","పాట విజయవంతంగా సేవ్ అయింది.");
   }
-
   resetSongForm();
   await loadSongs();
  }catch(error){
@@ -1137,37 +770,67 @@ $("saveSongBtn").addEventListener("click",async()=>{
  }
 });
 
-$("cancelSongBtn").addEventListener("click",()=>{
- resetSongForm();
- showStatus("songStatus","Edit రద్దు చేయబడింది.");
-});
+function openSongReader(item){
+ $("readerSongTitle").textContent=item.title||"పాట";
+ $("readerSongLyrics").textContent=item.lyrics||"";
+ const audio=$("readerAudio");
+ const audioArea=$("readerAudioArea");
+ if(isHttpsUrl(item.audioUrl||"")){
+  audio.src=item.audioUrl;
+  audioArea.classList.remove("hidden");
+ }else{
+  audio.pause();
+  audio.removeAttribute("src");
+  audioArea.classList.add("hidden");
+ }
+ const video=$("readerVideo");
+ const videoArea=$("readerVideoArea");
+ const embed=youtubeEmbed(item.songVideoUrl||"");
+ if(embed){
+  video.src=embed;
+  videoArea.classList.remove("hidden");
+ }else{
+  video.removeAttribute("src");
+  videoArea.classList.add("hidden");
+ }
+ $("songReader").classList.add("show");
+ document.body.style.overflow="hidden";
+}
+function closeSongReader(){
+ $("readerAudio").pause();
+ $("readerAudio").removeAttribute("src");
+ $("readerVideo").removeAttribute("src");
+ $("songReader").classList.remove("show");
+ $("readerAudioArea").classList.add("hidden");
+ $("readerVideoArea").classList.add("hidden");
+ document.body.style.overflow="";
+}
+$("closeSongReader").addEventListener("click",closeSongReader);
 
-$("songsList").addEventListener("click",async event=>{
- const editButton = event.target.closest("[data-song-edit]");
- const deleteButton = event.target.closest("[data-song-delete]");
-
- if(editButton){
-  const item = allSongs.find(x=>x.id === editButton.dataset.songEdit);
-  if(!item) return;
-
-  editingSongId = item.id;
-  $("songTitle").value = item.title || "";
-  $("songLyrics").value = item.lyrics || "";
-  $("songAudioUrl").value = item.audioUrl || "";
-  $("songVideoUrl").value = item.songVideoUrl || "";
-
-  $("saveSongBtn").textContent = "Update Content";
+$("songsList").addEventListener("click",async e=>{
+ const open=e.target.closest("[data-song-open]");
+ const edit=e.target.closest("[data-song-edit]");
+ const del=e.target.closest("[data-song-delete]");
+ if(open){
+  const item=allSongs.find(x=>x.id===open.dataset.songOpen);
+  if(item)openSongReader(item);
+ }
+ if(edit){
+  const item=allSongs.find(x=>x.id===edit.dataset.songEdit);
+  if(!item)return;
+  editingSongId=item.id;
+  $("songTitle").value=item.title||"";
+  $("songLyrics").value=item.lyrics||"";
+  $("songAudioUrl").value=item.audioUrl||"";
+  $("songVideoUrl").value=item.songVideoUrl||"";
+  $("saveSongBtn").textContent="Update Content";
   $("cancelSongBtn").classList.remove("hidden");
-
   window.scrollTo({top:0,behavior:"smooth"});
  }
-
- if(deleteButton){
-  const id = deleteButton.dataset.songDelete;
-  if(!confirm("ఈ పాటను తొలగించాలా?")) return;
-
+ if(del){
+  if(!confirm("ఈ పాటను తొలగించాలా?"))return;
   try{
-   await deleteDoc(doc(db,"songs",id));
+   await deleteDoc(doc(db,"songs",del.dataset.songDelete));
    showStatus("songStatus","పాట తొలగించబడింది.");
    await loadSongs();
   }catch(error){
@@ -1178,56 +841,60 @@ $("songsList").addEventListener("click",async event=>{
 });
 
 /* VIDEOS */
-
 function updateVideoPreview(){
- const url = $("videoUrl").value.trim();
- const embed = youtubeEmbed(url);
-
- $("videoPreviewArea").innerHTML = embed
-  ? `<iframe class="previewVideo" src="${safeText(embed)}" title="Video Preview" allowfullscreen loading="lazy"></iframe>`
-  : "";
+ const embed=youtubeEmbed($("videoUrl").value.trim());
+ const id=getYouTubeId($("videoUrl").value.trim());
+ $("videoPreviewArea").innerHTML=embed?
+  `<p class="small">వీడియో ప్రివ్యూ</p><img class="videoThumb" src="https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg" alt="Video thumbnail">`:"";
 }
-
 $("videoUrl").addEventListener("input",updateVideoPreview);
 
+function resetVideoForm(){
+ editingVideoId=null;
+ $("videoTitle").value="";
+ $("videoUrl").value="";
+ $("videoPreviewArea").innerHTML="";
+ $("saveVideoBtn").textContent="సేవ్ చేయండి | Save";
+ $("cancelVideoBtn").classList.add("hidden");
+}
+$("cancelVideoBtn").addEventListener("click",()=>{
+ resetVideoForm();
+ showStatus("videoStatus","Edit రద్దు చేయబడింది.");
+});
+
 async function loadVideos(){
- if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) return;
-
- $("videosList").textContent = "వీడియోలు లోడ్ అవుతున్నాయి...";
-
+ if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
+ $("videosList").textContent="వీడియోలు లోడ్ అవుతున్నాయి...";
  try{
-  const snapshot = await getDocs(collection(db,"videos"));
-  allVideos = snapshot.docs.map(item=>({id:item.id,...item.data()}));
+  const snap=await getDocs(collection(db,"videos"));
+  allVideos=snap.docs.map(d=>({id:d.id,...d.data()}));
   renderVideos();
  }catch(error){
   console.error(error);
-  $("videosList").textContent = "వీడియోలు లోడ్ కాలేదు.";
+  $("videosList").textContent="వీడియోలు లోడ్ కాలేదు.";
  }
 }
-
 function renderVideos(){
- const collator = new Intl.Collator("te",{sensitivity:"base"});
-
- const filtered = [...allVideos]
-  .sort((a,b)=>collator.compare(String(a.title||""),String(b.title||"")))
-  .filter(item=>{
-   const title = String(item.title||"").trim();
-   return !selectedVideoLetter || title.startsWith(selectedVideoLetter);
-  });
-
- if(!filtered.length){
-  $("videosList").textContent = "ఈ అక్షరంతో వీడియోలు లేవు.";
+ if(!selectedVideoLetter){
+  $("videosList").textContent="ముందుగా అక్షరం ఎంచుకోండి.";
   return;
  }
-
- $("videosList").innerHTML = filtered.map(item=>{
-  const embed = youtubeEmbed(item.url || "");
-
+ const collator=new Intl.Collator("te",{sensitivity:"base"});
+ const filtered=[...allVideos]
+  .sort((a,b)=>collator.compare(String(a.title||""),String(b.title||"")))
+  .filter(item=>String(item.title||"").trim().startsWith(selectedVideoLetter));
+ if(!filtered.length){
+  $("videosList").textContent="ఈ అక్షరంతో వీడియోలు లేవు.";
+  return;
+ }
+ $("videosList").innerHTML=filtered.map(item=>{
+  const id=getYouTubeId(item.url||"");
+  const thumb=id?`https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`:"";
   return `<div class="item">
-   <strong>${safeText(item.title || "వీడియో పేరు లేదు")}</strong>
-   ${embed ? `<iframe class="previewVideo" src="${safeText(embed)}" title="${safeText(item.title)}" allowfullscreen loading="lazy"></iframe>` : ""}
-   <p>URL: ${safeText(item.url || "")}</p>
-   <p class="small">ID: ${safeText(item.id)}</p>
+   <button class="videoTitleButton" data-video-open="${safeText(item.id)}">
+    ${safeText(item.title||"వీడియో పేరు లేదు")}
+   </button>
+   ${thumb?`<img class="videoThumb" src="${thumb}" alt="${safeText(item.title)}" loading="lazy">`:""}
    <button class="secondary" data-video-edit="${safeText(item.id)}">Edit</button>
    <button class="danger" data-video-delete="${safeText(item.id)}">Delete</button>
   </div>`;
@@ -1235,39 +902,23 @@ function renderVideos(){
 }
 
 $("saveVideoBtn").addEventListener("click",async()=>{
- if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
-  showStatus("videoStatus","Admin Login అవసరం.");
-  return;
+ if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){
+  showStatus("videoStatus","Admin Login అవసరం.");return;
  }
-
- const title = $("videoTitle").value.trim();
- const url = $("videoUrl").value.trim();
-
- if(!title){
-  showStatus("videoStatus","వీడియో పేరు నమోదు చేయండి.");
-  return;
- }
- if(!isYouTubeUrl(url)){
-  showStatus("videoStatus","సరైన YouTube URL నమోదు చేయండి.");
-  return;
- }
-
+ const title=$("videoTitle").value.trim();
+ const url=$("videoUrl").value.trim();
+ if(!title){showStatus("videoStatus","వీడియో పేరు నమోదు చేయండి.");return}
+ if(!getYouTubeId(url)){showStatus("videoStatus","సరైన YouTube URL నమోదు చేయండి.");return}
  try{
   showStatus("videoStatus","సేవ్ అవుతోంది...");
-  const data = {title,url};
-
+  const data={title,url};
   if(editingVideoId){
-   await updateDoc(doc(db,"videos",editingVideoId),{
-    ...data,updatedAt:serverTimestamp()
-   });
+   await updateDoc(doc(db,"videos",editingVideoId),{...data,updatedAt:serverTimestamp()});
    showStatus("videoStatus","వీడియో మార్పులు సేవ్ అయ్యాయి.");
   }else{
-   await addDoc(collection(db,"videos"),{
-    ...data,createdAt:serverTimestamp()
-   });
+   await addDoc(collection(db,"videos"),{...data,createdAt:serverTimestamp()});
    showStatus("videoStatus","వీడియో విజయవంతంగా సేవ్ అయింది.");
   }
-
   resetVideoForm();
   await loadVideos();
  }catch(error){
@@ -1276,36 +927,47 @@ $("saveVideoBtn").addEventListener("click",async()=>{
  }
 });
 
-$("cancelVideoBtn").addEventListener("click",()=>{
- resetVideoForm();
- showStatus("videoStatus","Edit రద్దు చేయబడింది.");
-});
+function openVideoReader(item){
+ const embed=youtubeEmbed(item.url||"");
+ if(!embed){
+  showStatus("videoStatus","ఈ వీడియో URL ప్లే చేయలేము.");
+  return;
+ }
+ $("readerVideoTitle").textContent=item.title||"వీడియో";
+ $("readerVideoFrame").src=embed+"?autoplay=1";
+ $("videoReader").classList.add("show");
+ document.body.style.overflow="hidden";
+}
+function closeVideoReader(){
+ $("readerVideoFrame").removeAttribute("src");
+ $("videoReader").classList.remove("show");
+ document.body.style.overflow="";
+}
+$("closeVideoReader").addEventListener("click",closeVideoReader);
 
-$("videosList").addEventListener("click",async event=>{
- const editButton = event.target.closest("[data-video-edit]");
- const deleteButton = event.target.closest("[data-video-delete]");
-
- if(editButton){
-  const item = allVideos.find(x=>x.id === editButton.dataset.videoEdit);
-  if(!item) return;
-
-  editingVideoId = item.id;
-  $("videoTitle").value = item.title || "";
-  $("videoUrl").value = item.url || "";
+$("videosList").addEventListener("click",async e=>{
+ const open=e.target.closest("[data-video-open]");
+ const edit=e.target.closest("[data-video-edit]");
+ const del=e.target.closest("[data-video-delete]");
+ if(open){
+  const item=allVideos.find(x=>x.id===open.dataset.videoOpen);
+  if(item)openVideoReader(item);
+ }
+ if(edit){
+  const item=allVideos.find(x=>x.id===edit.dataset.videoEdit);
+  if(!item)return;
+  editingVideoId=item.id;
+  $("videoTitle").value=item.title||"";
+  $("videoUrl").value=item.url||"";
   updateVideoPreview();
-
-  $("saveVideoBtn").textContent = "Update Content";
+  $("saveVideoBtn").textContent="Update Content";
   $("cancelVideoBtn").classList.remove("hidden");
-
   window.scrollTo({top:0,behavior:"smooth"});
  }
-
- if(deleteButton){
-  const id = deleteButton.dataset.videoDelete;
-  if(!confirm("ఈ వీడియోను తొలగించాలా?")) return;
-
+ if(del){
+  if(!confirm("ఈ వీడియోను తొలగించాలా?"))return;
   try{
-   await deleteDoc(doc(db,"videos",id));
+   await deleteDoc(doc(db,"videos",del.dataset.videoDelete));
    showStatus("videoStatus","వీడియో తొలగించబడింది.");
    await loadVideos();
   }catch(error){
@@ -1314,62 +976,44 @@ $("videosList").addEventListener("click",async event=>{
   }
  }
 });
-
 $("refreshVideos").addEventListener("click",loadVideos);
 
 /* SHARE - ORIGINAL WEBSITE URL */
-
-$("qrImage").src =
- "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
- encodeURIComponent(WEBSITE_URL);
+$("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(WEBSITE_URL);
 
 $("copyLink").addEventListener("click",async()=>{
  try{
   await navigator.clipboard.writeText(WEBSITE_URL);
   showStatus("shareStatus","వెబ్‌సైట్ లింక్ కాపీ అయింది | Link Copied");
  }catch(error){
-  showStatus("shareStatus","వెబ్‌సైట్ లింక్: " + WEBSITE_URL);
+  showStatus("shareStatus","వెబ్‌సైట్ లింక్: "+WEBSITE_URL);
  }
 });
-
 $("whatsappShare").addEventListener("click",()=>{
- const message =
-  "PENTEKOSTU MINISTRIES OFFICIAL CHP\n" +
-  "తెలుగు క్రైస్తవ ఆధ్యాత్మిక వెబ్‌సైట్\n" +
-  WEBSITE_URL;
-
- window.open(
-  "https://wa.me/?text=" + encodeURIComponent(message),
-  "_blank",
-  "noopener"
- );
+ const message="PENTEKOSTU MINISTRIES OFFICIAL CHP\nతెలుగు క్రైస్తవ ఆధ్యాత్మిక వెబ్‌సైట్\n"+WEBSITE_URL;
+ window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener");
 });
 
 /* REFRESH ALL */
-
 async function refreshAll(){
- await Promise.all([
-  loadGallery(),
-  loadSongs(),
-  loadVideos()
- ]);
+ await Promise.all([loadGallery(),loadSongs(),loadVideos()]);
 }
-
 $("refreshHomeBtn").addEventListener("click",refreshAll);
 
 /* LOGOUT */
-
 $("logoutBtn").addEventListener("click",async()=>{
  resetGalleryForm();
  resetSongForm();
  resetVideoForm();
+ closeSongReader();
+ closeVideoReader();
  await signOut(auth);
- $("loginStatus").textContent = "Logout అయ్యారు.";
+ $("loginStatus").textContent="Logout అయ్యారు.";
 });
 
-createAlphabet("songAlphabet","song");
-createAlphabet("videoAlphabet","video");
-
+/* INITIAL ALPHABET DISPLAY */
+renderAlphabet("song");
+renderAlphabet("video");
 </script>
 </body>
 </html>
