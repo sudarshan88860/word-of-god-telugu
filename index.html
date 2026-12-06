@@ -52,7 +52,7 @@ h3{color:#f0d99e;font-size:15px;font-weight:600}
 .searchBox{display:none;gap:8px;margin:12px 0}
 .searchBox input{flex:1;min-width:0;padding:11px;border:1px solid #8ba5c5;border-radius:9px;font-size:14px;background:#f8fbff;color:#172d4a}
 
-.titleButton{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:13px;margin:8px 0;background:linear-gradient(120deg,rgba(31,75,121,.95),rgba(17,43,76,.95));color:#f4dfac;border:1px solid rgba(228,194,118,.3);border-radius:11px;font-size:15px;font-weight:500}
+.titleButton{display:flex;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:left;padding:13px;margin:8px 0;background:linear-gradient(120deg,rgba(31,75,121,.95),rgba(17,43,76,.95));color:#f4dfac;border:1px solid rgba(228,194,118,.3);border-radius:11px;font-size:15px;font-weight:500}
 .status{color:#d9c38f;text-align:center;padding:8px;font-size:13px}
 .emptyMessage{color:#cbd7e7;text-align:center;padding:16px 8px;font-size:14px}
 .item{padding:4px 0 10px}
@@ -74,7 +74,7 @@ h3{color:#f0d99e;font-size:15px;font-weight:600}
 .readerVideo{display:block;width:100%;aspect-ratio:16/9;border:1px solid #e4c276;border-radius:9px;margin:14px 0;background:#000}
 .readerMediaTitle{color:#f0d99e;font-size:15px;margin:20px 0 8px}
 .songSerial{color:#071326;background:linear-gradient(135deg,#f0d99e,#c49a4b);border-radius:7px;padding:4px 9px;font-size:13px;font-weight:700;flex-shrink:0}
-.songListTitle{flex:1}
+.songListTitle{flex:1;min-width:0}
 a{color:#f0d38e}
 
 /* Video full-screen reader */
@@ -183,25 +183,32 @@ footer{text-align:center;padding:22px 12px;color:#d9bd7c;border-top:1px solid va
 </section>
 </section>
 
-<!-- SONGS - EXISTING DESIGN AND READER PRESERVED -->
+<!-- SONGS: LETTER PAGE + SEPARATE TITLES PAGE -->
 <section class="contentPage" id="songs">
 <button class="backBtn" data-back>వెనుకకు</button>
-<section class="card">
+
+<section class="card" id="songLettersPage">
 <h2>పాటలు | Songs</h2>
-<h3 id="songLetterHeading">తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
+<h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
 <div class="letterBox" id="songLetters"></div>
-<button class="changeLetterBtn" id="changeSongLetter">అక్షరాన్ని మార్చండి | Change Letter</button>
-<div class="searchBox" id="songSearchBox">
+<p id="songLetterStatus" class="status">పాటలు ఉన్న అక్షరాలు మాత్రమే కనిపిస్తాయి.</p>
+</section>
+
+<section class="card" id="songTitlesPage" style="display:none">
+<button class="backBtn" id="backToSongLetters">అక్షరాల దగ్గరకు | Back to Letters</button>
+<h2 id="songTitlesHeading">పాటల పేర్లు | Song Titles</h2>
+<div class="searchBox" id="songSearchBox" style="display:flex">
 <input id="songSearch" type="search" placeholder="పాట పేరు వెతకండి | Search Song">
 </div>
-<p id="songCount" class="status">ముందుగా ఒక అక్షరాన్ని ఎంచుకోండి.</p>
+<p id="songCount" class="status"></p>
 <div id="songsList" class="emptyMessage">పాటల పేర్లు ఇక్కడ కనిపిస్తాయి.</div>
 </section>
 </section>
 
-<!-- VIDEOS - LETTER PAGE AND SEPARATE TITLES PAGE -->
+<!-- VIDEOS: LETTER PAGE + SEPARATE TITLES PAGE -->
 <section class="contentPage" id="videos">
 <button class="backBtn" data-back>వెనుకకు</button>
+
 <section class="card" id="videoLettersPage">
 <h2>వీడియోలు | Videos</h2>
 <h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
@@ -267,7 +274,7 @@ PENTEKOSTU MINISTRIES OFFICIAL CHP
 <p>© 2026 All Rights Reserved</p>
 </footer>
 
-<!-- SONG READER - OLD DESIGN UNCHANGED -->
+<!-- SONG READER - OLD DESIGN PRESERVED -->
 <section id="songReader">
 <div class="readerTop">
 <button class="readerBack" id="readerBack">వెనుకకు | Back</button>
@@ -275,7 +282,7 @@ PENTEKOSTU MINISTRIES OFFICIAL CHP
 <div class="readerContent" id="readerContent"></div>
 </section>
 
-<!-- VIDEO READER - NEW SEPARATE FULL SCREEN PAGE -->
+<!-- VIDEO READER -->
 <section id="videoReader">
 <div class="readerTop">
 <button class="readerBack" id="videoReaderBack">వెనుకకు | Back</button>
@@ -334,13 +341,30 @@ const homePage=document.getElementById("homePage");
 
 function openPage(id){
 homePage.style.display="none";
-document.querySelectorAll(".contentPage").forEach(p=>p.style.display="none");
+
+document.querySelectorAll(".contentPage").forEach(p=>{
+p.style.display="none";
+});
+
 const page=document.getElementById(id);
 if(page)page.style.display="block";
+
 window.scrollTo(0,0);
 
-if(id==="songs")loadSongs();
-if(id==="videos")loadVideos();
+if(id==="songs"){
+selectedSongLetter="";
+document.getElementById("songLettersPage").style.display="block";
+document.getElementById("songTitlesPage").style.display="none";
+loadSongs();
+}
+
+if(id==="videos"){
+selectedVideoLetter="";
+document.getElementById("videoLettersPage").style.display="block";
+document.getElementById("videoTitlesPage").style.display="none";
+loadVideos();
+}
+
 if(id==="gallery")loadGallery();
 }
 
@@ -385,58 +409,64 @@ const t=String(title||"").trim().normalize("NFC");
 return t.startsWith("క్ష")?"క్ష":Array.from(t)[0]||"";
 }
 
-/* SONG ALPHABET - EXISTING BEHAVIOUR */
+/* SONG ALPHABET - ONLY LETTERS WITH SONGS */
+
 function renderSongAlphabet(){
 const box=document.getElementById("songLetters");
-const availableLetters=new Set(allSongs.map(song=>getSongInitial(song.title)).filter(Boolean));
+const status=document.getElementById("songLetterStatus");
+
+const availableLetters=new Set(
+allSongs.map(song=>getSongInitial(song.title)).filter(Boolean)
+);
+
 const letters=teluguLetters.filter(letter=>availableLetters.has(letter));
 
 box.innerHTML=letters.map(letter=>
-`<button class="letterBtn ${selectedSongLetter===letter?"active":""}" data-letter="${safeText(letter)}">${safeText(letter)}</button>`
+`<button class="letterBtn" data-letter="${safeText(letter)}">${safeText(letter)}</button>`
 ).join("");
 
 if(!letters.length){
 box.innerHTML='<p class="emptyMessage">ఇంకా పాటలు అప్లోడ్ చేయలేదు.</p>';
-selectedSongLetter="";
+status.textContent="పాటలు అందుబాటులో లేవు.";
+}else{
+status.textContent="పాటలు ఉన్న అక్షరాలు మాత్రమే కనిపిస్తాయి.";
+}
 }
 
-if(selectedSongLetter&&!letters.includes(selectedSongLetter)){
-selectedSongLetter="";
-box.style.display="flex";
-document.getElementById("songLetterHeading").style.display="block";
-document.getElementById("changeSongLetter").style.display="none";
-document.getElementById("songSearchBox").style.display="none";
-document.getElementById("songCount").textContent="ముందుగా ఒక అక్షరాన్ని ఎంచుకోండి.";
-document.getElementById("songsList").textContent="పాటల పేర్లు ఇక్కడ కనిపిస్తాయి.";
-}
-}
+/* SONG LETTER CLICK - OPEN SEPARATE TITLES PAGE */
 
 document.getElementById("songLetters").addEventListener("click",e=>{
 const b=e.target.closest("[data-letter]");
 if(!b)return;
 
 selectedSongLetter=b.dataset.letter;
-document.querySelectorAll("#songLetters .letterBtn").forEach(x=>x.classList.toggle("active",x===b));
 
-document.getElementById("songLetters").style.display="none";
-document.getElementById("songLetterHeading").style.display="none";
-document.getElementById("changeSongLetter").style.display="inline-block";
-document.getElementById("songSearchBox").style.display="flex";
+document.getElementById("songLettersPage").style.display="none";
+document.getElementById("songTitlesPage").style.display="block";
+
+document.getElementById("songTitlesHeading").textContent=
+selectedSongLetter+" అక్షరంతో పాటలు | Song Titles";
+
 document.getElementById("songSearch").value="";
+
 renderSongs();
+
+window.scrollTo(0,0);
 });
 
-document.getElementById("changeSongLetter").addEventListener("click",()=>{
+/* BACK TO SONG LETTERS */
+
+document.getElementById("backToSongLetters").addEventListener("click",()=>{
 selectedSongLetter="";
-document.getElementById("songLetters").style.display="flex";
-document.getElementById("songLetterHeading").style.display="block";
-document.getElementById("changeSongLetter").style.display="none";
-document.getElementById("songSearchBox").style.display="none";
+
+document.getElementById("songTitlesPage").style.display="none";
+document.getElementById("songLettersPage").style.display="block";
+
 document.getElementById("songSearch").value="";
-document.querySelectorAll("#songLetters .letterBtn").forEach(b=>b.classList.remove("active"));
-document.getElementById("songCount").textContent="ముందుగా ఒక అక్షరాన్ని ఎంచుకోండి.";
-document.getElementById("songsList").textContent="పాటల పేర్లు ఇక్కడ కనిపిస్తాయి.";
+window.scrollTo(0,0);
 });
+
+/* SONG TITLES LIST */
 
 function renderSongs(searchText=""){
 const list=document.getElementById("songsList");
@@ -444,36 +474,42 @@ const count=document.getElementById("songCount");
 const query=searchText.trim().toLocaleLowerCase("te");
 
 if(!selectedSongLetter){
-count.textContent="ముందుగా ఒక అక్షరాన్ని ఎంచుకోండి.";
+count.textContent="";
 list.textContent="పాటల పేర్లు ఇక్కడ కనిపిస్తాయి.";
 return;
 }
 
 const sorted=sortSongs(allSongs);
-const numbered=sorted.map((song,index)=>({...song,serial:String(index+1).padStart(2,"0")}));
 
-const filtered=numbered.filter(song=>
-getSongInitial(song.title)===selectedSongLetter&&
-(!query||String(song.title||"").toLocaleLowerCase("te").includes(query))
+const filtered=sorted.filter(song=>
+getSongInitial(song.title)===selectedSongLetter &&
+(!query || String(song.title||"").toLocaleLowerCase("te").includes(query))
 );
 
-count.textContent="పాటల సంఖ్య | Songs: "+filtered.length+" / మొత్తం | Total: "+allSongs.length;
+count.textContent="పాటల సంఖ్య | Songs: "+filtered.length;
 
 if(!filtered.length){
 list.textContent="ఈ అక్షరంతో పాటలు కనిపించలేదు.";
 return;
 }
 
-list.innerHTML=filtered.map(song=>
+list.innerHTML=filtered.map((song,index)=>
 `<div class="item">
 <button class="titleButton" data-song-id="${safeText(song.id)}">
-<span class="songSerial">${song.serial}</span>
+<span class="songSerial">${String(index+1).padStart(2,"0")}</span>
 <span class="songListTitle">${safeText(song.title||"పాట పేరు లేదు")}</span>
-<span>తెరవండి | Open</span>
 </button>
 </div>`
 ).join("");
 }
+
+/* SONG SEARCH */
+
+document.getElementById("songSearch").addEventListener("input",e=>{
+renderSongs(e.target.value);
+});
+
+/* SONG LYRICS FORMAT */
 
 function formatSongLyrics(lyrics){
 const original=String(lyrics||"పాట సాహిత్యం అందుబాటులో లేదు.");
@@ -518,6 +554,7 @@ s.type==="plain"
 }
 
 /* SONG READER - OLD FULL SCREEN DESIGN */
+
 function openSongReader(song){
 const reader=document.getElementById("songReader");
 const content=document.getElementById("readerContent");
@@ -551,46 +588,55 @@ document.body.style.overflow="";
 
 document.getElementById("readerBack").addEventListener("click",closeSongReader);
 
+/* SONG TITLE CLICK - DIRECTLY OPEN READER */
+
 document.getElementById("songsList").addEventListener("click",e=>{
 const b=e.target.closest("[data-song-id]");
 if(!b)return;
+
 const song=allSongs.find(x=>x.id===b.dataset.songId);
 if(song)openSongReader(song);
 });
 
-document.getElementById("songSearch").addEventListener("input",e=>renderSongs(e.target.value));
+/* LOAD SONGS */
 
 async function loadSongs(){
 try{
 allSongs=await getCollection("songs");
 renderSongAlphabet();
-
-if(selectedSongLetter)renderSongs(document.getElementById("songSearch").value);
-else document.getElementById("songsList").textContent="అక్షరాన్ని ఎంచుకోండి.";
-
 }catch(e){
 console.error(e);
-document.getElementById("songsList").textContent="పాటలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేయండి.";
+document.getElementById("songLetters").innerHTML=
+'<p class="emptyMessage">పాటలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేయండి.</p>';
 }
 }
 
 /* VIDEO LETTERS - ONLY LETTERS WITH UPLOADED VIDEOS */
+
 function renderVideoAlphabet(){
 const box=document.getElementById("videoLetters");
-const availableLetters=new Set(allVideos.map(video=>getSongInitial(video.title)).filter(Boolean));
+const status=document.getElementById("videoLetterStatus");
+
+const availableLetters=new Set(
+allVideos.map(video=>getSongInitial(video.title)).filter(Boolean)
+);
+
 const letters=teluguLetters.filter(letter=>availableLetters.has(letter));
 
 box.innerHTML=letters.map(letter=>
-`<button class="letterBtn ${selectedVideoLetter===letter?"active":""}" data-video-letter="${safeText(letter)}">${safeText(letter)}</button>`
+`<button class="letterBtn" data-video-letter="${safeText(letter)}">${safeText(letter)}</button>`
 ).join("");
 
 if(!letters.length){
 box.innerHTML='<p class="emptyMessage">ఇంకా వీడియోలు అప్లోడ్ చేయలేదు.</p>';
-document.getElementById("videoLetterStatus").textContent="వీడియోలు అందుబాటులో లేవు.";
+status.textContent="వీడియోలు అందుబాటులో లేవు.";
+}else{
+status.textContent="వీడియోలు ఉన్న అక్షరాలు మాత్రమే కనిపిస్తాయి.";
 }
 }
 
 /* VIDEO LETTER CLICK - OPEN SEPARATE TITLES PAGE */
+
 document.getElementById("videoLetters").addEventListener("click",e=>{
 const b=e.target.closest("[data-video-letter]");
 if(!b)return;
@@ -608,14 +654,18 @@ window.scrollTo(0,0);
 });
 
 /* BACK TO VIDEO LETTERS */
+
 document.getElementById("backToVideoLetters").addEventListener("click",()=>{
 selectedVideoLetter="";
+
 document.getElementById("videoTitlesPage").style.display="none";
 document.getElementById("videoLettersPage").style.display="block";
+
 window.scrollTo(0,0);
 });
 
-/* VIDEO TITLES LIST */
+/* VIDEO TITLES LIST - NO OPEN BUTTON */
+
 function renderVideos(){
 const list=document.getElementById("videosList");
 const count=document.getElementById("videoCount");
@@ -642,13 +692,13 @@ list.innerHTML=filtered.map((v,index)=>
 <button class="titleButton" data-video-id="${safeText(v.id)}">
 <span class="songSerial">${String(index+1).padStart(2,"0")}</span>
 <span class="songListTitle">${safeText(v.title||"వీడియో పేరు లేదు")}</span>
-<span>తెరవండి | Open</span>
 </button>
 </div>`
 ).join("");
 }
 
-/* VIDEO TITLE CLICK - OPEN SEPARATE FULL SCREEN VIDEO READER */
+/* VIDEO READER - SEPARATE FULL SCREEN */
+
 function openVideoReader(video){
 const reader=document.getElementById("videoReader");
 const content=document.getElementById("videoReaderContent");
@@ -680,6 +730,8 @@ document.body.style.overflow="";
 
 document.getElementById("videoReaderBack").addEventListener("click",closeVideoReader);
 
+/* VIDEO TITLE CLICK - DIRECTLY OPEN READER */
+
 document.getElementById("videosList").addEventListener("click",e=>{
 const b=e.target.closest("[data-video-id]");
 if(!b)return;
@@ -687,6 +739,8 @@ if(!b)return;
 const video=allVideos.find(x=>x.id===b.dataset.videoId);
 if(video)openVideoReader(video);
 });
+
+/* LOAD VIDEOS */
 
 async function loadVideos(){
 try{
@@ -700,6 +754,7 @@ document.getElementById("videoLetters").innerHTML=
 }
 
 /* GALLERY */
+
 function formatDate(date){
 if(!date)return "";
 const p=date.split("-");
@@ -791,6 +846,7 @@ document.getElementById("galleryList").textContent="గ్యాలరీ లో
 }
 
 /* SHARING */
+
 const websiteUrl="https://sudarshan88860.github.io/word-of-god-telugu/";
 
 document.getElementById("qrImage").src=
@@ -813,6 +869,7 @@ window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");
 });
 
 /* INITIAL DATA LOAD */
+
 async function startWebsite(){
 await Promise.all([
 loadSongs(),
