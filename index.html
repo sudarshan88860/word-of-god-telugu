@@ -38,6 +38,8 @@ font-family:"Noto Sans Telugu",sans-serif;
 button,input{font:inherit}
 button{cursor:pointer}
 
+/* WELCOME SCREEN */
+
 #welcomeScreen{
 position:fixed;
 inset:0;
@@ -56,12 +58,21 @@ padding:24px;
 width:190px;
 height:190px;
 object-fit:contain;
+padding:9px;
+border:2px solid var(--gold);
+border-radius:50%;
+background:rgba(13,29,53,.72);
+box-shadow:
+0 0 0 5px rgba(228,194,118,.10),
+0 0 28px rgba(228,194,118,.20);
 }
 
 #welcomeScreen h1{
 color:var(--gold);
 font-size:22px;
 }
+
+/* HOME PAGE */
 
 #homePage,.contentPage{
 width:min(100%,760px);
@@ -78,6 +89,11 @@ padding:22px 8px;
 width:94px;
 height:94px;
 object-fit:contain;
+padding:5px;
+border:2px solid var(--gold);
+border-radius:50%;
+background:rgba(13,29,53,.72);
+box-shadow:0 0 18px rgba(228,194,118,.16);
 }
 
 .brand h1{
@@ -94,8 +110,8 @@ gap:14px;
 .homeCard{
 min-height:190px;
 overflow:hidden;
-border:1px solid var(--line);
-border-radius:20px;
+border:1px solid rgba(228,194,118,.48);
+border-radius:15px;
 background:linear-gradient(145deg,#142f4e,#09192e);
 color:var(--text);
 padding:12px;
@@ -105,17 +121,23 @@ align-items:center;
 justify-content:center;
 gap:9px;
 text-align:center;
-transition:transform .2s,border-color .2s;
+box-shadow:
+0 7px 18px rgba(0,0,0,.22),
+inset 0 1px 0 rgba(255,255,255,.04);
+transition:transform .2s,border-color .2s,box-shadow .2s;
 }
 
-.homeCard:active{transform:scale(.97)}
+.homeCard:active{
+transform:scale(.97);
+border-color:var(--gold);
+}
 
 .homeCard img{
 width:100%;
 height:105px;
 object-fit:cover;
-border-radius:13px;
-border:1px solid rgba(228,194,118,.25);
+border-radius:11px;
+border:1px solid rgba(228,194,118,.35);
 }
 
 .homeCard strong{
@@ -131,6 +153,8 @@ padding:3px 9px;
 border-radius:20px;
 font-weight:800;
 }
+
+/* PAGE HEAD */
 
 .pageHead{
 display:flex;
@@ -150,7 +174,10 @@ padding:10px 14px;
 .pageHead h2{
 font-size:20px;
 color:var(--gold);
+margin:0;
 }
+
+/* CONTENT */
 
 .contentPage{
 display:none;
@@ -244,6 +271,18 @@ font-size:16px;
 line-height:1.6;
 }
 
+/* SONG READER - SONGS ONLY */
+
+#songReader .readerContent{
+border:2px solid var(--gold);
+border-radius:15px;
+background:rgba(13,29,53,.92);
+box-shadow:
+0 0 0 4px rgba(228,194,118,.08),
+0 8px 25px rgba(0,0,0,.28);
+padding:22px 17px;
+}
+
 .readerPage{
 display:none;
 position:fixed;
@@ -276,6 +315,7 @@ border-radius:18px;
 background:rgba(13,29,53,.88);
 padding:22px 17px;
 position:relative;
+overflow:hidden;
 }
 
 .readerContent:before{
@@ -291,38 +331,53 @@ pointer-events:none;
 text-align:center;
 color:var(--gold2);
 font-size:22px;
+line-height:1.7;
+margin:0 auto 24px;
+padding-bottom:12px;
+border-bottom:2px solid var(--gold);
+width:100%;
+position:relative;
+z-index:1;
 }
 
 .readerLyrics{
 font-size:17px;
 line-height:2.1;
 white-space:pre-wrap;
-text-align:center;
+text-align:left;
+position:relative;
+z-index:1;
 }
 
-.lyricSection{
-border:1px solid rgba(228,194,118,.34);
-border-radius:13px;
-padding:14px 10px;
-margin:15px 0;
-background:rgba(5,17,32,.42);
+/* PALLAVI: NORMAL LINE FLOW */
+
+.lyricPallavi{
 white-space:pre-wrap;
+text-align:left;
+margin:0 0 18px;
 }
 
-.lyricHeading{
-color:var(--gold);
-font-weight:800;
-}
+/* CHARANAM: ONE TAB INDENT */
 
 .lyricCharanam{
+white-space:pre-wrap;
 text-align:left;
-padding-left:22px;
+padding-left:2em;
+margin:0 0 18px;
 }
 
-.lyricPlain{white-space:pre-wrap}
+.lyricPlain{
+white-space:pre-wrap;
+text-align:left;
+}
 
-.readerMediaTitle{color:var(--gold)}
-.readerAudio{width:100%}
+.readerMediaTitle{
+color:var(--gold);
+}
+
+.readerAudio{
+width:100%;
+}
 
 .readerVideo,.videoReaderFrame{
 width:100%;
@@ -355,6 +410,8 @@ background:linear-gradient(135deg,#f1d99d,#d5ad58);
 color:#071326;
 font-weight:800;
 }
+
+/* SHARING */
 
 .shareWrap{text-align:center}
 
@@ -495,31 +552,31 @@ footer strong{color:var(--gold)}
 
 </main>
 
+<!-- GALLERY -->
+
 <section id="gallery" class="contentPage">
 
 <div class="pageHead">
 <button class="backBtn" data-back>Back</button>
-<h2>దేవుని వాగ్దానాలు</h2>
 </div>
 
 <div class="sectionPanel">
-<h3>Select Date</h3>
 <input id="galleryDate" class="dateBox" type="date">
 <div id="galleryList" class="hint"></div>
 </div>
 
 </section>
 
+<!-- SONGS -->
+
 <section id="songs" class="contentPage">
 
 <div id="songLettersPage">
 <div class="pageHead">
 <button class="backBtn" data-back>Back</button>
-<h2>పాటలు</h2>
 </div>
 
 <div class="sectionPanel">
-<h3>పాటల అక్షరాలు</h3>
 <div id="songLetterStatus" class="hint"></div>
 <div id="songLetters" class="letterGrid">Loading...</div>
 </div>
@@ -528,7 +585,6 @@ footer strong{color:var(--gold)}
 <div id="songTitlesPage" style="display:none">
 <div class="pageHead">
 <button class="backBtn" id="backToSongLetters">Back</button>
-<h2 id="songTitlesHeading">పాటల పేర్లు</h2>
 </div>
 
 <div class="sectionPanel">
@@ -540,16 +596,16 @@ footer strong{color:var(--gold)}
 
 </section>
 
+<!-- VIDEOS -->
+
 <section id="videos" class="contentPage">
 
 <div id="videoLettersPage">
 <div class="pageHead">
 <button class="backBtn" data-back>Back</button>
-<h2>వీడియోలు</h2>
 </div>
 
 <div class="sectionPanel">
-<h3>వీడియోల అక్షరాలు</h3>
 <div id="videoLetterStatus" class="hint"></div>
 <div id="videoLetters" class="letterGrid">Loading...</div>
 </div>
@@ -558,7 +614,6 @@ footer strong{color:var(--gold)}
 <div id="videoTitlesPage" style="display:none">
 <div class="pageHead">
 <button class="backBtn" id="backToVideoLetters">Back</button>
-<h2 id="videoTitlesHeading">వీడియోల పేర్లు</h2>
 </div>
 
 <div class="sectionPanel">
@@ -568,6 +623,8 @@ footer strong{color:var(--gold)}
 </div>
 
 </section>
+
+<!-- SHARING -->
 
 <section id="sharing" class="contentPage">
 
@@ -643,18 +700,20 @@ target="_blank" rel="noopener noreferrer">
 </div>
 </section>
 
+<!-- SONG READER -->
+
 <section id="songReader" class="readerPage">
 <div class="readerTop">
 <button class="backBtn" id="readerBack">Back</button>
-<h2>పాట</h2>
 </div>
 <div id="readerContent" class="readerContent"></div>
 </section>
 
+<!-- VIDEO READER -->
+
 <section id="videoReader" class="readerPage">
 <div class="readerTop">
 <button class="backBtn" id="videoReaderBack">Back</button>
-<h2>వీడియో</h2>
 </div>
 <div id="videoReaderContent" class="readerContent"></div>
 </section>
@@ -1049,6 +1108,8 @@ if(dx>100&&Math.abs(dy)<65)back();
 
 },{passive:true});
 
+/* SONG ALPHABET */
+
 function renderSongAlphabet(){
 
 const available=new Set(
@@ -1078,7 +1139,7 @@ selectedSongLetter=b.dataset.letter;
 
 $("songSearch").value="";
 
-$("songTitlesHeading").textContent=selectedSongLetter+" అక్షరంతో పాటలు";
+$("songTitlesHeading")?.removeAttribute("data-unused");
 
 go("songsTitles");
 
@@ -1123,6 +1184,8 @@ $("songSearch").addEventListener("input",e=>{
 renderSongs(e.target.value);
 });
 
+/* SONG LYRICS FORMAT */
+
 function formatLyrics(value){
 
 const lines=String(value||"పాట సాహిత్యం అందుబాటులో లేదు.").split(/\r\n|\n|\r/);
@@ -1141,9 +1204,12 @@ if(m){
 
 found=true;
 
+const type=m[1].trim().startsWith("పల్లవి")
+?"lyricPallavi"
+:"lyricCharanam";
+
 cur={
-heading:m[1].trim(),
-type:m[1].trim().startsWith("పల్లవి")?"lyricPallavi":"lyricCharanam",
+type,
 lines:[]
 };
 
@@ -1182,10 +1248,7 @@ return `<div class="lyricPlain">${safeText(s.lines.join("\n"))}</div>`;
 }
 
 return `
-<div class="lyricSection ${s.type}">
-<div class="lyricHeading">${safeText(s.heading)}</div>
-<div>${safeText(s.lines.join("\n"))}</div>
-</div>
+<div class="${s.type}">${safeText(s.lines.join("\n"))}</div>
 `;
 
 }).join("");
@@ -1268,6 +1331,8 @@ $("songLetters").innerHTML=
 
 }
 
+/* VIDEO ALPHABET */
+
 function renderVideoAlphabet(){
 
 const available=new Set(
@@ -1294,8 +1359,6 @@ const b=e.target.closest("[data-video-letter]");
 if(!b)return;
 
 selectedVideoLetter=b.dataset.videoLetter;
-
-$("videoTitlesHeading").textContent=selectedVideoLetter+" అక్షరంతో వీడియోలు";
 
 go("videosTitles");
 
@@ -1405,6 +1468,8 @@ $("videoLetters").innerHTML=
 }
 
 }
+
+/* GALLERY */
 
 function formatDate(date){
 
@@ -1561,6 +1626,8 @@ $("galleryList").textContent="Unable to load promise photos.";
 
 }
 
+/* SHARING */
+
 $("qrImage").src=
 "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+
 encodeURIComponent(websiteUrl);
@@ -1592,6 +1659,8 @@ window.open(
 );
 
 });
+
+/* START */
 
 async function startWebsite(){
 
@@ -1626,4 +1695,4 @@ console.warn("Service worker:",e);
 </script>
 
 </body>
-  </html>
+</html>
