@@ -31,13 +31,15 @@ h3{color:#f0d99e;font-size:15px;font-weight:600}
 
 .card{background:linear-gradient(145deg,rgba(24,53,88,.88),rgba(10,29,55,.92));border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:18px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
 
-/* Home menu - 2 columns */
 .homeMenuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .menuCard{display:block;width:100%;padding:0;margin:0;overflow:hidden;border:1px solid rgba(228,194,118,.5);border-radius:16px;background:linear-gradient(135deg,#183c68,#101d38);color:white;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.25);min-width:0}
 .menuCard img{display:block;width:100%;height:125px;object-fit:cover}
 .menuText{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:12px 10px;color:#f0d99e;font-size:14px;font-weight:600}
 .menuText small{display:block;color:#d5deeb;font-size:11px;font-weight:400;margin-top:3px}
 .menuArrow{color:var(--gold);font-size:18px;font-weight:400;flex-shrink:0}
+.menuCard:disabled{cursor:default;opacity:.9}
+.comingSoon{display:inline-block;color:#f0d99e;background:rgba(228,194,118,.13);border:1px solid rgba(228,194,118,.4);border-radius:7px;padding:5px 8px;font-size:11px;white-space:nowrap}
+.shareHomeButton{display:block;width:100%;margin:16px 0 0;padding:15px;border:1px solid rgba(228,194,118,.5);border-radius:14px;background:linear-gradient(120deg,#1b426e,#102442);color:#f0d99e;font-size:15px;font-weight:600;text-align:center}
 
 .contentPage{display:none}
 .backBtn,.dateBtn,.letterBtn,.downloadBtn,.changeLetterBtn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:500}
@@ -77,7 +79,6 @@ h3{color:#f0d99e;font-size:15px;font-weight:600}
 .songListTitle{flex:1;min-width:0}
 a{color:#f0d38e}
 
-/* Video full-screen reader */
 #videoReader{display:none;position:fixed;inset:0;z-index:3100;width:100%;height:100dvh;overflow-y:auto;background:linear-gradient(145deg,#071326,#102747);color:#fff;padding:10px}
 .videoReaderContent{width:100%;max-width:850px;margin:12px auto;padding:20px 15px 30px;border:2px solid #e4c276;border-radius:15px;background:rgba(2,13,29,.45);box-shadow:0 0 18px rgba(228,194,118,.12)}
 .videoReaderTitle{color:#f0d99e;font-size:21px;line-height:1.8;text-align:center;margin:5px 0 20px;padding-bottom:14px;border-bottom:1px solid #e4c276}
@@ -146,7 +147,6 @@ footer{text-align:center;padding:22px 12px;color:#d9bd7c;border-top:1px solid va
 
 <main>
 
-<!-- HOME PAGE -->
 <section id="homePage">
 <div class="homeMenuGrid">
 
@@ -165,82 +165,84 @@ footer{text-align:center;padding:22px 12px;color:#d9bd7c;border-top:1px solid va
 <div class="menuText"><span>వీడియోలు<small>Videos</small></span><span class="menuArrow">›</span></div>
 </button>
 
-<button class="menuCard" data-open="sharing">
-<div class="menuText"><span>షేర్<small>Share</small></span><span class="menuArrow">›</span></div>
+<button class="menuCard" type="button" disabled aria-label="Bible Coming Soon">
+<div style="height:125px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#183c68,#101d38);font-size:55px;color:#e4c276">✝</div>
+<div class="menuText">
+<span>బైబిల్<small>Bible</small></span>
+<span class="comingSoon">Coming Soon</span>
+</div>
 </button>
 
 </div>
+
+<button class="shareHomeButton" data-open="sharing">Share</button>
 </section>
 
-<!-- GALLERY -->
 <section class="contentPage" id="gallery">
-<button class="backBtn" data-back>వెనుకకు</button>
+<button class="backBtn" data-back>Back</button>
 <section class="card">
 <h2>దేవుని వాగ్దానాలు | God's Promises</h2>
-<label for="galleryDate">వాగ్దానం తేదీ ఎంచుకోండి | Select Date</label>
+<label for="galleryDate">Select Date</label>
 <input type="date" id="galleryDate" class="datePicker">
-<div id="galleryList" class="emptyMessage">ఫోటోలు చూడటానికి ముందుగా తేదీ ఎంచుకోండి.</div>
+<div id="galleryList" class="emptyMessage">Select a date to view photos.</div>
 </section>
 </section>
 
-<!-- SONGS: LETTER PAGE + SEPARATE TITLES PAGE -->
 <section class="contentPage" id="songs">
-<button class="backBtn" data-back>వెనుకకు</button>
+<button class="backBtn" data-back>Back</button>
 
 <section class="card" id="songLettersPage">
 <h2>పాటలు | Songs</h2>
-<h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
+<h3>Select Letter</h3>
 <div class="letterBox" id="songLetters"></div>
-<p id="songLetterStatus" class="status">పాటలు ఉన్న అక్షరాలు మాత్రమే కనిపిస్తాయి.</p>
+<p id="songLetterStatus" class="status"></p>
 </section>
 
 <section class="card" id="songTitlesPage" style="display:none">
-<button class="backBtn" id="backToSongLetters">అక్షరాల దగ్గరకు | Back to Letters</button>
+<button class="backBtn" id="backToSongLetters">Back</button>
 <h2 id="songTitlesHeading">పాటల పేర్లు | Song Titles</h2>
 <div class="searchBox" id="songSearchBox" style="display:flex">
-<input id="songSearch" type="search" placeholder="పాట పేరు వెతకండి | Search Song">
+<input id="songSearch" type="search" placeholder="Search Song">
 </div>
 <p id="songCount" class="status"></p>
-<div id="songsList" class="emptyMessage">పాటల పేర్లు ఇక్కడ కనిపిస్తాయి.</div>
+<div id="songsList" class="emptyMessage">Song titles will appear here.</div>
 </section>
 </section>
 
-<!-- VIDEOS: LETTER PAGE + SEPARATE TITLES PAGE -->
 <section class="contentPage" id="videos">
-<button class="backBtn" data-back>వెనుకకు</button>
+<button class="backBtn" data-back>Back</button>
 
 <section class="card" id="videoLettersPage">
 <h2>వీడియోలు | Videos</h2>
-<h3>తెలుగు అక్షరాన్ని ఎంచుకోండి | Select Letter</h3>
+<h3>Select Letter</h3>
 <div class="letterBox" id="videoLetters"></div>
-<p id="videoLetterStatus" class="status">వీడియోలు ఉన్న అక్షరాలు మాత్రమే కనిపిస్తాయి.</p>
+<p id="videoLetterStatus" class="status"></p>
 </section>
 
 <section class="card" id="videoTitlesPage" style="display:none">
-<button class="backBtn" id="backToVideoLetters">అక్షరాల దగ్గరకు | Back to Letters</button>
+<button class="backBtn" id="backToVideoLetters">Back</button>
 <h2 id="videoTitlesHeading">వీడియోల పేర్లు | Video Titles</h2>
 <p id="videoCount" class="status"></p>
-<div id="videosList" class="emptyMessage">వీడియోల పేర్లు ఇక్కడ కనిపిస్తాయి.</div>
+<div id="videosList" class="emptyMessage">Video titles will appear here.</div>
 </section>
 </section>
 
-<!-- SHARING -->
 <section class="contentPage" id="sharing">
-<button class="backBtn" data-back>వెనుకకు</button>
+<button class="backBtn" data-back>Back</button>
 <section class="card">
 <h2>షేర్ | Share</h2>
 <p style="text-align:center;color:#e8d5a8;font-size:14px">PENTEKOSTU MINISTRIES OFFICIAL CHP</p>
-<p style="text-align:center;font-size:14px">వెబ్‌సైట్ QR కోడ్ | Website QR Code</p>
+<p style="text-align:center;font-size:14px">Website QR Code</p>
 <img id="qrImage" class="shareQR" alt="Website QR Code">
 
 <div class="shareButtons">
-<button class="shareButton primary" id="copyLink">లింక్ కాపీ | Copy Link</button>
-<button class="shareButton" id="whatsappShare">WhatsApp ద్వారా షేర్ | Share on WhatsApp</button>
+<button class="shareButton primary" id="copyLink">Copy Link</button>
+<button class="shareButton" id="whatsappShare">Share on WhatsApp</button>
 </div>
 
 <p id="shareMessage" class="status"></p>
 <h3 class="socialHeading">మా సోషల్ మీడియా | Our Social Media</h3>
-<p class="socialSubheading">మా అధికారిక పేజీలను అనుసరించండి | Follow Our Official Pages</p>
+<p class="socialSubheading">Follow Our Official Pages</p>
 
 <div class="socialTicker" aria-label="Social media logos">
 <div class="socialTrack">
@@ -274,18 +276,16 @@ PENTEKOSTU MINISTRIES OFFICIAL CHP
 <p>© 2026 All Rights Reserved</p>
 </footer>
 
-<!-- SONG READER - OLD DESIGN PRESERVED -->
 <section id="songReader">
 <div class="readerTop">
-<button class="readerBack" id="readerBack">వెనుకకు | Back</button>
+<button class="readerBack" id="readerBack">Back</button>
 </div>
 <div class="readerContent" id="readerContent"></div>
 </section>
 
-<!-- VIDEO READER -->
 <section id="videoReader">
 <div class="readerTop">
-<button class="readerBack" id="videoReaderBack">వెనుకకు | Back</button>
+<button class="readerBack" id="videoReaderBack">Back</button>
 </div>
 <div class="videoReaderContent" id="videoReaderContent"></div>
 </section>
@@ -339,61 +339,159 @@ return s.docs.map(d=>({id:d.id,...d.data()}));
 
 const homePage=document.getElementById("homePage");
 
-function openPage(id){
-homePage.style.display="none";
-
-document.querySelectorAll(".contentPage").forEach(p=>{
-p.style.display="none";
-});
-
-const page=document.getElementById(id);
-if(page)page.style.display="block";
-
-window.scrollTo(0,0);
-
-if(id==="songs"){
-selectedSongLetter="";
-document.getElementById("songLettersPage").style.display="block";
-document.getElementById("songTitlesPage").style.display="none";
-loadSongs();
-}
-
-if(id==="videos"){
-selectedVideoLetter="";
-document.getElementById("videoLettersPage").style.display="block";
-document.getElementById("videoTitlesPage").style.display="none";
-loadVideos();
-}
-
-if(id==="gallery")loadGallery();
-}
-
-function goHome(){
-document.querySelectorAll(".contentPage").forEach(p=>p.style.display="none");
-homePage.style.display="block";
-window.scrollTo(0,0);
-}
-
-document.querySelectorAll("[data-open]").forEach(b=>{
-b.addEventListener("click",()=>openPage(b.dataset.open));
-});
-
-document.querySelectorAll("[data-back]").forEach(b=>{
-b.addEventListener("click",goHome);
-});
-
-setTimeout(()=>{
-document.getElementById("welcomeScreen").style.display="none";
-homePage.style.display="block";
-},3000);
-
-const teluguLetters=["అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ","క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ","ట","ఠ","డ","ఢ","ణ","త","థ","ద","ధ","న","ప","ఫ","బ","భ","మ","య","ర","ల","వ","శ","ష","స","హ","ళ","క్ష","ఱ"];
-
+let viewStack=["home"];
+let currentView="home";
 let selectedSongLetter="";
 let selectedVideoLetter="";
 let allSongs=[];
 let allVideos=[];
 let allGallery=[];
+let historyReady=false;
+
+function renderView(view){
+currentView=view;
+
+homePage.style.display="none";
+document.querySelectorAll(".contentPage").forEach(p=>p.style.display="none");
+
+document.getElementById("songReader").style.display="none";
+document.getElementById("videoReader").style.display="none";
+
+if(view==="home"){
+homePage.style.display="block";
+document.body.style.overflow="";
+}
+else if(view==="gallery"){
+document.getElementById("gallery").style.display="block";
+document.body.style.overflow="";
+loadGallery();
+}
+else if(view==="songsLetters"){
+document.getElementById("songs").style.display="block";
+document.getElementById("songLettersPage").style.display="block";
+document.getElementById("songTitlesPage").style.display="none";
+document.body.style.overflow="";
+}
+else if(view==="songsTitles"){
+document.getElementById("songs").style.display="block";
+document.getElementById("songLettersPage").style.display="none";
+document.getElementById("songTitlesPage").style.display="block";
+document.body.style.overflow="";
+renderSongs(document.getElementById("songSearch").value);
+}
+else if(view==="songReader"){
+document.getElementById("songs").style.display="block";
+document.getElementById("songReader").style.display="block";
+document.body.style.overflow="hidden";
+}
+else if(view==="videosLetters"){
+document.getElementById("videos").style.display="block";
+document.getElementById("videoLettersPage").style.display="block";
+document.getElementById("videoTitlesPage").style.display="none";
+document.body.style.overflow="";
+}
+else if(view==="videosTitles"){
+document.getElementById("videos").style.display="block";
+document.getElementById("videoLettersPage").style.display="none";
+document.getElementById("videoTitlesPage").style.display="block";
+document.body.style.overflow="";
+renderVideos();
+}
+else if(view==="videoReader"){
+document.getElementById("videos").style.display="block";
+document.getElementById("videoReader").style.display="block";
+document.body.style.overflow="hidden";
+}
+else if(view==="sharing"){
+document.getElementById("sharing").style.display="block";
+document.body.style.overflow="";
+}
+window.scrollTo(0,0);
+}
+
+function navigateTo(view){
+if(!historyReady){
+viewStack=[view];
+renderView(view);
+return;
+}
+viewStack.push(view);
+history.pushState({pentekostuView:view},"","#"+view);
+renderView(view);
+}
+
+function navigateBack(){
+if(viewStack.length>1){
+history.back();
+}else if(currentView!=="home"){
+viewStack=["home"];
+renderView("home");
+}
+}
+
+window.addEventListener("popstate",()=>{
+if(viewStack.length>1)viewStack.pop();
+const previous=viewStack[viewStack.length-1]||"home";
+renderView(previous);
+});
+
+history.replaceState({pentekostuView:"home"},"",location.pathname+location.search);
+historyReady=true;
+
+document.querySelectorAll("[data-open]").forEach(b=>{
+b.addEventListener("click",()=>{
+const id=b.dataset.open;
+if(id==="gallery")navigateTo("gallery");
+if(id==="songs"){
+selectedSongLetter="";
+document.getElementById("songSearch").value="";
+navigateTo("songsLetters");
+loadSongs();
+}
+if(id==="videos"){
+selectedVideoLetter="";
+navigateTo("videosLetters");
+loadVideos();
+}
+if(id==="sharing")navigateTo("sharing");
+});
+});
+
+document.querySelectorAll("[data-back]").forEach(b=>{
+b.addEventListener("click",navigateBack);
+});
+
+document.getElementById("backToSongLetters").addEventListener("click",navigateBack);
+document.getElementById("backToVideoLetters").addEventListener("click",navigateBack);
+document.getElementById("readerBack").addEventListener("click",navigateBack);
+document.getElementById("videoReaderBack").addEventListener("click",navigateBack);
+
+setTimeout(()=>{
+document.getElementById("welcomeScreen").style.display="none";
+if(currentView==="home")renderView("home");
+},3000);
+
+/* Swipe Right Navigation */
+let touchStartX=0;
+let touchStartY=0;
+
+document.addEventListener("touchstart",e=>{
+if(!e.touches||e.touches.length!==1)return;
+touchStartX=e.touches[0].clientX;
+touchStartY=e.touches[0].clientY;
+},{passive:true});
+
+document.addEventListener("touchend",e=>{
+if(!e.changedTouches||!e.changedTouches.length)return;
+const dx=e.changedTouches[0].clientX-touchStartX;
+const dy=e.changedTouches[0].clientY-touchStartY;
+
+if(dx>90&&Math.abs(dy)<65){
+navigateBack();
+}
+},{passive:true});
+
+const teluguLetters=["అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ","క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ","ట","ఠ","డ","ఢ","ణ","త","థ","ద","ధ","న","ప","ఫ","బ","భ","మ","య","ర","ల","వ","శ","ష","స","హ","ళ","క్ష","ఱ"];
 
 const teluguCollator=new Intl.Collator("te",{sensitivity:"base",numeric:false});
 
@@ -409,64 +507,39 @@ const t=String(title||"").trim().normalize("NFC");
 return t.startsWith("క్ష")?"క్ష":Array.from(t)[0]||"";
 }
 
-/* SONG ALPHABET - ONLY LETTERS WITH SONGS */
+/* SONG ALPHABET */
 
 function renderSongAlphabet(){
 const box=document.getElementById("songLetters");
 const status=document.getElementById("songLetterStatus");
 
-const availableLetters=new Set(
-allSongs.map(song=>getSongInitial(song.title)).filter(Boolean)
-);
-
+const availableLetters=new Set(allSongs.map(song=>getSongInitial(song.title)).filter(Boolean));
 const letters=teluguLetters.filter(letter=>availableLetters.has(letter));
 
 box.innerHTML=letters.map(letter=>
 `<button class="letterBtn" data-letter="${safeText(letter)}">${safeText(letter)}</button>`
 ).join("");
 
+status.textContent="";
 if(!letters.length){
-box.innerHTML='<p class="emptyMessage">ఇంకా పాటలు అప్లోడ్ చేయలేదు.</p>';
-status.textContent="పాటలు అందుబాటులో లేవు.";
-}else{
-status.textContent="పాటలు ఉన్న అక్షరాలు మాత్రమే కనిపిస్తాయి.";
+box.innerHTML='<p class="emptyMessage">No songs available yet.</p>';
 }
 }
-
-/* SONG LETTER CLICK - OPEN SEPARATE TITLES PAGE */
 
 document.getElementById("songLetters").addEventListener("click",e=>{
 const b=e.target.closest("[data-letter]");
 if(!b)return;
 
 selectedSongLetter=b.dataset.letter;
-
-document.getElementById("songLettersPage").style.display="none";
-document.getElementById("songTitlesPage").style.display="block";
+document.getElementById("songSearch").value="";
+navigateTo("songsTitles");
 
 document.getElementById("songTitlesHeading").textContent=
 selectedSongLetter+" అక్షరంతో పాటలు | Song Titles";
-
-document.getElementById("songSearch").value="";
-
 renderSongs();
-
-window.scrollTo(0,0);
 });
 
-/* BACK TO SONG LETTERS */
-
-document.getElementById("backToSongLetters").addEventListener("click",()=>{
-selectedSongLetter="";
-
-document.getElementById("songTitlesPage").style.display="none";
-document.getElementById("songLettersPage").style.display="block";
-
-document.getElementById("songSearch").value="";
-window.scrollTo(0,0);
-});
-
-/* SONG TITLES LIST */
+/* SONG TITLES */
 
 function renderSongs(searchText=""){
 const list=document.getElementById("songsList");
@@ -475,21 +548,20 @@ const query=searchText.trim().toLocaleLowerCase("te");
 
 if(!selectedSongLetter){
 count.textContent="";
-list.textContent="పాటల పేర్లు ఇక్కడ కనిపిస్తాయి.";
+list.textContent="Song titles will appear here.";
 return;
 }
 
 const sorted=sortSongs(allSongs);
-
 const filtered=sorted.filter(song=>
 getSongInitial(song.title)===selectedSongLetter &&
-(!query || String(song.title||"").toLocaleLowerCase("te").includes(query))
+(!query||String(song.title||"").toLocaleLowerCase("te").includes(query))
 );
 
-count.textContent="పాటల సంఖ్య | Songs: "+filtered.length;
+count.textContent="Songs: "+filtered.length;
 
 if(!filtered.length){
-list.textContent="ఈ అక్షరంతో పాటలు కనిపించలేదు.";
+list.textContent="No songs found for this letter.";
 return;
 }
 
@@ -502,8 +574,6 @@ list.innerHTML=filtered.map((song,index)=>
 </div>`
 ).join("");
 }
-
-/* SONG SEARCH */
 
 document.getElementById("songSearch").addEventListener("input",e=>{
 renderSongs(e.target.value);
@@ -521,7 +591,6 @@ let found=false;
 
 for(const line of lines){
 const m=line.match(heading);
-
 if(m){
 found=true;
 current={
@@ -553,10 +622,9 @@ s.type==="plain"
 ).join("");
 }
 
-/* SONG READER - OLD FULL SCREEN DESIGN */
+/* SONG READER */
 
 function openSongReader(song){
-const reader=document.getElementById("songReader");
 const content=document.getElementById("readerContent");
 const audio=String(song.audioUrl||"");
 const embed=youtubeEmbed(String(song.songVideoUrl||""));
@@ -565,106 +633,74 @@ content.innerHTML=`
 <h2 class="readerTitle">${safeText(song.title||"పాట")}</h2>
 <div class="readerLyrics">${formatSongLyrics(song.lyrics)}</div>
 ${isHttpsUrl(audio)?`
-<h3 class="readerMediaTitle">పాట వినండి | Listen to Song</h3>
+<h3 class="readerMediaTitle">Listen to Song</h3>
 <audio class="readerAudio" controls preload="none">
-<source src="${safeText(audio)}">మీ బ్రౌజర్ ఆడియో ప్లే చేయడం లేదు.
+<source src="${safeText(audio)}">Your browser does not support audio playback.
 </audio>`:""}
 ${embed?`
-<h3 class="readerMediaTitle">పాట వీడియో | Song Video</h3>
+<h3 class="readerMediaTitle">Song Video</h3>
 <iframe class="readerVideo" src="${safeText(embed)}" title="${safeText(song.title||"Song Video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`:""}
 `;
-
-reader.style.display="block";
-document.body.style.overflow="hidden";
-reader.scrollTop=0;
-window.scrollTo(0,0);
+navigateTo("songReader");
+document.getElementById("songReader").scrollTop=0;
 }
 
 function closeSongReader(){
 document.getElementById("songReader").style.display="none";
 document.getElementById("readerContent").innerHTML="";
-document.body.style.overflow="";
 }
-
-document.getElementById("readerBack").addEventListener("click",closeSongReader);
-
-/* SONG TITLE CLICK - DIRECTLY OPEN READER */
 
 document.getElementById("songsList").addEventListener("click",e=>{
 const b=e.target.closest("[data-song-id]");
 if(!b)return;
-
 const song=allSongs.find(x=>x.id===b.dataset.songId);
 if(song)openSongReader(song);
 });
-
-/* LOAD SONGS */
 
 async function loadSongs(){
 try{
 allSongs=await getCollection("songs");
 renderSongAlphabet();
+if(currentView==="songsTitles")renderSongs(document.getElementById("songSearch").value);
 }catch(e){
 console.error(e);
 document.getElementById("songLetters").innerHTML=
-'<p class="emptyMessage">పాటలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేయండి.</p>';
+'<p class="emptyMessage">Unable to load songs. Check your internet connection.</p>';
 }
 }
 
-/* VIDEO LETTERS - ONLY LETTERS WITH UPLOADED VIDEOS */
+/* VIDEO ALPHABET */
 
 function renderVideoAlphabet(){
 const box=document.getElementById("videoLetters");
 const status=document.getElementById("videoLetterStatus");
 
-const availableLetters=new Set(
-allVideos.map(video=>getSongInitial(video.title)).filter(Boolean)
-);
-
+const availableLetters=new Set(allVideos.map(video=>getSongInitial(video.title)).filter(Boolean));
 const letters=teluguLetters.filter(letter=>availableLetters.has(letter));
 
 box.innerHTML=letters.map(letter=>
 `<button class="letterBtn" data-video-letter="${safeText(letter)}">${safeText(letter)}</button>`
 ).join("");
 
+status.textContent="";
 if(!letters.length){
-box.innerHTML='<p class="emptyMessage">ఇంకా వీడియోలు అప్లోడ్ చేయలేదు.</p>';
-status.textContent="వీడియోలు అందుబాటులో లేవు.";
-}else{
-status.textContent="వీడియోలు ఉన్న అక్షరాలు మాత్రమే కనిపిస్తాయి.";
+box.innerHTML='<p class="emptyMessage">No videos available yet.</p>';
 }
 }
-
-/* VIDEO LETTER CLICK - OPEN SEPARATE TITLES PAGE */
 
 document.getElementById("videoLetters").addEventListener("click",e=>{
 const b=e.target.closest("[data-video-letter]");
 if(!b)return;
 
 selectedVideoLetter=b.dataset.videoLetter;
-
-document.getElementById("videoLettersPage").style.display="none";
-document.getElementById("videoTitlesPage").style.display="block";
-
 document.getElementById("videoTitlesHeading").textContent=
 selectedVideoLetter+" అక్షరంతో వీడియోలు | Video Titles";
 
+navigateTo("videosTitles");
 renderVideos();
-window.scrollTo(0,0);
 });
 
-/* BACK TO VIDEO LETTERS */
-
-document.getElementById("backToVideoLetters").addEventListener("click",()=>{
-selectedVideoLetter="";
-
-document.getElementById("videoTitlesPage").style.display="none";
-document.getElementById("videoLettersPage").style.display="block";
-
-window.scrollTo(0,0);
-});
-
-/* VIDEO TITLES LIST - NO OPEN BUTTON */
+/* VIDEO TITLES */
 
 function renderVideos(){
 const list=document.getElementById("videosList");
@@ -672,7 +708,7 @@ const count=document.getElementById("videoCount");
 
 if(!selectedVideoLetter){
 count.textContent="";
-list.textContent="వీడియోల పేర్లు ఇక్కడ కనిపిస్తాయి.";
+list.textContent="Video titles will appear here.";
 return;
 }
 
@@ -680,10 +716,10 @@ const filtered=[...allVideos]
 .sort((a,b)=>teluguCollator.compare(String(a.title||""),String(b.title||"")))
 .filter(v=>getSongInitial(v.title)===selectedVideoLetter);
 
-count.textContent="వీడియోల సంఖ్య | Videos: "+filtered.length;
+count.textContent="Videos: "+filtered.length;
 
 if(!filtered.length){
-list.textContent="ఈ అక్షరంతో వీడియోలు కనిపించలేదు.";
+list.textContent="No videos found for this letter.";
 return;
 }
 
@@ -697,10 +733,9 @@ list.innerHTML=filtered.map((v,index)=>
 ).join("");
 }
 
-/* VIDEO READER - SEPARATE FULL SCREEN */
+/* VIDEO READER */
 
 function openVideoReader(video){
-const reader=document.getElementById("videoReader");
 const content=document.getElementById("videoReaderContent");
 const embed=youtubeEmbed(String(video.url||""));
 
@@ -712,44 +747,34 @@ src="${safeText(embed)}"
 title="${safeText(video.title||"Video")}"
 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 allowfullscreen></iframe>
-<a class="videoWatchLink" href="${safeText(video.url)}" target="_blank" rel="noopener noreferrer">YouTube లో చూడండి | Watch on YouTube</a>
-`:`<p class="emptyMessage">సరైన YouTube లింక్ అందుబాటులో లేదు.</p>`}
+<a class="videoWatchLink" href="${safeText(video.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+`:`<p class="emptyMessage">A valid YouTube link is not available.</p>`}
 `;
-
-reader.style.display="block";
-document.body.style.overflow="hidden";
-reader.scrollTop=0;
-window.scrollTo(0,0);
+navigateTo("videoReader");
+document.getElementById("videoReader").scrollTop=0;
 }
 
 function closeVideoReader(){
 document.getElementById("videoReader").style.display="none";
 document.getElementById("videoReaderContent").innerHTML="";
-document.body.style.overflow="";
 }
-
-document.getElementById("videoReaderBack").addEventListener("click",closeVideoReader);
-
-/* VIDEO TITLE CLICK - DIRECTLY OPEN READER */
 
 document.getElementById("videosList").addEventListener("click",e=>{
 const b=e.target.closest("[data-video-id]");
 if(!b)return;
-
 const video=allVideos.find(x=>x.id===b.dataset.videoId);
 if(video)openVideoReader(video);
 });
-
-/* LOAD VIDEOS */
 
 async function loadVideos(){
 try{
 allVideos=await getCollection("videos");
 renderVideoAlphabet();
+if(currentView==="videosTitles")renderVideos();
 }catch(e){
 console.error(e);
 document.getElementById("videoLetters").innerHTML=
-'<p class="emptyMessage">వీడియోలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ తనిఖీ చేయండి.</p>';
+'<p class="emptyMessage">Unable to load videos. Check your internet connection.</p>';
 }
 }
 
@@ -765,14 +790,14 @@ function showGallery(date){
 const list=document.getElementById("galleryList");
 
 if(!date){
-list.textContent="ఫోటోలు చూడటానికి ముందుగా తేదీ ఎంచుకోండి.";
+list.textContent="Select a date to view photos.";
 return;
 }
 
 const photos=allGallery.filter(x=>x.date===date);
 
 if(!photos.length){
-list.textContent="ఈ తేదీకి వాగ్దాన ఫోటోలు అందుబాటులో లేవు.";
+list.textContent="No promise photos are available for this date.";
 return;
 }
 
@@ -782,11 +807,11 @@ const valid=isHttpsUrl(url);
 
 return `<div class="item">
 <h3>${safeText(p.title||"దేవుని వాగ్దానం")}</h3>
-<p>తేదీ: ${safeText(formatDate(p.date))}</p>
+<p>Date: ${safeText(formatDate(p.date))}</p>
 ${valid?`
 <img class="galleryImage" src="${safeText(url)}" alt="${safeText(p.title||"వాగ్దానం")}" loading="lazy">
-<button class="downloadBtn" type="button" data-download="${safeText(p.id)}">ఫోటో డౌన్‌లోడ్ | Download</button>
-`:"<p>ఫోటో URL అందుబాటులో లేదు.</p>"}
+<button class="downloadBtn" type="button" data-download="${safeText(p.id)}">Download</button>
+`:"<p>Photo URL is not available.</p>"}
 </div>`;
 }).join("");
 }
@@ -803,7 +828,7 @@ const p=allGallery.find(x=>x.id===b.dataset.download);
 if(!p||!isHttpsUrl(p.imageUrl))return;
 
 const old=b.textContent;
-b.textContent="డౌన్‌లోడ్ అవుతోంది...";
+b.textContent="Downloading...";
 
 try{
 const r=await fetch(p.imageUrl);
@@ -820,8 +845,7 @@ a.click();
 a.remove();
 
 setTimeout(()=>URL.revokeObjectURL(u),1000);
-b.textContent="డౌన్‌లోడ్ పూర్తయింది";
-
+b.textContent="Downloaded";
 }catch(err){
 console.error(err);
 b.textContent=old;
@@ -835,13 +859,11 @@ allGallery=await getCollection("gallery");
 allGallery.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 
 const selectedDate=document.getElementById("galleryDate").value;
-
 if(selectedDate)showGallery(selectedDate);
-else document.getElementById("galleryList").textContent="ఫోటోలు చూడటానికి ముందుగా తేదీ ఎంచుకోండి.";
-
+else document.getElementById("galleryList").textContent="Select a date to view photos.";
 }catch(e){
 console.error(e);
-document.getElementById("galleryList").textContent="గ్యాలరీ లోడ్ కాలేదు.";
+document.getElementById("galleryList").textContent="Unable to load gallery.";
 }
 }
 
@@ -857,9 +879,9 @@ const m=document.getElementById("shareMessage");
 
 try{
 await navigator.clipboard.writeText(websiteUrl);
-m.textContent="వెబ్‌సైట్ లింక్ కాపీ అయింది | Link Copied";
+m.textContent="Link copied successfully.";
 }catch(e){
-m.textContent="లింక్ | Link: "+websiteUrl;
+m.textContent="Website Link: "+websiteUrl;
 }
 });
 
@@ -883,7 +905,6 @@ startWebsite();
 </script>
 
 <script>
-/* PWA Service Worker */
 if("serviceWorker" in navigator){
 window.addEventListener("load",()=>{
 navigator.serviceWorker.register("./service-worker.js")
