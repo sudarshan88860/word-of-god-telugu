@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -119,7 +120,7 @@ display:flex;
 flex-direction:column;
 align-items:center;
 justify-content:center;
-gap:9px;
+gap:7px;
 text-align:center;
 box-shadow:
 0 7px 18px rgba(0,0,0,.22),
@@ -143,6 +144,43 @@ border:1px solid rgba(228,194,118,.35);
 .homeCard strong{
 font-size:16px;
 color:var(--gold2);
+line-height:1.5;
+}
+
+.homeEnglish{
+font-family:Arial,sans-serif;
+font-size:10px;
+font-weight:800;
+letter-spacing:1.3px;
+color:#d6dce6;
+}
+
+.homeCard.sharingCard{
+grid-column:1/-1;
+min-height:115px;
+flex-direction:row;
+justify-content:center;
+gap:18px;
+}
+
+.sharingIcon{
+width:66px;
+height:66px;
+display:grid;
+place-items:center;
+border:1px solid var(--gold);
+border-radius:50%;
+background:rgba(228,194,118,.10);
+color:var(--gold);
+font-size:38px;
+flex-shrink:0;
+}
+
+.sharingCardText{
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+gap:5px;
 }
 
 .coming{
@@ -271,7 +309,7 @@ font-size:16px;
 line-height:1.6;
 }
 
-/* SONG READER - SONGS ONLY */
+/* SONG READER */
 
 #songReader .readerContent{
 border:2px solid var(--gold);
@@ -349,15 +387,11 @@ position:relative;
 z-index:1;
 }
 
-/* PALLAVI: NORMAL LINE FLOW */
-
 .lyricPallavi{
 white-space:pre-wrap;
 text-align:left;
 margin:0 0 18px;
 }
-
-/* CHARANAM: ONE TAB INDENT */
 
 .lyricCharanam{
 white-space:pre-wrap;
@@ -411,69 +445,167 @@ color:#071326;
 font-weight:800;
 }
 
-/* SHARING */
+/* SHARING PAGE */
 
-.shareWrap{text-align:center}
+.shareWrap{
+text-align:center;
+}
+
+.shareBrandTitle{
+color:var(--gold2);
+font-size:17px;
+line-height:1.7;
+margin:5px 0 12px;
+}
 
 .qrImage{
+display:block;
 width:220px;
 max-width:75%;
 background:#fff;
 padding:10px;
 border-radius:14px;
-margin:12px auto;
+margin:12px auto 18px;
 }
 
-.shareButtons{
+.shareMainButtons{
 display:grid;
 grid-template-columns:1fr;
 gap:11px;
-margin-top:16px;
+margin-top:12px;
 }
 
-.shareLink{
+.shareAction{
 display:flex;
 align-items:center;
-gap:14px;
+justify-content:center;
+gap:12px;
 width:100%;
-min-height:65px;
-padding:10px 14px;
-border-radius:14px;
-border:1px solid var(--line);
-background:linear-gradient(145deg,#142f4e,#09192e);
+min-height:58px;
+padding:12px 14px;
+border-radius:13px;
+border:1px solid var(--gold);
+background:linear-gradient(145deg,#183656,#0b1d34);
 color:var(--gold2);
-text-decoration:none;
-text-align:left;
-font-size:15px;
-font-weight:700;
+font-size:14px;
+font-weight:800;
+letter-spacing:.3px;
 }
 
-.shareLink img{
-width:38px;
-height:38px;
-object-fit:contain;
-border-radius:9px;
-background:#fff;
-padding:4px;
+.shareAction:active{
+transform:scale(.98);
 }
 
-.shareEmoji{
-width:38px;
-height:38px;
-display:grid;
-place-items:center;
-font-size:25px;
-background:#fff;
-border-radius:9px;
+.shareActionIcon{
+font-size:22px;
 }
 
-.shareLink span:last-child{flex:1}
-.shareLink:active{transform:scale(.98)}
+.whatsappAction{
+background:linear-gradient(135deg,#d9bd76,#e4c276);
+color:#071326;
+border-color:#f4dfa7;
+}
 
 .shareMessage{
 font-size:12px;
 color:var(--muted);
+min-height:18px;
+margin:10px 0;
 }
+
+/* CONTINUOUS FOLLOW TICKER */
+
+.followTicker{
+width:100%;
+overflow:hidden;
+white-space:nowrap;
+border-top:1px solid rgba(228,194,118,.5);
+border-bottom:1px solid rgba(228,194,118,.5);
+background:rgba(228,194,118,.09);
+padding:13px 0;
+margin:22px 0;
+}
+
+.followTickerTrack{
+display:inline-flex;
+align-items:center;
+gap:35px;
+white-space:nowrap;
+width:max-content;
+animation:followScroll 19s linear infinite;
+}
+
+.followTicker span{
+color:var(--gold2);
+font-family:Arial,sans-serif;
+font-size:13px;
+font-weight:800;
+letter-spacing:2px;
+}
+
+.followTicker .tickerStar{
+color:var(--gold);
+font-size:17px;
+}
+
+@keyframes followScroll{
+0%{transform:translateX(0)}
+100%{transform:translateX(-50%)}
+}
+
+/* SOCIAL MEDIA TWO COLUMN GRID */
+
+.socialHeading{
+color:var(--gold2);
+font-size:16px;
+margin:18px 0 13px;
+}
+
+.socialGrid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:11px;
+}
+
+.socialLink{
+min-height:83px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:8px;
+padding:12px 7px;
+border:1px solid var(--gold);
+border-radius:13px;
+background:linear-gradient(145deg,#142f4e,#09192e);
+color:var(--gold2);
+text-decoration:none;
+font-family:Arial,"Noto Sans Telugu",sans-serif;
+font-size:11px;
+font-weight:800;
+letter-spacing:.5px;
+text-align:center;
+overflow-wrap:anywhere;
+}
+
+.socialLink:active{
+transform:scale(.97);
+background:#1b3a5c;
+}
+
+.socialIcon{
+width:30px;
+height:30px;
+display:grid;
+place-items:center;
+font-size:23px;
+}
+
+.socialLink.youtube .socialIcon{color:#ff4545}
+.socialLink.whatsapp .socialIcon{color:#62e58a}
+.socialLink.instagram .socialIcon{color:#f29ac5}
+.socialLink.facebook .socialIcon{color:#78aaff}
+.socialLink.threads .socialIcon{color:#fff}
 
 footer{
 text-align:center;
@@ -490,13 +622,20 @@ footer strong{color:var(--gold)}
 .letterGrid{grid-template-columns:repeat(7,minmax(0,1fr))}
 .homeCard{min-height:210px}
 .homeCard img{height:125px}
+.socialGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 @media(max-width:360px){
 .homeGrid{gap:9px}
 .homeCard{min-height:165px;padding:9px 7px}
 .homeCard img{height:85px}
+.homeCard.sharingCard{min-height:105px}
 .letterGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.socialLink{font-size:10px}
+}
+
+@media(prefers-reduced-motion:reduce){
+.followTickerTrack{animation:none}
 }
 </style>
 </head>
@@ -517,30 +656,47 @@ footer strong{color:var(--gold)}
 
 <div class="homeGrid">
 
+<!-- GOD'S PROMISES -->
+
 <button class="homeCard" data-open="gallery">
 <img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=600&q=85" alt="Bible and God's promises" loading="lazy">
 <strong>దేవుని వాగ్దానాలు</strong>
+<span class="homeEnglish">GOD'S PROMISES</span>
 </button>
+
+<!-- SONGS -->
 
 <button class="homeCard" data-open="songs">
 <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600&q=85" alt="Worship music" loading="lazy">
 <strong>పాటలు</strong>
+<span class="homeEnglish">BIBLE SONGS</span>
 </button>
+
+<!-- VIDEOS -->
 
 <button class="homeCard" data-open="videos">
-<img src="https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=600&q=85" alt="Video" loading="lazy">
+<img src="https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=600&q=85" alt="Videos" loading="lazy">
 <strong>వీడియోలు</strong>
+<span class="homeEnglish">VIDEOS</span>
 </button>
 
-<button class="homeCard" data-open="sharing">
-<img src="https://images.unsplash.com/photo-1557200134-90327ee9fafa?w=600&q=85" alt="Share" loading="lazy">
-<strong>వెబ్‌సైట్ షేరింగ్</strong>
-</button>
+<!-- BIBLE -->
 
 <button class="homeCard" type="button">
 <img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=600&q=85" alt="Holy Bible" loading="lazy">
 <strong>బైబిల్</strong>
+<span class="homeEnglish">HOLY BIBLE</span>
 <span class="coming">COMING SOON</span>
+</button>
+
+<!-- SHARING FULL WIDTH -->
+
+<button class="homeCard sharingCard" data-open="sharing" type="button">
+<span class="sharingIcon" aria-hidden="true">↗</span>
+<span class="sharingCardText">
+<strong>వెబ్‌సైట్ షేరింగ్</strong>
+<span class="homeEnglish">SHARING</span>
+</span>
 </button>
 
 </div>
@@ -635,67 +791,102 @@ footer strong{color:var(--gold)}
 
 <div class="sectionPanel shareWrap">
 
-<h3>PENTEKOSTU MINISTRIES OFFICIAL CHP</h3>
+<h3 class="shareBrandTitle">PENTEKOSTU MINISTRIES OFFICIAL CHP</h3>
+
+<!-- WEBSITE QR CODE -->
 
 <img id="qrImage" class="qrImage" alt="Website QR Code">
 
-<div class="shareButtons">
+<!-- COPY AND WHATSAPP SHARE -->
 
-<button class="shareLink" id="copyLink" type="button">
-<span class="shareEmoji">🔗</span>
-<span>Copy Official Website Link</span>
+<div class="shareMainButtons">
+
+<button class="shareAction" id="copyLink" type="button">
+<span class="shareActionIcon">🔗</span>
+<span>COPY OFFICIAL WEBSITE LINK</span>
 </button>
 
-<a class="shareLink"
-href="https://sudarshan88860.github.io/word-of-god-telugu/"
-target="_blank" rel="noopener noreferrer">
-<img src="https://www.google.com/s2/favicons?domain=github.io&sz=128" alt="">
-<span>Official Website</span>
-</a>
-
-<a class="shareLink"
-href="https://whatsapp.com/channel/0029VaKwKwX3mFY3bnLmMU0p"
-target="_blank" rel="noopener noreferrer">
-<img src="https://www.google.com/s2/favicons?domain=whatsapp.com&sz=128" alt="">
-<span>Official WhatsApp Channel</span>
-</a>
-
-<a class="shareLink"
-href="https://www.youtube.com/@PENTEKOSTUMINISTRIESOFFICIAL"
-target="_blank" rel="noopener noreferrer">
-<img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=128" alt="">
-<span>Official YouTube Channel</span>
-</a>
-
-<a class="shareLink"
-href="https://www.facebook.com/share/g/1hXphQPJQM/"
-target="_blank" rel="noopener noreferrer">
-<img src="https://www.google.com/s2/favicons?domain=facebook.com&sz=128" alt="">
-<span>Official Facebook Group</span>
-</a>
-
-<a class="shareLink"
-href="https://www.instagram.com/sudarshan.88860?knvt=Z20yMncxZjl3c3V4"
-target="_blank" rel="noopener noreferrer">
-<img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=128" alt="">
-<span>Official Instagram</span>
-</a>
-
-<a class="shareLink"
-href="https://www.threads.com/@sudarshan.88860"
-target="_blank" rel="noopener noreferrer">
-<img src="https://www.google.com/s2/favicons?domain=threads.com&sz=128" alt="">
-<span>Official Threads</span>
-</a>
-
-<button class="shareLink" id="whatsappShare" type="button">
-<span class="shareEmoji">📲</span>
-<span>Share Website on WhatsApp</span>
+<button class="shareAction whatsappAction" id="whatsappShare" type="button">
+<span class="shareActionIcon">📲</span>
+<span>SHARE WEBSITE ON WHATSAPP</span>
 </button>
 
 </div>
 
 <p id="shareMessage" class="shareMessage"></p>
+
+<!-- CONTINUOUS TICKER -->
+
+<div class="followTicker">
+<div class="followTickerTrack">
+
+<span class="tickerStar">✦</span>
+<span>PENTEKOSTU MINISTRIES OFFICIAL CHP</span>
+<span class="tickerStar">✦</span>
+<span>FOLLOW US</span>
+<span class="tickerStar">✦</span>
+<span>PENTEKOSTU MINISTRIES OFFICIAL CHP</span>
+<span class="tickerStar">✦</span>
+<span>FOLLOW US</span>
+<span class="tickerStar">✦</span>
+
+<!-- Duplicate content for continuous movement -->
+
+<span class="tickerStar">✦</span>
+<span>PENTEKOSTU MINISTRIES OFFICIAL CHP</span>
+<span class="tickerStar">✦</span>
+<span>FOLLOW US</span>
+<span class="tickerStar">✦</span>
+<span>PENTEKOSTU MINISTRIES OFFICIAL CHP</span>
+<span class="tickerStar">✦</span>
+<span>FOLLOW US</span>
+<span class="tickerStar">✦</span>
+
+</div>
+</div>
+
+<!-- SOCIAL MEDIA LINKS -->
+
+<h3 class="socialHeading">FOLLOW OUR OFFICIAL SOCIAL MEDIA</h3>
+
+<div class="socialGrid">
+
+<a class="socialLink youtube"
+href="https://www.youtube.com/@PENTEKOSTUMINISTRIESOFFICIAL"
+target="_blank" rel="noopener noreferrer">
+<span class="socialIcon">▶</span>
+<span>YOUTUBE</span>
+</a>
+
+<a class="socialLink whatsapp"
+href="https://whatsapp.com/channel/0029VaKwKwX3mFY3bnLmMU0p"
+target="_blank" rel="noopener noreferrer">
+<span class="socialIcon">◉</span>
+<span>WHATSAPP</span>
+</a>
+
+<a class="socialLink instagram"
+href="https://www.instagram.com/sudarshan.88860?jplx=Z20yMncxZjl3c3V4"
+target="_blank" rel="noopener noreferrer">
+<span class="socialIcon">◎</span>
+<span>INSTAGRAM</span>
+</a>
+
+<a class="socialLink facebook"
+href="https://www.facebook.com/share/g/18bkEnrLpq/"
+target="_blank" rel="noopener noreferrer">
+<span class="socialIcon">f</span>
+<span>FACEBOOK</span>
+</a>
+
+<a class="socialLink threads"
+href="https://www.threads.com/@sudarshan.88860"
+target="_blank" rel="noopener noreferrer">
+<span class="socialIcon">@</span>
+<span>THREADS</span>
+</a>
+
+</div>
 
 </div>
 </section>
@@ -1138,8 +1329,6 @@ if(!b)return;
 selectedSongLetter=b.dataset.letter;
 
 $("songSearch").value="";
-
-$("songTitlesHeading")?.removeAttribute("data-unused");
 
 go("songsTitles");
 
@@ -1636,13 +1825,30 @@ $("copyLink").addEventListener("click",async()=>{
 
 try{
 
+if(navigator.clipboard&&window.isSecureContext){
 await navigator.clipboard.writeText(websiteUrl);
+$("shareMessage").textContent="Website link copied successfully.";
+}else{
 
-$("shareMessage").textContent="Website link copied.";
+const temp=document.createElement("textarea");
+temp.value=websiteUrl;
+temp.style.position="fixed";
+temp.style.opacity="0";
+document.body.appendChild(temp);
+temp.select();
 
-}catch{
+const copied=document.execCommand("copy");
+temp.remove();
 
-$("shareMessage").textContent=websiteUrl;
+if(!copied)throw Error("Copy failed");
+
+$("shareMessage").textContent="Website link copied successfully.";
+
+}
+
+}catch(e){
+
+$("shareMessage").textContent="Copy not available. Website: "+websiteUrl;
 
 }
 
@@ -1650,7 +1856,10 @@ $("shareMessage").textContent=websiteUrl;
 
 $("whatsappShare").addEventListener("click",()=>{
 
-const t="PENTEKOSTU MINISTRIES OFFICIAL CHP\n"+websiteUrl;
+const t=
+"PENTEKOSTU MINISTRIES OFFICIAL CHP\n"+
+"Visit our official website:\n"+
+websiteUrl;
 
 window.open(
 "https://wa.me/?text="+encodeURIComponent(t),
