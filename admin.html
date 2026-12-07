@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -80,14 +81,11 @@ label{display:block;margin-top:12px;color:#f0d99e;font-size:14px}
 .verseEn{font-size:14px;color:#d5deeb;margin-top:5px}
 .bibleTabs{display:flex;gap:8px;flex-wrap:wrap}
 .bibleTabs button{flex:1}
-
-/* STATISTICS */
 .statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
 .statBox{padding:16px 10px;text-align:center;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,#183c68,#101d38)}
 .statBox small{display:block;color:#d5deeb;font-size:12px;margin-bottom:8px}
 .statValue{display:block;color:var(--gold);font-size:25px;font-weight:700;overflow-wrap:anywhere}
 .statsNote{font-size:12px;color:#d5deeb;line-height:1.7;margin-top:12px}
-
 footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid var(--line);background:rgba(0,0,0,.12);font-size:12px}
 @media(min-width:650px){
 .menuCard img{height:155px}
@@ -110,7 +108,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </head>
 
 <body>
-
 <header>
 <img class="logo" src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png" alt="Pentekostu Ministries Logo">
 <h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
@@ -118,7 +115,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </header>
 
 <div class="container">
-
 <div class="card" id="loginBox">
 <h2>Admin Login</h2>
 <label>Email</label>
@@ -130,7 +126,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </div>
 
 <div id="dashboard" class="hidden">
-
 <section id="homePanel">
 <div class="card">
 <h2>Website Management</h2>
@@ -138,32 +133,26 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </div>
 
 <div class="homeGrid">
-
 <button class="menuCard" data-panel="galleryPanel">
 <img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=85" alt="God's Promises">
 <div class="menuText"><span>దేవుని వాగ్దానాలు<small>God's Promises</small></span><span class="menuArrow">›</span></div>
 </button>
-
 <button class="menuCard" data-panel="songsPanel">
 <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=85" alt="Songs">
 <div class="menuText"><span>పాటలు<small>Songs</small></span><span class="menuArrow">›</span></div>
 </button>
-
 <button class="menuCard" data-panel="videosPanel">
 <img src="https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=900&q=85" alt="Videos">
 <div class="menuText"><span>వీడియోలు<small>Videos</small></span><span class="menuArrow">›</span></div>
 </button>
-
 <button class="menuCard" data-panel="biblePanel">
 <img src="https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=85" alt="Bible">
 <div class="menuText"><span>బైబిల్<small>Bible Management</small></span><span class="menuArrow">›</span></div>
 </button>
-
 <button class="menuCard" data-panel="statisticsPanel">
 <div style="height:115px;display:flex;align-items:center;justify-content:center;font-size:58px;color:#e4c276">▥</div>
 <div class="menuText"><span>Statistics<small>Website Statistics</small></span><span class="menuArrow">›</span></div>
 </button>
-
 </div>
 
 <div class="card" style="margin-top:15px">
@@ -182,7 +171,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <div class="card">
 <h2>Website Statistics</h2>
 <p class="small">Overall Public Website Statistics</p>
-
 <div class="statsGrid">
 <div class="statBox"><small>Total Visitors</small><strong class="statValue" id="totalVisitors">Not Available</strong></div>
 <div class="statBox"><small>Active Viewers</small><strong class="statValue" id="activeViewers">Not Available</strong></div>
@@ -190,10 +178,9 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <div class="statBox"><small>Today Visitors</small><strong class="statValue" id="todayVisitors">Not Available</strong></div>
 <div class="statBox"><small>Today Downloads</small><strong class="statValue" id="todayDownloads">Not Available</strong></div>
 </div>
-
 <button class="primary" id="refreshStatistics">Refresh Statistics</button>
 <p id="statisticsStatus" class="status">Statistics data has not been loaded.</p>
-<p class="statsNote">These values are read from the Firestore document websiteStats/overview. Actual visitor and download tracking must be configured separately on the website that receives those visits and downloads.</p>
+<p class="statsNote">Visitor counts are based on browser/device records. Active Viewers includes visitors active within the last 90 seconds. Statistics refresh every 15 seconds while this page is open.</p>
 </div>
 </section>
 
@@ -295,27 +282,42 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <p id="bibleBookCount" class="status">66 Books</p>
 <div id="bibleBooks" class="bookGrid"></div>
 </div>
+
 <div class="card hidden" id="bibleChaptersCard">
 <button class="backBtn" id="backToBibleBooks">← Back to Books</button>
 <h2 id="selectedBibleBook"></h2>
 <p class="small" id="selectedBibleBookEnglish"></p>
 <div id="bibleChapters" class="chapterGrid"></div>
 </div>
+
 <div class="card hidden" id="bibleEditorCard">
 <button class="backBtn" id="backToBibleChapters">← Back to Chapters</button>
 <h2 id="bibleEditorTitle">Chapter Editor</h2>
+
 <label>Chapter Number</label>
 <input id="bibleChapterNumber" type="number" min="1" max="150" placeholder="Chapter number">
+
+<label>Telugu Verses TXT File</label>
+<input id="bibleTeluguFile" type="file" accept=".txt,text/plain">
+<button class="secondary" id="uploadTeluguTxt">Upload Telugu TXT</button>
+
 <label>Telugu Verses</label>
-<textarea id="bibleTeluguVerses" rows="10" placeholder="Enter one verse per line"></textarea>
+<textarea id="bibleTeluguVerses" rows="10" placeholder="Enter one Telugu verse per line"></textarea>
+
+<label>English Verses TXT File</label>
+<input id="bibleEnglishFile" type="file" accept=".txt,text/plain">
+<button class="secondary" id="uploadEnglishTxt">Upload English TXT</button>
+
 <label>English Verses</label>
-<textarea id="bibleEnglishVerses" rows="10" placeholder="Enter one verse per line"></textarea>
+<textarea id="bibleEnglishVerses" rows="10" placeholder="Enter one English verse per line"></textarea>
+
 <p class="small">Verse numbers are assigned automatically according to line order. Keep the Telugu and English verse counts equal.</p>
 <button class="primary" id="saveBibleChapter">Save Chapter</button>
 <button class="secondary" id="viewBibleChapter">View Chapter</button>
 <button class="danger hidden" id="deleteBibleChapter">Delete Chapter</button>
 <p id="bibleStatus" class="status"></p>
 </div>
+
 <div class="card hidden" id="bibleViewCard">
 <button class="backBtn" id="backFromBibleView">← Back to Editor</button>
 <h2 id="bibleViewTitle"></h2>
@@ -345,7 +347,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </div>
 </div>
 </section>
-
 </div>
 </div>
 
@@ -451,6 +452,7 @@ let editingGalleryId=null,editingSongId=null,editingVideoId=null;
 let selectedBook=null,selectedChapter=1,bibleCurrentData=null,bibleTestament="OT";
 let navStack=["home"],currentView="home";
 let touchStartX=0,touchStartY=0;
+let statisticsTimer=null,statisticsLoading=false;
 
 const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const isHttpsUrl=v=>{try{return new URL(v).protocol==="https:"}catch{return false}};
@@ -473,8 +475,12 @@ return id?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id):"";
 
 /* NAVIGATION */
 function hideReaders(){closeSongReader(false);closeVideoReader(false)}
+function stopStatisticsAutoRefresh(){
+if(statisticsTimer){clearInterval(statisticsTimer);statisticsTimer=null}
+}
 function showView(view,push=true){
 hideReaders();
+if(view!=="statisticsPanel")stopStatisticsAutoRefresh();
 document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
 $("homePanel").style.display=view==="home"?"block":"none";
 if(view!=="home"&&$(view))$(view).style.display="block";
@@ -493,7 +499,7 @@ if(!fromPop)history.back();
 document.querySelectorAll("[data-panel]").forEach(b=>{
 b.addEventListener("click",()=>{
 showView(b.dataset.panel);
-if(b.dataset.panel==="statisticsPanel")loadStatistics();
+if(b.dataset.panel==="statisticsPanel")startStatisticsAutoRefresh();
 });
 });
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>goBack()));
@@ -519,6 +525,7 @@ $("dashboard").classList.remove("hidden");
 showView("home",false);
 await refreshAll();
 }else{
+stopStatisticsAutoRefresh();
 $("dashboard").classList.add("hidden");
 $("loginBox").classList.remove("hidden");
 if(user){await signOut(auth);$("loginStatus").textContent="This account is not authorized as Admin."}
@@ -535,31 +542,57 @@ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").cl
 
 /* STATISTICS */
 function displayStat(id,value){
-$(id).textContent=Number.isFinite(Number(value))?Number(value).toLocaleString("en-IN"):"Not Available";
+$(id).textContent=Number(value).toLocaleString("en-IN");
+}
+function getLocalDate(){
+const d=new Date();
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function getTimestampMillis(value){
+if(!value)return 0;
+if(typeof value.toDate==="function")return value.toDate().getTime();
+if(value instanceof Date)return value.getTime();
+return 0;
 }
 async function loadStatistics(){
-if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
+if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID||statisticsLoading)return;
+statisticsLoading=true;
 showStatus("statisticsStatus","Loading statistics...");
 ["totalVisitors","activeViewers","totalDownloads","todayVisitors","todayDownloads"].forEach(id=>$(id).textContent="Loading...");
 try{
-const snap=await getDoc(doc(db,"websiteStats","overview"));
-if(!snap.exists()){
-["totalVisitors","activeViewers","totalDownloads","todayVisitors","todayDownloads"].forEach(id=>$(id).textContent="Not Available");
-showStatus("statisticsStatus","Statistics document websiteStats/overview was not found.");
-return;
-}
-const d=snap.data();
-displayStat("totalVisitors",d.totalVisitors);
-displayStat("activeViewers",d.activeViewers);
-displayStat("totalDownloads",d.totalDownloads);
-displayStat("todayVisitors",d.todayVisitors);
-displayStat("todayDownloads",d.todayDownloads);
-showStatus("statisticsStatus","Statistics updated successfully.");
+const [visitorsSnap,dailySnap,activeSnap,downloadsSnap]=await Promise.all([
+getDocs(collection(db,"websiteVisitors")),
+getDocs(collection(db,"websiteDailyVisitors")),
+getDocs(collection(db,"websiteActiveViewers")),
+getDocs(collection(db,"websitePhotoDownloads"))
+]);
+const today=getLocalDate(),now=Date.now(),activeLimit=90*1000;
+const totalVisitors=visitorsSnap.size;
+const activeViewers=activeSnap.docs.filter(d=>{
+const lastSeen=getTimestampMillis(d.data().lastSeen);
+return lastSeen>0&&(now-lastSeen)<=activeLimit;
+}).length;
+const totalDownloads=downloadsSnap.size;
+const todayVisitors=dailySnap.docs.filter(d=>d.data().date===today).length;
+const todayDownloads=downloadsSnap.docs.filter(d=>d.data().date===today).length;
+displayStat("totalVisitors",totalVisitors);
+displayStat("activeViewers",activeViewers);
+displayStat("totalDownloads",totalDownloads);
+displayStat("todayVisitors",todayVisitors);
+displayStat("todayDownloads",todayDownloads);
+showStatus("statisticsStatus","Statistics updated successfully. Last updated: "+new Date().toLocaleTimeString("en-IN"));
 }catch(e){
-console.error(e);
+console.error("Statistics error:",e);
 ["totalVisitors","activeViewers","totalDownloads","todayVisitors","todayDownloads"].forEach(id=>$(id).textContent="Not Available");
-showStatus("statisticsStatus","Could not load statistics. Check Firestore permissions.");
+showStatus("statisticsStatus","Could not load statistics. Check Firestore Security Rules and tracking data.");
+}finally{statisticsLoading=false}
 }
+function startStatisticsAutoRefresh(){
+stopStatisticsAutoRefresh();
+loadStatistics();
+statisticsTimer=setInterval(()=>{
+if(currentView==="statisticsPanel")loadStatistics();
+},15000);
 }
 $("refreshStatistics").addEventListener("click",loadStatistics);
 
@@ -845,6 +878,35 @@ catch(e){console.error(e);showStatus("videoStatus","Delete failed.")}
 });
 $("refreshVideos").addEventListener("click",loadVideos);
 
+/* BIBLE TXT FILE UPLOAD */
+async function readBibleTxtFile(inputId,textareaId,statusMessage){
+const input=$(inputId),file=input.files[0];
+if(!file){showStatus("bibleStatus","Please select a TXT file.");return}
+if(!file.name.toLowerCase().endsWith(".txt")){
+showStatus("bibleStatus","Please select a .txt file.");input.value="";return;
+}
+if(file.size>1024*1024){
+showStatus("bibleStatus","TXT file must be smaller than 1 MB.");input.value="";return;
+}
+try{
+let content=await file.text();
+content=content.replace(/^\uFEFF/,"");
+const lines=content.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+if(!lines.length){showStatus("bibleStatus","TXT file is empty.");return}
+$(textareaId).value=lines.join("\n");
+showStatus("bibleStatus",statusMessage+" Successfully loaded "+lines.length+" verses.");
+input.value="";
+}catch(e){
+console.error(e);showStatus("bibleStatus","Could not read TXT file.");
+}
+}
+$("uploadTeluguTxt").addEventListener("click",()=>{
+readBibleTxtFile("bibleTeluguFile","bibleTeluguVerses","Telugu TXT");
+});
+$("uploadEnglishTxt").addEventListener("click",()=>{
+readBibleTxtFile("bibleEnglishFile","bibleEnglishVerses","English TXT");
+});
+
 /* BIBLE MANAGEMENT */
 function renderBibleBooks(testament="OT"){
 bibleTestament=testament;
@@ -881,17 +943,13 @@ $("bibleChapters").addEventListener("click",async e=>{
 const b=e.target.closest("[data-chapter]");if(!b)return;
 selectedChapter=Number(b.dataset.chapter);await openBibleEditor(selectedChapter);
 });
-
-/* FIXED: selectedBook is an array; use selectedBook[0], not selectedBook.id */
-function bibleDocId(){
-return selectedBook[0]+"_"+selectedChapter;
-}
-
+function bibleDocId(){return selectedBook[0]+"_"+selectedChapter}
 async function openBibleEditor(chapter){
 selectedChapter=chapter;$("bibleChapterNumber").value=chapter;
 $("bibleEditorTitle").textContent=selectedBook[1]+" — Chapter "+chapter;
 $("bibleEditorCard").classList.remove("hidden");$("bibleViewCard").classList.add("hidden");
 $("bibleTeluguVerses").value="";$("bibleEnglishVerses").value="";
+$("bibleTeluguFile").value="";$("bibleEnglishFile").value="";
 $("saveBibleChapter").textContent="Save Chapter";$("deleteBibleChapter").classList.add("hidden");
 bibleCurrentData=null;showStatus("bibleStatus","Loading chapter...");
 try{
@@ -907,7 +965,6 @@ showStatus("bibleStatus","New chapter. Enter verses and press Save Chapter.");
 }
 }catch(e){console.error(e);showStatus("bibleStatus","Could not load chapter. Check Firestore rules.")}
 }
-
 $("saveBibleChapter").addEventListener("click",async()=>{
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return showStatus("bibleStatus","Admin login required.");
 if(!selectedBook)return showStatus("bibleStatus","Select a Bible book first.");
@@ -934,7 +991,6 @@ showStatus("bibleStatus","Chapter saved successfully.");await renderBibleChapter
 }catch(e){console.error(e);showStatus("bibleStatus","Save failed. Check Firestore rules and connection.")}
 finally{btn.disabled=false}
 });
-
 $("viewBibleChapter").addEventListener("click",()=>{
 const te=$("bibleTeluguVerses").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 const en=$("bibleEnglishVerses").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -981,6 +1037,7 @@ await Promise.all([loadGallery(),loadSongs(),loadVideos()]);
 }
 $("refreshHomeBtn").addEventListener("click",refreshAll);
 $("logoutBtn").addEventListener("click",async()=>{
+stopStatisticsAutoRefresh();
 resetGalleryForm();resetSongForm();resetVideoForm();
 closeSongReader(false);closeVideoReader(false);
 await signOut(auth);navStack=["home"];showView("home",false);$("loginStatus").textContent="Logged out.";
@@ -988,6 +1045,5 @@ await signOut(auth);navStack=["home"];showView("home",false);$("loginStatus").te
 renderSongAlphabet();
 renderVideoAlphabet();
 </script>
-
 </body>
 </html>
