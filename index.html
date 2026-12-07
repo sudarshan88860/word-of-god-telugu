@@ -1,298 +1,16 @@
 
-<!DOCTYPE html>
-<html lang="te">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071326">
-<link rel="manifest" href="/word-of-god-telugu/manifest.json">
-<link rel="icon" type="image/png" href="/word-of-god-telugu/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/word-of-god-telugu/icons/icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PENTEKOSTU">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PENTEKOSTU MINISTRIES OFFICIAL CHP</title>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
-
-:root{--navy:#071326;--navy2:#102747;--gold:#e4c276;--line:rgba(228,194,118,.35)}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top left,rgba(40,83,135,.32),transparent 45%),radial-gradient(ellipse at bottom right,rgba(91,55,130,.22),transparent 45%),var(--navy);color:white;font-family:'Noto Sans Telugu',Arial,sans-serif;min-height:100vh}
-button,input{font-family:inherit}
-button{cursor:pointer}
-
-header{text-align:center;padding:22px 14px;background:linear-gradient(135deg,#071326,#16365f,#101c39);border-bottom:1px solid var(--line)}
-.logo{width:90px;height:90px;object-fit:contain;border-radius:50%;padding:5px;background:rgba(255,255,255,.08);border:2px solid var(--gold)}
-header h1{color:var(--gold);margin:10px 0 0;font-size:18px;font-weight:600}
-main{max-width:900px;margin:auto;padding:16px 14px 30px}
-h2{color:var(--gold);font-size:18px;font-weight:600;margin:0 0 16px}
-h3{color:#f0d99e;font-size:15px;font-weight:600}
-
-.card{background:linear-gradient(145deg,rgba(24,53,88,.88),rgba(10,29,55,.92));border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:18px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
-
-.homeMenuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.menuCard{display:block;width:100%;padding:0;margin:0;overflow:hidden;border:1px solid rgba(228,194,118,.5);border-radius:16px;background:linear-gradient(135deg,#183c68,#101d38);color:white;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.25);min-width:0}
-.menuCard img{display:block;width:100%;height:125px;object-fit:cover}
-.menuText{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:12px 10px;color:#f0d99e;font-size:14px;font-weight:600}
-.menuText small{display:block;color:#d5deeb;font-size:11px;font-weight:400;margin-top:3px}
-.menuArrow{color:var(--gold);font-size:18px;font-weight:400;flex-shrink:0}
-.menuCard:disabled{cursor:default;opacity:.9}
-.comingSoon{display:inline-block;color:#f0d99e;background:rgba(228,194,118,.13);border:1px solid rgba(228,194,118,.4);border-radius:7px;padding:5px 8px;font-size:11px;white-space:nowrap}
-.shareHomeButton{display:block;width:100%;margin:16px 0 0;padding:15px;border:1px solid rgba(228,194,118,.5);border-radius:14px;background:linear-gradient(120deg,#1b426e,#102442);color:#f0d99e;font-size:15px;font-weight:600;text-align:center}
-
-.contentPage{display:none}
-.backBtn,.dateBtn,.letterBtn,.downloadBtn,.changeLetterBtn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:500}
-.backBtn{display:inline-block;margin:0 0 14px;color:var(--gold);background:rgba(255,255,255,.07)}
-.dateBtn,.downloadBtn{color:#101d35;background:linear-gradient(135deg,#f0d99e,#c49a4b)}
-.datePicker{width:100%;padding:13px;margin:12px 0;border-radius:10px;border:1px solid #8ba5c5;background:#f8fbff;color:#172d4a;font-size:15px}
-
-.letterBox{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
-.letterBtn{min-width:40px;color:#f5e4bb;background:rgba(255,255,255,.07);border:1px solid rgba(228,194,118,.3);font-size:15px}
-.letterBtn.active{color:#071326;background:var(--gold);border-color:white}
-.changeLetterBtn{display:none;color:#f3dfae;background:rgba(255,255,255,.08);margin:8px 0 14px}
-.searchBox{display:none;gap:8px;margin:12px 0}
-.searchBox input{flex:1;min-width:0;padding:11px;border:1px solid #8ba5c5;border-radius:9px;font-size:14px;background:#f8fbff;color:#172d4a}
-
-.titleButton{display:flex;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:left;padding:13px;margin:8px 0;background:linear-gradient(120deg,rgba(31,75,121,.95),rgba(17,43,76,.95));color:#f4dfac;border:1px solid rgba(228,194,118,.3);border-radius:11px;font-size:15px;font-weight:500}
-.status{color:#d9c38f;text-align:center;padding:8px;font-size:13px}
-.emptyMessage{color:#cbd7e7;text-align:center;padding:16px 8px;font-size:14px}
-.item{padding:4px 0 10px}
-.detailBox{margin:10px 0 16px;padding:13px;border-radius:13px;background:rgba(2,13,29,.38);border:1px solid rgba(255,255,255,.1)}
-
-#songReader{display:none;position:fixed;inset:0;z-index:3000;width:100%;height:100dvh;overflow-y:auto;background:linear-gradient(145deg,#071326,#102747);color:#fff;padding:10px}
-.readerTop{position:sticky;top:0;z-index:5;padding:8px;background:rgba(7,19,38,.96);border-bottom:1px solid rgba(228,194,118,.3)}
-.readerBack{border:1px solid #e4c276;border-radius:8px;background:#102747;color:#f0d99e;padding:9px 16px;font-size:14px}
-.readerContent{position:relative;isolation:isolate;width:100%;max-width:850px;min-height:calc(100dvh - 75px);margin:10px auto;padding:24px 18px 40px;border:3px double #e4c276;border-radius:15px;box-shadow:inset 0 0 25px rgba(228,194,118,.10),0 0 18px rgba(228,194,118,.12);overflow:hidden}
-.readerContent:before{content:"";position:absolute;inset:0;z-index:-1;background-image:url("https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png");background-repeat:no-repeat;background-position:center;background-size:min(70%,400px);opacity:.09;pointer-events:none}
-.readerTitle{color:#f0d99e;font-size:21px;line-height:1.8;text-align:center;margin:5px 0 22px;padding-bottom:14px;border-bottom:1px solid #e4c276}
-.readerLyrics{color:#fff;font-size:17px;font-weight:500;line-height:2.1;overflow-wrap:anywhere}
-.lyricPlain{white-space:pre-wrap;text-align:left}
-.lyricSection{margin:20px 0;white-space:pre-wrap}
-.lyricHeading{color:#f0d99e;font-size:18px;font-weight:700;margin-bottom:8px}
-.lyricPallavi{padding-left:0;text-align:left}
-.lyricCharanam{padding-left:28px;text-align:left}
-.readerAudio{width:100%;margin:16px 0}
-.readerVideo{display:block;width:100%;aspect-ratio:16/9;border:1px solid #e4c276;border-radius:9px;margin:14px 0;background:#000}
-.readerMediaTitle{color:#f0d99e;font-size:15px;margin:20px 0 8px}
-.songSerial{color:#071326;background:linear-gradient(135deg,#f0d99e,#c49a4b);border-radius:7px;padding:4px 9px;font-size:13px;font-weight:700;flex-shrink:0}
-.songListTitle{flex:1;min-width:0}
-a{color:#f0d38e}
-
-#videoReader{display:none;position:fixed;inset:0;z-index:3100;width:100%;height:100dvh;overflow-y:auto;background:linear-gradient(145deg,#071326,#102747);color:#fff;padding:10px}
-.videoReaderContent{width:100%;max-width:850px;margin:12px auto;padding:20px 15px 30px;border:2px solid #e4c276;border-radius:15px;background:rgba(2,13,29,.45);box-shadow:0 0 18px rgba(228,194,118,.12)}
-.videoReaderTitle{color:#f0d99e;font-size:21px;line-height:1.8;text-align:center;margin:5px 0 20px;padding-bottom:14px;border-bottom:1px solid #e4c276}
-.videoReaderFrame{display:block;width:100%;aspect-ratio:16/9;border:1px solid #e4c276;border-radius:10px;background:#000}
-.videoWatchLink{display:block;text-align:center;margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#102747;color:#f0d99e;text-decoration:none;font-size:14px}
-
-.galleryImage{display:block;width:100%;height:auto;max-height:650px;object-fit:contain;margin:12px auto;border-radius:10px}
-.shareQR{display:block;width:190px;height:190px;margin:18px auto;padding:7px;background:white;border-radius:12px}
-.shareButtons{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
-.shareButton{width:100%;padding:13px;border:1px solid rgba(228,194,118,.4);border-radius:11px;font-size:14px;font-weight:600;color:#f4e4bd;background:linear-gradient(120deg,#1b426e,#102442)}
-.shareButton.primary{color:#10213a;background:linear-gradient(135deg,#f0d99e,#c49a4b)}
-.socialHeading{text-align:center;color:var(--gold);font-size:17px;font-weight:600;margin:25px 0 5px}
-.socialSubheading{text-align:center;color:#d5deeb;font-size:13px;margin:5px 0 16px}
-.socialTicker{width:100%;overflow:hidden;padding:12px 0;margin:10px 0 15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.socialTrack{display:flex;align-items:center;gap:35px;width:max-content;animation:socialMove 22s linear infinite}
-.socialTrack img{width:36px;height:36px;object-fit:contain}
-@keyframes socialMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.socialGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.socialCard{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 10px;border-radius:11px;border:1px solid rgba(228,194,118,.35);background:linear-gradient(120deg,#1b426e,#102442);color:white;text-decoration:none}
-.socialCard img{width:29px;height:29px;object-fit:contain;flex-shrink:0}
-.socialCard span{font-size:13px;font-weight:500}
-
-footer{text-align:center;padding:22px 12px;color:#d9bd7c;border-top:1px solid var(--line);background:rgba(0,0,0,.12);font-size:13px}
-#welcomeScreen{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at center,rgba(36,77,124,.65),transparent 55%),linear-gradient(145deg,#061225,#17365e,#101a35);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-.welcomeContent img{width:130px;height:130px;object-fit:contain;border-radius:50%;padding:6px;border:2px solid var(--gold);background:rgba(255,255,255,.08)}
-.welcomeContent h1{color:var(--gold);font-size:19px;font-weight:600;margin-top:18px}
-.welcomeLine{width:100px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px auto}
-#homePage{display:none}
-.videoFrame{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
-
-@media(min-width:650px){
-.menuCard img{height:165px}
-.menuText{padding:16px;font-size:16px}
-.shareButtons{grid-template-columns:1fr 1fr}
-.socialGrid{grid-template-columns:repeat(3,1fr)}
-.readerContent{padding:25px 40px 40px}
-.readerLyrics{font-size:17px}
-.videoReaderContent{padding:25px 30px 35px}
-}
-@media(max-width:380px){
-.card{padding:14px}
-.menuCard img{height:105px}
-.menuText{font-size:13px;padding:10px 8px}
-.menuText small{font-size:10px}
-.letterBtn{min-width:37px;padding:9px}
-.socialGrid{grid-template-columns:1fr 1fr}
-.lyricCharanam{padding-left:18px}
-}
-</style>
-</head>
-
-<body>
-
-<div id="welcomeScreen">
-<div class="welcomeContent">
-<img src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png" alt="Pentekostu Ministries Logo">
-<h1>PENTEKOSTU MINISTRIES</h1>
-<div class="welcomeLine"></div>
-</div>
-</div>
-
-<header>
-<img class="logo" src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png" alt="Pentekostu Ministries Logo">
-<h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
-</header>
-
-<main>
-
-<section id="homePage">
-<div class="homeMenuGrid">
-
-<button class="menuCard" data-open="gallery">
-<img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85" alt="God's Promises" loading="lazy">
-<div class="menuText"><span>దేవుని వాగ్దానాలు<small>God's Promises</small></span><span class="menuArrow">›</span></div>
-</button>
-
-<button class="menuCard" data-open="songs">
-<img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=85" alt="Christian Songs" loading="lazy">
-<div class="menuText"><span>పాటలు<small>Songs</small></span><span class="menuArrow">›</span></div>
-</button>
-
-<button class="menuCard" data-open="videos">
-<img src="https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=1200&q=85" alt="Christian Videos" loading="lazy">
-<div class="menuText"><span>వీడియోలు<small>Videos</small></span><span class="menuArrow">›</span></div>
-</button>
-
-<button class="menuCard" type="button" disabled aria-label="Bible Coming Soon">
-<div style="height:125px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#183c68,#101d38);font-size:55px;color:#e4c276">✝</div>
-<div class="menuText">
-<span>బైబిల్<small>Bible</small></span>
-<span class="comingSoon">Coming Soon</span>
-</div>
-</button>
-
-</div>
-
-<button class="shareHomeButton" data-open="sharing">Share</button>
-</section>
-
-<section class="contentPage" id="gallery">
-<button class="backBtn" data-back>Back</button>
-<section class="card">
-<h2>దేవుని వాగ్దానాలు | God's Promises</h2>
-<label for="galleryDate">Select Date</label>
-<input type="date" id="galleryDate" class="datePicker">
-<div id="galleryList" class="emptyMessage">Select a date to view photos.</div>
-</section>
-</section>
-
-<section class="contentPage" id="songs">
-<button class="backBtn" data-back>Back</button>
-
-<section class="card" id="songLettersPage">
-<h2>పాటలు | Songs</h2>
-<h3>Select Letter</h3>
-<div class="letterBox" id="songLetters"></div>
-<p id="songLetterStatus" class="status"></p>
-</section>
-
-<section class="card" id="songTitlesPage" style="display:none">
-<button class="backBtn" id="backToSongLetters">Back</button>
-<h2 id="songTitlesHeading">పాటల పేర్లు | Song Titles</h2>
-<div class="searchBox" id="songSearchBox" style="display:flex">
-<input id="songSearch" type="search" placeholder="Search Song">
-</div>
-<p id="songCount" class="status"></p>
-<div id="songsList" class="emptyMessage">Song titles will appear here.</div>
-</section>
-</section>
-
-<section class="contentPage" id="videos">
-<button class="backBtn" data-back>Back</button>
-
-<section class="card" id="videoLettersPage">
-<h2>వీడియోలు | Videos</h2>
-<h3>Select Letter</h3>
-<div class="letterBox" id="videoLetters"></div>
-<p id="videoLetterStatus" class="status"></p>
-</section>
-
-<section class="card" id="videoTitlesPage" style="display:none">
-<button class="backBtn" id="backToVideoLetters">Back</button>
-<h2 id="videoTitlesHeading">వీడియోల పేర్లు | Video Titles</h2>
-<p id="videoCount" class="status"></p>
-<div id="videosList" class="emptyMessage">Video titles will appear here.</div>
-</section>
-</section>
-
-<section class="contentPage" id="sharing">
-<button class="backBtn" data-back>Back</button>
-<section class="card">
-<h2>షేర్ | Share</h2>
-<p style="text-align:center;color:#e8d5a8;font-size:14px">PENTEKOSTU MINISTRIES OFFICIAL CHP</p>
-<p style="text-align:center;font-size:14px">Website QR Code</p>
-<img id="qrImage" class="shareQR" alt="Website QR Code">
-
-<div class="shareButtons">
-<button class="shareButton primary" id="copyLink">Copy Link</button>
-<button class="shareButton" id="whatsappShare">Share on WhatsApp</button>
-</div>
-
-<p id="shareMessage" class="status"></p>
-<h3 class="socialHeading">మా సోషల్ మీడియా | Our Social Media</h3>
-<p class="socialSubheading">Follow Our Official Pages</p>
-
-<div class="socialTicker" aria-label="Social media logos">
-<div class="socialTrack">
-<img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp">
-<img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube">
-<img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook">
-<img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram">
-<img src="https://cdn.simpleicons.org/threads/FFFFFF" alt="Threads">
-<img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp">
-<img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube">
-<img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook">
-<img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram">
-<img src="https://cdn.simpleicons.org/threads/FFFFFF" alt="Threads">
-</div>
-</div>
-
-<div class="socialGrid">
-<a class="socialCard" href="https://whatsapp.com/channel/0029VaKwKwX3mFY3bnLmMU0p" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp"><span>WhatsApp Channel</span></a>
-<a class="socialCard" href="https://www.youtube.com/@PENTEKOSTUMINISTRIESOFFICIAL" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube"><span>YouTube Channel</span></a>
-<a class="socialCard" href="https://www.facebook.com/share/g/18bkEnrLpq/" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook"><span>Facebook</span></a>
-<a class="socialCard" href="https://www.instagram.com/sudarshan.88860?jplx=Z20yMncxZjl3c3V4" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram"><span>Instagram</span></a>
-<a class="socialCard" href="https://www.threads.com/@sudarshan.88860" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/threads/FFFFFF" alt="Threads"><span>Threads</span></a>
-</div>
-</section>
-</section>
-
-</main>
-
-<footer>
-PENTEKOSTU MINISTRIES OFFICIAL CHP
-<p>© 2026 All Rights Reserved</p>
-</footer>
-
-<section id="songReader">
-<div class="readerTop">
-<button class="readerBack" id="readerBack">Back</button>
-</div>
-<div class="readerContent" id="readerContent"></div>
-</section>
-
-<section id="videoReader">
-<div class="readerTop">
-<button class="readerBack" id="videoReaderBack">Back</button>
-</div>
-<div class="videoReaderContent" id="videoReaderContent"></div>
-</section>
-
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+ getFirestore,
+ collection,
+ getDocs,
+ doc,
+ setDoc,
+ addDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
@@ -306,6 +24,137 @@ measurementId:"G-BWMSWMGRSJ"
 
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
+
+/* =====================================
+   INVISIBLE WEBSITE VISITOR TRACKING
+===================================== */
+
+function getLocalDate(){
+ const d=new Date();
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
+}
+
+function createVisitorId(){
+ if(window.crypto && crypto.randomUUID){
+  return crypto.randomUUID();
+ }
+ return "visitor_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+}
+
+function getVisitorId(){
+ let id=localStorage.getItem("pentekostu_visitor_id");
+
+ if(!id){
+  id=createVisitorId();
+  localStorage.setItem("pentekostu_visitor_id",id);
+ }
+
+ return id;
+}
+
+const visitorId=getVisitorId();
+
+async function trackFirstVisit(){
+ const key="pentekostu_visitor_registered";
+
+ if(localStorage.getItem(key)==="yes")return;
+
+ try{
+  await setDoc(
+   doc(db,"websiteVisitors",visitorId),
+   {
+    createdAt:serverTimestamp(),
+    date:getLocalDate()
+   }
+  );
+
+  localStorage.setItem(key,"yes");
+
+ }catch(error){
+  console.warn("Visitor registration:",error);
+ }
+}
+
+async function trackDailyVisit(){
+ const date=getLocalDate();
+ const key="pentekostu_daily_"+date;
+
+ if(localStorage.getItem(key)==="yes")return;
+
+ try{
+  await setDoc(
+   doc(db,"websiteDailyVisitors",date+"_"+visitorId),
+   {
+    createdAt:serverTimestamp(),
+    date:date,
+    visitorId:visitorId
+   }
+  );
+
+  localStorage.setItem(key,"yes");
+
+ }catch(error){
+  console.warn("Daily visitor tracking:",error);
+ }
+}
+
+async function updateActiveViewer(){
+ try{
+  await setDoc(
+   doc(db,"websiteActiveViewers",visitorId),
+   {
+    lastSeen:serverTimestamp()
+   }
+  );
+ }catch(error){
+  console.warn("Active viewer tracking:",error);
+ }
+}
+
+async function trackSuccessfulPhotoDownload(photoId){
+ try{
+  await addDoc(
+   collection(db,"websitePhotoDownloads"),
+   {
+    createdAt:serverTimestamp(),
+    date:getLocalDate(),
+    photoId:String(photoId)
+   }
+  );
+ }catch(error){
+  console.warn("Photo download tracking:",error);
+ }
+}
+
+async function startVisitorTracking(){
+ await Promise.allSettled([
+  trackFirstVisit(),
+  trackDailyVisit(),
+  updateActiveViewer()
+ ]);
+
+ // Update active viewer every 30 seconds
+ setInterval(()=>{
+  if(document.visibilityState==="visible"){
+   updateActiveViewer();
+  }
+ },30000);
+
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"){
+   updateActiveViewer();
+  }
+ });
+}
+
+startVisitorTracking();
+
+/* =====================================
+   COMMON FUNCTIONS
+===================================== */
 
 function safeText(v){
 return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -645,11 +494,6 @@ navigateTo("songReader");
 document.getElementById("songReader").scrollTop=0;
 }
 
-function closeSongReader(){
-document.getElementById("songReader").style.display="none";
-document.getElementById("readerContent").innerHTML="";
-}
-
 document.getElementById("songsList").addEventListener("click",e=>{
 const b=e.target.closest("[data-song-id]");
 if(!b)return;
@@ -754,11 +598,6 @@ navigateTo("videoReader");
 document.getElementById("videoReader").scrollTop=0;
 }
 
-function closeVideoReader(){
-document.getElementById("videoReader").style.display="none";
-document.getElementById("videoReaderContent").innerHTML="";
-}
-
 document.getElementById("videosList").addEventListener("click",e=>{
 const b=e.target.closest("[data-video-id]");
 if(!b)return;
@@ -845,7 +684,12 @@ a.click();
 a.remove();
 
 setTimeout(()=>URL.revokeObjectURL(u),1000);
+
+// Count only after the image was fetched and download was triggered
+await trackSuccessfulPhotoDownload(p.id);
+
 b.textContent="Downloaded";
+
 }catch(err){
 console.error(err);
 b.textContent=old;
@@ -903,16 +747,3 @@ loadGallery()
 startWebsite();
 
 </script>
-
-<script>
-if("serviceWorker" in navigator){
-window.addEventListener("load",()=>{
-navigator.serviceWorker.register("./service-worker.js")
-.then(()=>console.log("PENTEKOSTU App Ready"))
-.catch(error=>console.error("Service Worker Error:",error));
-});
-}
-</script>
-
-</body>
-</html>
