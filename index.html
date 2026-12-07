@@ -1,15 +1,447 @@
 
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071326">
+<meta name="description" content="PENTEKOSTU MINISTRIES OFFICIAL CHP">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>PENTEKOSTU MINISTRIES OFFICIAL CHP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#071326;
+--panel:#0d1d35;
+--gold:#e4c276;
+--gold2:#f4dfa7;
+--text:#f7f4ec;
+--muted:#b9c3d2;
+--line:rgba(228,194,118,.25);
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+background:radial-gradient(circle at 50% -10%,#18375a,#071326 65%);
+color:var(--text);
+font-family:"Noto Sans Telugu",sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+#welcomeScreen{
+position:fixed;
+inset:0;
+z-index:1000;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+gap:18px;
+background:radial-gradient(circle,#17375a,#071326 65%);
+text-align:center;
+padding:24px;
+}
+#welcomeScreen img{
+width:190px;
+height:190px;
+object-fit:contain;
+}
+#welcomeScreen h1{color:var(--gold);font-size:22px}
+#homePage,.contentPage{
+width:min(100%,760px);
+margin:auto;
+padding:20px 16px 36px;
+}
+.brand{text-align:center;padding:22px 8px}
+.brand img{width:94px;height:94px;object-fit:contain}
+.brand h1{color:var(--gold);font-size:24px}
+.brand p{color:var(--muted);font-size:13px}
+.homeGrid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:14px;
+}
+.homeCard{
+min-height:158px;
+border:1px solid var(--line);
+border-radius:20px;
+background:linear-gradient(145deg,#142f4e,#09192e);
+color:var(--text);
+padding:20px 12px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:10px;
+text-align:center;
+}
+.homeCard .symbol{font-size:36px}
+.homeCard strong{font-size:17px;color:var(--gold2)}
+.homeCard small{font-size:11px;color:var(--muted)}
+.coming{
+color:#071326;
+background:var(--gold);
+font-size:10px;
+padding:3px 9px;
+border-radius:20px;
+font-weight:800;
+}
+.pageHead{
+display:flex;
+align-items:center;
+gap:12px;
+padding:10px 0 20px;
+}
+.backBtn,.actionBtn,.downloadBtn{
+border:1px solid var(--line);
+background:#142b48;
+color:var(--gold2);
+border-radius:12px;
+padding:10px 14px;
+}
+.pageHead h2{font-size:20px;color:var(--gold)}
+.contentPage{display:none;min-height:65vh}
+.sectionPanel{
+border:1px solid var(--line);
+background:rgba(13,29,53,.82);
+border-radius:18px;
+padding:16px;
+margin-bottom:14px;
+}
+.sectionPanel h3{color:var(--gold2);font-size:17px}
+.hint,.emptyMessage{
+color:var(--muted);
+font-size:13px;
+text-align:center;
+padding:16px 8px;
+}
+.letterGrid{
+display:grid;
+grid-template-columns:repeat(5,minmax(0,1fr));
+gap:9px;
+}
+.letterBtn{
+min-height:48px;
+border:1px solid var(--line);
+border-radius:12px;
+background:linear-gradient(145deg,#183656,#0c2039);
+color:var(--gold2);
+font-size:20px;
+font-weight:700;
+}
+.searchBox,.dateBox{
+width:100%;
+background:#07182c;
+border:1px solid var(--line);
+border-radius:12px;
+padding:13px;
+color:var(--text);
+margin:6px 0 12px;
+}
+.countText{color:var(--gold);font-size:13px}
+.item{
+border:1px solid var(--line);
+background:linear-gradient(145deg,#122b46,#09182b);
+border-radius:14px;
+padding:12px;
+margin:10px 0;
+}
+.titleButton{
+display:flex;
+align-items:center;
+gap:12px;
+width:100%;
+border:0;
+background:transparent;
+color:var(--text);
+text-align:left;
+padding:4px;
+}
+.songSerial{
+display:grid;
+place-items:center;
+flex:0 0 34px;
+height:34px;
+border-radius:10px;
+background:#e4c276;
+color:#071326;
+font-weight:800;
+}
+.songListTitle{font-size:16px;line-height:1.6}
+.readerPage{
+display:none;
+position:fixed;
+z-index:50;
+inset:0;
+overflow:auto;
+background:radial-gradient(circle at top,#17375a,#071326 55%);
+padding:14px;
+}
+.readerTop{
+width:min(100%,760px);
+margin:auto;
+display:flex;
+align-items:center;
+gap:12px;
+padding:14px 0;
+}
+.readerTop h2{font-size:18px;color:var(--gold)}
+.readerContent{
+width:min(100%,720px);
+margin:auto;
+border:1px solid var(--line);
+border-radius:18px;
+background:rgba(13,29,53,.88);
+padding:22px 17px;
+position:relative;
+}
+.readerContent:before{
+content:"";
+position:absolute;
+inset:0;
+background:url("https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png") center 45%/min(65%,300px) auto no-repeat;
+opacity:.055;
+pointer-events:none;
+}
+.readerTitle,.videoReaderTitle{
+text-align:center;
+color:var(--gold2);
+font-size:22px;
+}
+.readerLyrics{
+font-size:17px;
+line-height:2.1;
+white-space:pre-wrap;
+text-align:center;
+}
+.lyricSection{
+border:1px solid rgba(228,194,118,.34);
+border-radius:13px;
+padding:14px 10px;
+margin:15px 0;
+background:rgba(5,17,32,.42);
+white-space:pre-wrap;
+}
+.lyricHeading{color:var(--gold);font-weight:800}
+.lyricCharanam{text-align:left;padding-left:22px}
+.lyricPlain{white-space:pre-wrap}
+.readerMediaTitle{color:var(--gold)}
+.readerAudio{width:100%}
+.readerVideo,.videoReaderFrame{
+width:100%;
+aspect-ratio:16/9;
+border:0;
+border-radius:13px;
+background:#000;
+}
+.videoWatchLink{display:block;color:var(--gold2);text-align:center;margin:14px}
+.galleryImage{
+display:block;
+width:100%;
+max-height:620px;
+object-fit:contain;
+border-radius:12px;
+margin:10px auto;
+}
+.downloadBtn{
+width:100%;
+margin-top:10px;
+background:linear-gradient(135deg,#f1d99d,#d5ad58);
+color:#071326;
+font-weight:800;
+}
+.shareWrap{text-align:center}
+.qrImage{
+width:220px;
+max-width:75%;
+background:#fff;
+padding:10px;
+border-radius:14px;
+margin:12px auto;
+}
+.shareButtons{display:grid;gap:10px}
+.shareButtons button{
+width:100%;
+padding:13px;
+border-radius:12px;
+border:1px solid var(--line);
+background:#142b48;
+color:var(--gold2);
+}
+.shareMessage{font-size:12px;color:var(--muted)}
+footer{
+text-align:center;
+color:#aeb9c8;
+font-size:11px;
+line-height:1.8;
+padding:24px 10px 10px;
+}
+footer strong{color:var(--gold)}
+@media(min-width:600px){
+.homeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.letterGrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.homeCard{min-height:180px}
+}
+@media(max-width:360px){
+.homeGrid{gap:9px}
+.homeCard{min-height:140px;padding:12px 7px}
+.letterGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+
+<div id="welcomeScreen">
+<img src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png" alt="Logo">
+<h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
+<p>తెలుగు క్రైస్తవ ఆధ్యాత్మిక వెబ్‌సైట్</p>
+</div>
+
+<main id="homePage" style="display:none">
+<header class="brand">
+<img src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png" alt="Logo">
+<h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
+<p>దేవుని వాక్యము • ఆరాధన • ఆత్మీయ వృద్ధి</p>
+</header>
+
+<div class="homeGrid">
+<button class="homeCard" data-open="gallery">
+<span class="symbol">📖</span>
+<strong>దేవుని వాగ్దానాలు</strong>
+<small>తేదీ ఎంచుకుని వాగ్దాన చిత్రాలు చూడండి</small>
+</button>
+<button class="homeCard" data-open="songs">
+<span class="symbol">🎵</span>
+<strong>పాటలు</strong>
+<small>తెలుగు క్రైస్తవ పాటలు</small>
+</button>
+<button class="homeCard" data-open="videos">
+<span class="symbol">🎬</span>
+<strong>వీడియోలు</strong>
+<small>ఆత్మీయ వీడియోలు</small>
+</button>
+<button class="homeCard" data-open="sharing">
+<span class="symbol">🔗</span>
+<strong>వెబ్‌సైట్ షేరింగ్</strong>
+<small>QR కోడ్ ద్వారా షేర్ చేయండి</small>
+</button>
+<button class="homeCard" type="button">
+<span class="symbol">📚</span>
+<strong>బైబిల్</strong>
+<span class="coming">COMING SOON</span>
+</button>
+</div>
+
+<footer>
+<strong>PENTEKOSTU MINISTRIES OFFICIAL CHP</strong><br>
+© 2026 All Rights Reserved
+</footer>
+</main>
+
+<section id="gallery" class="contentPage">
+<div class="pageHead">
+<button class="backBtn" data-back>←</button>
+<h2>దేవుని వాగ్దానాలు</h2>
+</div>
+<div class="sectionPanel">
+<h3>తేదీ ఎంచుకోండి</h3>
+<input id="galleryDate" class="dateBox" type="date">
+<div id="galleryList" class="hint">ఫోటోలు చూడటానికి ముందుగా తేదీ ఎంచుకోండి.</div>
+</div>
+</section>
+
+<section id="songs" class="contentPage">
+<div id="songLettersPage">
+<div class="pageHead">
+<button class="backBtn" data-back>←</button>
+<h2>పాటలు</h2>
+</div>
+<div class="sectionPanel">
+<h3>పాటల అక్షరాలు</h3>
+<div id="songLetterStatus" class="hint"></div>
+<div id="songLetters" class="letterGrid">పాటలు లోడ్ అవుతున్నాయి...</div>
+</div>
+</div>
+<div id="songTitlesPage" style="display:none">
+<div class="pageHead">
+<button class="backBtn" id="backToSongLetters">←</button>
+<h2 id="songTitlesHeading">పాటల పేర్లు</h2>
+</div>
+<div class="sectionPanel">
+<input id="songSearch" class="searchBox" type="search" placeholder="పాట పేరు వెతకండి">
+<div id="songCount" class="countText"></div>
+<div id="songsList"></div>
+</div>
+</div>
+</section>
+
+<section id="videos" class="contentPage">
+<div id="videoLettersPage">
+<div class="pageHead">
+<button class="backBtn" data-back>←</button>
+<h2>వీడియోలు</h2>
+</div>
+<div class="sectionPanel">
+<h3>వీడియోల అక్షరాలు</h3>
+<div id="videoLetterStatus" class="hint"></div>
+<div id="videoLetters" class="letterGrid">వీడియోలు లోడ్ అవుతున్నాయి...</div>
+</div>
+</div>
+<div id="videoTitlesPage" style="display:none">
+<div class="pageHead">
+<button class="backBtn" id="backToVideoLetters">←</button>
+<h2 id="videoTitlesHeading">వీడియోల పేర్లు</h2>
+</div>
+<div class="sectionPanel">
+<div id="videoCount" class="countText"></div>
+<div id="videosList"></div>
+</div>
+</div>
+</section>
+
+<section id="sharing" class="contentPage">
+<div class="pageHead">
+<button class="backBtn" data-back>←</button>
+<h2>వెబ్‌సైట్ షేరింగ్</h2>
+</div>
+<div class="sectionPanel shareWrap">
+<h3>PENTEKOSTU MINISTRIES OFFICIAL CHP</h3>
+<img id="qrImage" class="qrImage" alt="Website QR Code">
+<div class="shareButtons">
+<button id="copyLink">వెబ్‌సైట్ లింక్ కాపీ చేయండి</button>
+<button id="whatsappShare">WhatsApp ద్వారా షేర్ చేయండి</button>
+</div>
+<p id="shareMessage" class="shareMessage"></p>
+</div>
+</section>
+
+<section id="songReader" class="readerPage">
+<div class="readerTop">
+<button class="backBtn" id="readerBack">←</button>
+<h2>పాట</h2>
+</div>
+<div id="readerContent" class="readerContent"></div>
+</section>
+
+<section id="videoReader" class="readerPage">
+<div class="readerTop">
+<button class="backBtn" id="videoReaderBack">←</button>
+<h2>వీడియో</h2>
+</div>
+<div id="videoReaderContent" class="readerContent"></div>
+</section>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
 import {
- getFirestore,
- collection,
- getDocs,
- doc,
- setDoc,
- addDoc,
- serverTimestamp
+getFirestore,collection,getDocs,doc,setDoc,addDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -24,144 +456,18 @@ measurementId:"G-BWMSWMGRSJ"
 
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
-
-/* =====================================
-   INVISIBLE WEBSITE VISITOR TRACKING
-===================================== */
-
-function getLocalDate(){
- const d=new Date();
- const y=d.getFullYear();
- const m=String(d.getMonth()+1).padStart(2,"0");
- const day=String(d.getDate()).padStart(2,"0");
- return `${y}-${m}-${day}`;
-}
-
-function createVisitorId(){
- if(window.crypto && crypto.randomUUID){
-  return crypto.randomUUID();
- }
- return "visitor_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-}
-
-function getVisitorId(){
- let id=localStorage.getItem("pentekostu_visitor_id");
-
- if(!id){
-  id=createVisitorId();
-  localStorage.setItem("pentekostu_visitor_id",id);
- }
-
- return id;
-}
-
-const visitorId=getVisitorId();
-
-async function trackFirstVisit(){
- const key="pentekostu_visitor_registered";
-
- if(localStorage.getItem(key)==="yes")return;
-
- try{
-  await setDoc(
-   doc(db,"websiteVisitors",visitorId),
-   {
-    createdAt:serverTimestamp(),
-    date:getLocalDate()
-   }
-  );
-
-  localStorage.setItem(key,"yes");
-
- }catch(error){
-  console.warn("Visitor registration:",error);
- }
-}
-
-async function trackDailyVisit(){
- const date=getLocalDate();
- const key="pentekostu_daily_"+date;
-
- if(localStorage.getItem(key)==="yes")return;
-
- try{
-  await setDoc(
-   doc(db,"websiteDailyVisitors",date+"_"+visitorId),
-   {
-    createdAt:serverTimestamp(),
-    date:date,
-    visitorId:visitorId
-   }
-  );
-
-  localStorage.setItem(key,"yes");
-
- }catch(error){
-  console.warn("Daily visitor tracking:",error);
- }
-}
-
-async function updateActiveViewer(){
- try{
-  await setDoc(
-   doc(db,"websiteActiveViewers",visitorId),
-   {
-    lastSeen:serverTimestamp()
-   }
-  );
- }catch(error){
-  console.warn("Active viewer tracking:",error);
- }
-}
-
-async function trackSuccessfulPhotoDownload(photoId){
- try{
-  await addDoc(
-   collection(db,"websitePhotoDownloads"),
-   {
-    createdAt:serverTimestamp(),
-    date:getLocalDate(),
-    photoId:String(photoId)
-   }
-  );
- }catch(error){
-  console.warn("Photo download tracking:",error);
- }
-}
-
-async function startVisitorTracking(){
- await Promise.allSettled([
-  trackFirstVisit(),
-  trackDailyVisit(),
-  updateActiveViewer()
- ]);
-
- // Update active viewer every 30 seconds
- setInterval(()=>{
-  if(document.visibilityState==="visible"){
-   updateActiveViewer();
-  }
- },30000);
-
- document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"){
-   updateActiveViewer();
-  }
- });
-}
-
-startVisitorTracking();
-
-/* =====================================
-   COMMON FUNCTIONS
-===================================== */
+const $=id=>document.getElementById(id);
+const websiteUrl="https://sudarshan88860.github.io/word-of-god-telugu/";
 
 function safeText(v){
-return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 function isHttpsUrl(v){
-try{return new URL(v).protocol==="https:";}catch{return false;}
+try{return new URL(v).protocol==="https:";}
+catch{return false;}
 }
 
 function getYouTubeId(v){
@@ -171,13 +477,12 @@ if(!["youtube.com","www.youtube.com","m.youtube.com","youtu.be","www.youtu.be"].
 if(u.hostname.includes("youtu.be"))return u.pathname.slice(1).split("/")[0];
 if(u.pathname==="/watch")return u.searchParams.get("v")||"";
 const p=u.pathname.split("/");
-if(["embed","shorts","live"].includes(p[1]))return p[2]||"";
-return "";
+return ["embed","shorts","live"].includes(p[1])?p[2]||"":"";
 }catch{return "";}
 }
 
-function youtubeEmbed(url){
-const id=getYouTubeId(url);
+function youtubeEmbed(v){
+const id=getYouTubeId(v);
 return id?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id):"";
 }
 
@@ -186,102 +491,156 @@ const s=await getDocs(collection(db,name));
 return s.docs.map(d=>({id:d.id,...d.data()}));
 }
 
-const homePage=document.getElementById("homePage");
+function localDate(){
+const d=new Date();
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
 
-let viewStack=["home"];
-let currentView="home";
-let selectedSongLetter="";
-let selectedVideoLetter="";
-let allSongs=[];
-let allVideos=[];
-let allGallery=[];
+function visitorId(){
+try{
+let id=localStorage.getItem("pentekostu_visitor_id");
+if(!id){
+id=crypto.randomUUID?crypto.randomUUID():"visitor_"+Date.now();
+localStorage.setItem("pentekostu_visitor_id",id);
+}
+return id;
+}catch{
+return "visitor_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+}
+}
+
+const vid=visitorId();
+
+async function trackVisitors(){
+const date=localDate();
+try{
+const first=localStorage.getItem("pentekostu_visitor_registered")==="yes";
+if(!first){
+await setDoc(doc(db,"websiteVisitors",vid),{
+createdAt:serverTimestamp(),date
+});
+try{localStorage.setItem("pentekostu_visitor_registered","yes");}catch{}
+}
+const dailyKey="pentekostu_daily_"+date;
+if(localStorage.getItem(dailyKey)!=="yes"){
+await setDoc(doc(db,"websiteDailyVisitors",date+"_"+vid),{
+createdAt:serverTimestamp(),date,visitorId:vid
+});
+try{localStorage.setItem(dailyKey,"yes");}catch{}
+}
+}catch(e){console.warn("Visitor tracking",e);}
+
+const active=async()=>{
+try{
+await setDoc(doc(db,"websiteActiveViewers",vid),{
+lastSeen:serverTimestamp()
+});
+}catch(e){console.warn(e);}
+};
+await active();
+setInterval(()=>{
+if(document.visibilityState==="visible")active();
+},30000);
+document.addEventListener("visibilitychange",()=>{
+if(document.visibilityState==="visible")active();
+});
+}
+trackVisitors();
+
+let allSongs=[],allVideos=[],allGallery=[];
+let selectedSongLetter="",selectedVideoLetter="";
+
+const letters=[
+"అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ",
+"క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ","ట","ఠ","డ","ఢ","ణ",
+"త","థ","ద","ధ","న","ప","ఫ","బ","భ","మ","య","ర","ల","వ","శ","ష","స","హ","ళ","క్ష","ఱ"
+];
+
+const collator=new Intl.Collator("te",{sensitivity:"base"});
+
+function initial(title){
+const t=String(title||"").trim().normalize("NFC");
+return t.startsWith("క్ష")?"క్ష":Array.from(t)[0]||"";
+}
+
+let stack=["home"],current="home";
 let historyReady=false;
 
 function renderView(view){
-currentView=view;
-
-homePage.style.display="none";
+current=view;
+$("homePage").style.display="none";
 document.querySelectorAll(".contentPage").forEach(p=>p.style.display="none");
-
-document.getElementById("songReader").style.display="none";
-document.getElementById("videoReader").style.display="none";
+$("songReader").style.display="none";
+$("videoReader").style.display="none";
 
 if(view==="home"){
-homePage.style.display="block";
+$("homePage").style.display="block";
 document.body.style.overflow="";
 }
-else if(view==="gallery"){
-document.getElementById("gallery").style.display="block";
-document.body.style.overflow="";
+if(view==="gallery"){
+$("gallery").style.display="block";
 loadGallery();
 }
-else if(view==="songsLetters"){
-document.getElementById("songs").style.display="block";
-document.getElementById("songLettersPage").style.display="block";
-document.getElementById("songTitlesPage").style.display="none";
-document.body.style.overflow="";
+if(view==="songsLetters"){
+$("songs").style.display="block";
+$("songLettersPage").style.display="block";
+$("songTitlesPage").style.display="none";
 }
-else if(view==="songsTitles"){
-document.getElementById("songs").style.display="block";
-document.getElementById("songLettersPage").style.display="none";
-document.getElementById("songTitlesPage").style.display="block";
-document.body.style.overflow="";
-renderSongs(document.getElementById("songSearch").value);
+if(view==="songsTitles"){
+$("songs").style.display="block";
+$("songLettersPage").style.display="none";
+$("songTitlesPage").style.display="block";
+renderSongs($("songSearch").value);
 }
-else if(view==="songReader"){
-document.getElementById("songs").style.display="block";
-document.getElementById("songReader").style.display="block";
+if(view==="songReader"){
+$("songs").style.display="block";
+$("songReader").style.display="block";
 document.body.style.overflow="hidden";
 }
-else if(view==="videosLetters"){
-document.getElementById("videos").style.display="block";
-document.getElementById("videoLettersPage").style.display="block";
-document.getElementById("videoTitlesPage").style.display="none";
-document.body.style.overflow="";
+if(view==="videosLetters"){
+$("videos").style.display="block";
+$("videoLettersPage").style.display="block";
+$("videoTitlesPage").style.display="none";
 }
-else if(view==="videosTitles"){
-document.getElementById("videos").style.display="block";
-document.getElementById("videoLettersPage").style.display="none";
-document.getElementById("videoTitlesPage").style.display="block";
-document.body.style.overflow="";
+if(view==="videosTitles"){
+$("videos").style.display="block";
+$("videoLettersPage").style.display="none";
+$("videoTitlesPage").style.display="block";
 renderVideos();
 }
-else if(view==="videoReader"){
-document.getElementById("videos").style.display="block";
-document.getElementById("videoReader").style.display="block";
+if(view==="videoReader"){
+$("videos").style.display="block";
+$("videoReader").style.display="block";
 document.body.style.overflow="hidden";
 }
-else if(view==="sharing"){
-document.getElementById("sharing").style.display="block";
-document.body.style.overflow="";
+if(view==="sharing"){
+$("sharing").style.display="block";
 }
 window.scrollTo(0,0);
 }
 
-function navigateTo(view){
+function go(view){
 if(!historyReady){
-viewStack=[view];
+stack=[view];
 renderView(view);
 return;
 }
-viewStack.push(view);
+stack.push(view);
 history.pushState({pentekostuView:view},"","#"+view);
 renderView(view);
 }
 
-function navigateBack(){
-if(viewStack.length>1){
-history.back();
-}else if(currentView!=="home"){
-viewStack=["home"];
+function back(){
+if(stack.length>1)history.back();
+else if(current!=="home"){
+stack=["home"];
 renderView("home");
 }
 }
 
 window.addEventListener("popstate",()=>{
-if(viewStack.length>1)viewStack.pop();
-const previous=viewStack[viewStack.length-1]||"home";
-renderView(previous);
+if(stack.length>1)stack.pop();
+renderView(stack[stack.length-1]||"home");
 });
 
 history.replaceState({pentekostuView:"home"},"",location.pathname+location.search);
@@ -289,335 +648,242 @@ historyReady=true;
 
 document.querySelectorAll("[data-open]").forEach(b=>{
 b.addEventListener("click",()=>{
-const id=b.dataset.open;
-if(id==="gallery")navigateTo("gallery");
-if(id==="songs"){
+const v=b.dataset.open;
+if(v==="gallery")go("gallery");
+if(v==="songs"){
 selectedSongLetter="";
-document.getElementById("songSearch").value="";
-navigateTo("songsLetters");
+$("songSearch").value="";
+go("songsLetters");
 loadSongs();
 }
-if(id==="videos"){
+if(v==="videos"){
 selectedVideoLetter="";
-navigateTo("videosLetters");
+go("videosLetters");
 loadVideos();
 }
-if(id==="sharing")navigateTo("sharing");
+if(v==="sharing")go("sharing");
 });
 });
 
-document.querySelectorAll("[data-back]").forEach(b=>{
-b.addEventListener("click",navigateBack);
-});
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",back));
 
-document.getElementById("backToSongLetters").addEventListener("click",navigateBack);
-document.getElementById("backToVideoLetters").addEventListener("click",navigateBack);
-document.getElementById("readerBack").addEventListener("click",navigateBack);
-document.getElementById("videoReaderBack").addEventListener("click",navigateBack);
+["backToSongLetters","backToVideoLetters","readerBack","videoReaderBack"].forEach(id=>{
+$(id).addEventListener("click",back);
+});
 
 setTimeout(()=>{
-document.getElementById("welcomeScreen").style.display="none";
-if(currentView==="home")renderView("home");
-},3000);
+$("welcomeScreen").style.display="none";
+if(current==="home")renderView("home");
+},2800);
 
-/* Swipe Right Navigation */
-let touchStartX=0;
-let touchStartY=0;
-
+let sx=0,sy=0;
 document.addEventListener("touchstart",e=>{
-if(!e.touches||e.touches.length!==1)return;
-touchStartX=e.touches[0].clientX;
-touchStartY=e.touches[0].clientY;
+if(e.touches.length===1){
+sx=e.touches[0].clientX;
+sy=e.touches[0].clientY;
+}
 },{passive:true});
 
 document.addEventListener("touchend",e=>{
-if(!e.changedTouches||!e.changedTouches.length)return;
-const dx=e.changedTouches[0].clientX-touchStartX;
-const dy=e.changedTouches[0].clientY-touchStartY;
-
-if(dx>90&&Math.abs(dy)<65){
-navigateBack();
-}
+if(!e.changedTouches.length)return;
+const dx=e.changedTouches[0].clientX-sx;
+const dy=e.changedTouches[0].clientY-sy;
+if(dx>100&&Math.abs(dy)<65)back();
 },{passive:true});
 
-const teluguLetters=["అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ","క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ","ట","ఠ","డ","ఢ","ణ","త","థ","ద","ధ","న","ప","ఫ","బ","భ","మ","య","ర","ల","వ","శ","ష","స","హ","ళ","క్ష","ఱ"];
-
-const teluguCollator=new Intl.Collator("te",{sensitivity:"base",numeric:false});
-
-function sortSongs(items){
-return [...items].sort((a,b)=>
-teluguCollator.compare(String(a.title||"").trim(),String(b.title||"").trim())||
-String(a.id||"").localeCompare(String(b.id||""))
-);
-}
-
-function getSongInitial(title){
-const t=String(title||"").trim().normalize("NFC");
-return t.startsWith("క్ష")?"క్ష":Array.from(t)[0]||"";
-}
-
-/* SONG ALPHABET */
-
 function renderSongAlphabet(){
-const box=document.getElementById("songLetters");
-const status=document.getElementById("songLetterStatus");
-
-const availableLetters=new Set(allSongs.map(song=>getSongInitial(song.title)).filter(Boolean));
-const letters=teluguLetters.filter(letter=>availableLetters.has(letter));
-
-box.innerHTML=letters.map(letter=>
-`<button class="letterBtn" data-letter="${safeText(letter)}">${safeText(letter)}</button>`
-).join("");
-
-status.textContent="";
-if(!letters.length){
-box.innerHTML='<p class="emptyMessage">No songs available yet.</p>';
-}
+const available=new Set(allSongs.map(x=>initial(x.title)).filter(Boolean));
+const arr=letters.filter(x=>available.has(x));
+$("songLetters").innerHTML=arr.length?
+arr.map(x=>`<button class="letterBtn" data-letter="${safeText(x)}">${safeText(x)}</button>`).join("") :
+'<p class="emptyMessage">ప్రస్తుతం పాటలు అందుబాటులో లేవు.</p>';
 }
 
-document.getElementById("songLetters").addEventListener("click",e=>{
+$("songLetters").addEventListener("click",e=>{
 const b=e.target.closest("[data-letter]");
 if(!b)return;
-
 selectedSongLetter=b.dataset.letter;
-document.getElementById("songSearch").value="";
-navigateTo("songsTitles");
-
-document.getElementById("songTitlesHeading").textContent=
-selectedSongLetter+" అక్షరంతో పాటలు | Song Titles";
+$("songSearch").value="";
+$("songTitlesHeading").textContent=selectedSongLetter+" అక్షరంతో పాటలు";
+go("songsTitles");
 renderSongs();
 });
 
-/* SONG TITLES */
-
-function renderSongs(searchText=""){
-const list=document.getElementById("songsList");
-const count=document.getElementById("songCount");
-const query=searchText.trim().toLocaleLowerCase("te");
-
+function renderSongs(q=""){
+const query=String(q).trim().toLocaleLowerCase("te");
 if(!selectedSongLetter){
-count.textContent="";
-list.textContent="Song titles will appear here.";
+$("songCount").textContent="";
+$("songsList").textContent="";
 return;
 }
+const arr=[...allSongs]
+.sort((a,b)=>collator.compare(String(a.title||""),String(b.title||"")))
+.filter(x=>initial(x.title)===selectedSongLetter &&
+(!query||String(x.title||"").toLocaleLowerCase("te").includes(query)));
 
-const sorted=sortSongs(allSongs);
-const filtered=sorted.filter(song=>
-getSongInitial(song.title)===selectedSongLetter &&
-(!query||String(song.title||"").toLocaleLowerCase("te").includes(query))
-);
-
-count.textContent="Songs: "+filtered.length;
-
-if(!filtered.length){
-list.textContent="No songs found for this letter.";
-return;
-}
-
-list.innerHTML=filtered.map((song,index)=>
-`<div class="item">
-<button class="titleButton" data-song-id="${safeText(song.id)}">
-<span class="songSerial">${String(index+1).padStart(2,"0")}</span>
-<span class="songListTitle">${safeText(song.title||"పాట పేరు లేదు")}</span>
+$("songCount").textContent="మొత్తం పాటలు: "+arr.length;
+$("songsList").innerHTML=arr.length?
+arr.map((x,i)=>`
+<div class="item">
+<button class="titleButton" data-song-id="${safeText(x.id)}">
+<span class="songSerial">${String(i+1).padStart(2,"0")}</span>
+<span class="songListTitle">${safeText(x.title||"పాట పేరు లేదు")}</span>
 </button>
-</div>`
-).join("");
+</div>`).join("") :
+'<p class="emptyMessage">ఈ అక్షరంతో పాటలు లేవు.</p>';
 }
 
-document.getElementById("songSearch").addEventListener("input",e=>{
-renderSongs(e.target.value);
-});
+$("songSearch").addEventListener("input",e=>renderSongs(e.target.value));
 
-/* SONG LYRICS FORMAT */
-
-function formatSongLyrics(lyrics){
-const original=String(lyrics||"పాట సాహిత్యం అందుబాటులో లేదు.");
-const lines=original.split(/\r\n|\n|\r/);
-const heading=/^\s*(పల్లవి|చరణం\s*\d*|చరణము\s*\d*)\s*[:：]?\s*(.*)$/;
-const sections=[];
-let current=null;
-let found=false;
+function formatLyrics(value){
+const lines=String(value||"పాట సాహిత్యం అందుబాటులో లేదు.").split(/\r\n|\n|\r/);
+const rx=/^\s*(పల్లవి|చరణం\s*\d*|చరణము\s*\d*)\s*[:：]?\s*(.*)$/;
+let sections=[],cur=null,found=false;
 
 for(const line of lines){
-const m=line.match(heading);
+const m=line.match(rx);
 if(m){
 found=true;
-current={
+cur={
 heading:m[1].trim(),
-type:m[1].trim().startsWith("పల్లవి")?"pallavi":"charanam",
+type:m[1].trim().startsWith("పల్లవి")?"lyricPallavi":"lyricCharanam",
 lines:[]
 };
-if(m[2])current.lines.push(m[2]);
-sections.push(current);
+if(m[2])cur.lines.push(m[2]);
+sections.push(cur);
 }else{
-if(!current){
+if(!cur){
 if(!sections.length)sections.push({type:"plain",lines:[]});
 sections[0].lines.push(line);
-}else{
-current.lines.push(line);
-}
+}else cur.lines.push(line);
 }
 }
 
-if(!found)return `<div class="lyricPlain">${safeText(original)}</div>`;
+if(!found)return `<div class="lyricPlain">${safeText(value)}</div>`;
 
 return sections.map(s=>
-s.type==="plain"
-?`<div class="lyricPlain">${safeText(s.lines.join("\n"))}</div>`
-:`<div class="lyricSection ${s.type==="pallavi"?"lyricPallavi":"lyricCharanam"}">
+s.type==="plain"?
+`<div class="lyricPlain">${safeText(s.lines.join("\n"))}</div>`:
+`<div class="lyricSection ${s.type}">
 <div class="lyricHeading">${safeText(s.heading)}</div>
 <div>${safeText(s.lines.join("\n"))}</div>
 </div>`
 ).join("");
 }
 
-/* SONG READER */
-
-function openSongReader(song){
-const content=document.getElementById("readerContent");
+function openSong(song){
 const audio=String(song.audioUrl||"");
 const embed=youtubeEmbed(String(song.songVideoUrl||""));
 
-content.innerHTML=`
+$("readerContent").innerHTML=`
 <h2 class="readerTitle">${safeText(song.title||"పాట")}</h2>
-<div class="readerLyrics">${formatSongLyrics(song.lyrics)}</div>
-${isHttpsUrl(audio)?`
-<h3 class="readerMediaTitle">Listen to Song</h3>
+<div class="readerLyrics">${formatLyrics(song.lyrics)}</div>
+${isHttpsUrl(audio)?
+`<h3 class="readerMediaTitle">పాట వినండి</h3>
 <audio class="readerAudio" controls preload="none">
-<source src="${safeText(audio)}">Your browser does not support audio playback.
+<source src="${safeText(audio)}">
 </audio>`:""}
-${embed?`
-<h3 class="readerMediaTitle">Song Video</h3>
-<iframe class="readerVideo" src="${safeText(embed)}" title="${safeText(song.title||"Song Video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`:""}
+${embed?
+`<h3 class="readerMediaTitle">పాట వీడియో</h3>
+<iframe class="readerVideo" src="${safeText(embed)}"
+title="${safeText(song.title||"Song Video")}"
+allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+allowfullscreen loading="lazy"></iframe>`:""}
 `;
-navigateTo("songReader");
-document.getElementById("songReader").scrollTop=0;
+go("songReader");
+$("songReader").scrollTop=0;
 }
 
-document.getElementById("songsList").addEventListener("click",e=>{
+$("songsList").addEventListener("click",e=>{
 const b=e.target.closest("[data-song-id]");
 if(!b)return;
 const song=allSongs.find(x=>x.id===b.dataset.songId);
-if(song)openSongReader(song);
+if(song)openSong(song);
 });
 
 async function loadSongs(){
 try{
 allSongs=await getCollection("songs");
 renderSongAlphabet();
-if(currentView==="songsTitles")renderSongs(document.getElementById("songSearch").value);
+if(current==="songsTitles")renderSongs($("songSearch").value);
 }catch(e){
 console.error(e);
-document.getElementById("songLetters").innerHTML=
-'<p class="emptyMessage">Unable to load songs. Check your internet connection.</p>';
+$("songLetters").innerHTML='<p class="emptyMessage">పాటలను లోడ్ చేయలేకపోయాము. ఇంటర్నెట్‌ను తనిఖీ చేయండి.</p>';
 }
 }
-
-/* VIDEO ALPHABET */
 
 function renderVideoAlphabet(){
-const box=document.getElementById("videoLetters");
-const status=document.getElementById("videoLetterStatus");
-
-const availableLetters=new Set(allVideos.map(video=>getSongInitial(video.title)).filter(Boolean));
-const letters=teluguLetters.filter(letter=>availableLetters.has(letter));
-
-box.innerHTML=letters.map(letter=>
-`<button class="letterBtn" data-video-letter="${safeText(letter)}">${safeText(letter)}</button>`
-).join("");
-
-status.textContent="";
-if(!letters.length){
-box.innerHTML='<p class="emptyMessage">No videos available yet.</p>';
-}
+const available=new Set(allVideos.map(x=>initial(x.title)).filter(Boolean));
+const arr=letters.filter(x=>available.has(x));
+$("videoLetters").innerHTML=arr.length?
+arr.map(x=>`<button class="letterBtn" data-video-letter="${safeText(x)}">${safeText(x)}</button>`).join("") :
+'<p class="emptyMessage">ప్రస్తుతం వీడియోలు అందుబాటులో లేవు.</p>';
 }
 
-document.getElementById("videoLetters").addEventListener("click",e=>{
+$("videoLetters").addEventListener("click",e=>{
 const b=e.target.closest("[data-video-letter]");
 if(!b)return;
-
 selectedVideoLetter=b.dataset.videoLetter;
-document.getElementById("videoTitlesHeading").textContent=
-selectedVideoLetter+" అక్షరంతో వీడియోలు | Video Titles";
-
-navigateTo("videosTitles");
+$("videoTitlesHeading").textContent=selectedVideoLetter+" అక్షరంతో వీడియోలు";
+go("videosTitles");
 renderVideos();
 });
 
-/* VIDEO TITLES */
-
 function renderVideos(){
-const list=document.getElementById("videosList");
-const count=document.getElementById("videoCount");
-
 if(!selectedVideoLetter){
-count.textContent="";
-list.textContent="Video titles will appear here.";
+$("videoCount").textContent="";
+$("videosList").textContent="";
 return;
 }
+const arr=[...allVideos]
+.sort((a,b)=>collator.compare(String(a.title||""),String(b.title||"")))
+.filter(x=>initial(x.title)===selectedVideoLetter);
 
-const filtered=[...allVideos]
-.sort((a,b)=>teluguCollator.compare(String(a.title||""),String(b.title||"")))
-.filter(v=>getSongInitial(v.title)===selectedVideoLetter);
-
-count.textContent="Videos: "+filtered.length;
-
-if(!filtered.length){
-list.textContent="No videos found for this letter.";
-return;
-}
-
-list.innerHTML=filtered.map((v,index)=>
-`<div class="item">
-<button class="titleButton" data-video-id="${safeText(v.id)}">
-<span class="songSerial">${String(index+1).padStart(2,"0")}</span>
-<span class="songListTitle">${safeText(v.title||"వీడియో పేరు లేదు")}</span>
+$("videoCount").textContent="మొత్తం వీడియోలు: "+arr.length;
+$("videosList").innerHTML=arr.length?
+arr.map((x,i)=>`
+<div class="item">
+<button class="titleButton" data-video-id="${safeText(x.id)}">
+<span class="songSerial">${String(i+1).padStart(2,"0")}</span>
+<span class="songListTitle">${safeText(x.title||"వీడియో పేరు లేదు")}</span>
 </button>
-</div>`
-).join("");
+</div>`).join("") :
+'<p class="emptyMessage">ఈ అక్షరంతో వీడియోలు లేవు.</p>';
 }
 
-/* VIDEO READER */
-
-function openVideoReader(video){
-const content=document.getElementById("videoReaderContent");
+function openVideo(video){
 const embed=youtubeEmbed(String(video.url||""));
-
-content.innerHTML=`
+$("videoReaderContent").innerHTML=`
 <h2 class="videoReaderTitle">${safeText(video.title||"వీడియో")}</h2>
-${embed?`
-<iframe class="videoReaderFrame"
-src="${safeText(embed)}"
+${embed?
+`<iframe class="videoReaderFrame" src="${safeText(embed)}"
 title="${safeText(video.title||"Video")}"
 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 allowfullscreen></iframe>
-<a class="videoWatchLink" href="${safeText(video.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
-`:`<p class="emptyMessage">A valid YouTube link is not available.</p>`}
+<a class="videoWatchLink" href="${safeText(video.url)}" target="_blank" rel="noopener noreferrer">YouTubeలో చూడండి</a>`:
+'<p class="emptyMessage">సరైన YouTube లింక్ అందుబాటులో లేదు.</p>'}
 `;
-navigateTo("videoReader");
-document.getElementById("videoReader").scrollTop=0;
+go("videoReader");
+$("videoReader").scrollTop=0;
 }
 
-document.getElementById("videosList").addEventListener("click",e=>{
+$("videosList").addEventListener("click",e=>{
 const b=e.target.closest("[data-video-id]");
 if(!b)return;
-const video=allVideos.find(x=>x.id===b.dataset.videoId);
-if(video)openVideoReader(video);
+const v=allVideos.find(x=>x.id===b.dataset.videoId);
+if(v)openVideo(v);
 });
 
 async function loadVideos(){
 try{
 allVideos=await getCollection("videos");
 renderVideoAlphabet();
-if(currentView==="videosTitles")renderVideos();
+if(current==="videosTitles")renderVideos();
 }catch(e){
 console.error(e);
-document.getElementById("videoLetters").innerHTML=
-'<p class="emptyMessage">Unable to load videos. Check your internet connection.</p>';
+$("videoLetters").innerHTML='<p class="emptyMessage">వీడియోలను లోడ్ చేయలేకపోయాము. ఇంటర్నెట్‌ను తనిఖీ చేయండి.</p>';
 }
 }
-
-/* GALLERY */
 
 function formatDate(date){
 if(!date)return "";
@@ -626,70 +892,56 @@ return p.length===3?`${p[2]}-${p[1]}-${p[0]}`:date;
 }
 
 function showGallery(date){
-const list=document.getElementById("galleryList");
-
 if(!date){
-list.textContent="Select a date to view photos.";
+$("galleryList").textContent="ఫోటోలు చూడటానికి ముందుగా తేదీ ఎంచుకోండి.";
 return;
 }
-
-const photos=allGallery.filter(x=>x.date===date);
-
-if(!photos.length){
-list.textContent="No promise photos are available for this date.";
+const arr=allGallery.filter(x=>x.date===date);
+if(!arr.length){
+$("galleryList").textContent="ఈ తేదీకి వాగ్దాన ఫోటోలు అందుబాటులో లేవు.";
 return;
 }
-
-list.innerHTML=photos.map(p=>{
+$("galleryList").innerHTML=arr.map(p=>{
 const url=String(p.imageUrl||"");
-const valid=isHttpsUrl(url);
-
-return `<div class="item">
+return `
+<div class="item">
 <h3>${safeText(p.title||"దేవుని వాగ్దానం")}</h3>
-<p>Date: ${safeText(formatDate(p.date))}</p>
-${valid?`
-<img class="galleryImage" src="${safeText(url)}" alt="${safeText(p.title||"వాగ్దానం")}" loading="lazy">
-<button class="downloadBtn" type="button" data-download="${safeText(p.id)}">Download</button>
-`:"<p>Photo URL is not available.</p>"}
+<p>తేదీ: ${safeText(formatDate(p.date))}</p>
+${isHttpsUrl(url)?
+`<img class="galleryImage" src="${safeText(url)}" alt="${safeText(p.title||"వాగ్దానం")}" loading="lazy">
+<button class="downloadBtn" data-download="${safeText(p.id)}">Download</button>`:
+'<p>ఫోటో లింక్ అందుబాటులో లేదు.</p>'}
 </div>`;
 }).join("");
 }
 
-document.getElementById("galleryDate").addEventListener("change",e=>{
-showGallery(e.target.value);
-});
+$("galleryDate").addEventListener("change",e=>showGallery(e.target.value));
 
-document.getElementById("galleryList").addEventListener("click",async e=>{
+$("galleryList").addEventListener("click",async e=>{
 const b=e.target.closest("[data-download]");
 if(!b)return;
-
 const p=allGallery.find(x=>x.id===b.dataset.download);
 if(!p||!isHttpsUrl(p.imageUrl))return;
-
 const old=b.textContent;
 b.textContent="Downloading...";
-
 try{
 const r=await fetch(p.imageUrl);
 if(!r.ok)throw Error("Photo unavailable");
-
 const blob=await r.blob();
 const u=URL.createObjectURL(blob);
 const a=document.createElement("a");
-
 a.href=u;
 a.download="Pentekostu-Vagdanam-"+(p.date||"Photo")+".jpg";
 document.body.appendChild(a);
 a.click();
 a.remove();
-
-setTimeout(()=>URL.revokeObjectURL(u),1000);
-
-// Count only after the image was fetched and download was triggered
-await trackSuccessfulPhotoDownload(p.id);
-
+setTimeout(()=>URL.revokeObjectURL(u),1200);
+try{
+await addDoc(collection(db,"websitePhotoDownloads"),{
+createdAt:serverTimestamp(),date:localDate(),photoId:String(p.id)
+});
+}catch(err){console.warn(err);}
 b.textContent="Downloaded";
-
 }catch(err){
 console.error(err);
 b.textContent=old;
@@ -701,49 +953,56 @@ async function loadGallery(){
 try{
 allGallery=await getCollection("gallery");
 allGallery.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-
-const selectedDate=document.getElementById("galleryDate").value;
-if(selectedDate)showGallery(selectedDate);
-else document.getElementById("galleryList").textContent="Select a date to view photos.";
+if($("galleryDate").value)showGallery($("galleryDate").value);
+else $("galleryList").textContent="ఫోటోలు చూడటానికి ముందుగా తేదీ ఎంచుకోండి.";
 }catch(e){
 console.error(e);
-document.getElementById("galleryList").textContent="Unable to load gallery.";
+$("galleryList").textContent="వాగ్దాన ఫోటోలను లోడ్ చేయలేకపోయాము.";
 }
 }
 
-/* SHARING */
+$("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(websiteUrl);
 
-const websiteUrl="https://sudarshan88860.github.io/word-of-god-telugu/";
-
-document.getElementById("qrImage").src=
-"https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(websiteUrl);
-
-document.getElementById("copyLink").addEventListener("click",async()=>{
-const m=document.getElementById("shareMessage");
-
+$("copyLink").addEventListener("click",async()=>{
 try{
 await navigator.clipboard.writeText(websiteUrl);
-m.textContent="Link copied successfully.";
-}catch(e){
-m.textContent="Website Link: "+websiteUrl;
+$("shareMessage").textContent="వెబ్‌సైట్ లింక్ కాపీ అయింది.";
+}catch{
+$("shareMessage").textContent=websiteUrl;
 }
 });
 
-document.getElementById("whatsappShare").addEventListener("click",()=>{
+$("whatsappShare").addEventListener("click",()=>{
 const t="PENTEKOSTU MINISTRIES OFFICIAL CHP\nతెలుగు క్రైస్తవ ఆధ్యాత్మిక వెబ్‌సైట్\n"+websiteUrl;
 window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");
 });
 
-/* INITIAL DATA LOAD */
-
 async function startWebsite(){
-await Promise.all([
+await Promise.allSettled([
 loadSongs(),
 loadVideos(),
 loadGallery()
 ]);
 }
-
 startWebsite();
-
 </script>
+
+<script>
+window.setTimeout(function(){
+var w=document.getElementById("welcomeScreen");
+var h=document.getElementById("homePage");
+if(w)w.style.display="none";
+if(h)h.style.display="block";
+document.body.style.overflow="";
+},3500);
+
+if("serviceWorker" in navigator){
+window.addEventListener("load",function(){
+navigator.serviceWorker.register("./service-worker.js")
+.catch(function(e){console.warn("Service worker:",e);});
+});
+}
+</script>
+
+</body>
+</html>
