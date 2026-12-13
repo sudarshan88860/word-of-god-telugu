@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071326">
 <title>PENTEKOSTU MINISTRIES OFFICIAL CHP - Admin</title>
-
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
-
 :root{--navy:#071326;--navy2:#102747;--gold:#e4c276;--line:rgba(228,194,118,.35)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top left,rgba(40,83,135,.32),transparent 45%),radial-gradient(ellipse at bottom right,rgba(91,55,130,.22),transparent 45%),var(--navy);color:white;font-family:'Noto Sans Telugu',Arial,sans-serif}
@@ -105,14 +103,12 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 }
 </style>
 </head>
-
 <body>
 <header>
 <img class="logo" src="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png" alt="Pentekostu Ministries Logo">
 <h1>PENTEKOSTU MINISTRIES OFFICIAL CHP</h1>
 <p>Admin Dashboard</p>
 </header>
-
 <div class="container">
 <div class="card" id="loginBox">
 <h2>Admin Login</h2>
@@ -123,14 +119,12 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <button class="primary" id="loginBtn">Login</button>
 <p id="loginStatus"></p>
 </div>
-
 <div id="dashboard" class="hidden">
 <section id="homePanel">
 <div class="card">
 <h2>Website Management</h2>
 <p class="small">Manage website content</p>
 </div>
-
 <div class="homeGrid">
 <button class="menuCard" data-panel="galleryPanel">
 <img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=85" alt="God's Promises">
@@ -153,7 +147,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <div class="menuText"><span>Statistics<small>Website Statistics</small></span><span class="menuArrow">›</span></div>
 </button>
 </div>
-
 <div class="card" style="margin-top:15px">
 <button class="menuCard" data-panel="sharingPanel">
 <div class="menuText"><span>షేర్<small>Share Website</small></span><span class="menuArrow">›</span></div>
@@ -163,7 +156,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <p id="status"></p>
 </div>
 </section>
-
 <!-- STATISTICS -->
 <section class="panel" id="statisticsPanel">
 <button class="backBtn" data-back>← Back</button>
@@ -182,7 +174,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <p class="statsNote">Visitor counts are based on browser/device records. Active Viewers includes visitors active within the last 90 seconds. Statistics refresh every 15 seconds while this page is open.</p>
 </div>
 </section>
-
 <!-- GALLERY -->
 <section class="panel" id="galleryPanel">
 <button class="backBtn" data-back>← Back</button>
@@ -211,7 +202,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <div id="galleryList" class="small">Select a date first.</div>
 </div>
 </section>
-
 <!-- SONGS -->
 <section class="panel" id="songsPanel">
 <button class="backBtn" data-back>← Back</button>
@@ -242,7 +232,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </div>
 </div>
 </section>
-
 <!-- VIDEOS -->
 <section class="panel" id="videosPanel">
 <button class="backBtn" data-back>← Back</button>
@@ -268,7 +257,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </div>
 </div>
 </section>
-
 <!-- BIBLE -->
 <section class="panel" id="biblePanel">
 <button class="backBtn" data-back>← Back</button>
@@ -315,7 +303,7 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <button class="secondary" id="uploadEnglishTxt">Upload English TXT</button>
 <textarea id="bibleEnglishVerses" rows="10" placeholder="1|In the beginning God..."></textarea>
 </div>
-<p class="small">ప్రతి లైనులో వచన సంఖ్యను తప్పనిసరిగా ఇవ్వండి. ఉదా: 1|వచన పాఠ్యం. జత భాషల వచనాలు సంఖ్య ఆధారంగా జతచేయబడతాయి; అనువాద సరిపోలికను మానవీయంగా పరిశీలించాలి.</p>
+<p class="small">ప్రతి లైనులో వచనాన్ని మాత్రమే పేస్ట్ చేసినా సంఖ్యలు ఆటోమేటిక్‌గా వస్తాయి. కావాలంటే 1|వచనం format కూడా వాడవచ్చు. జత భాషల వచనాలు సంఖ్య ఆధారంగా జతచేయబడతాయి; అనువాద సరిపోలికను మానవీయంగా పరిశీలించాలి.</p>
 <button class="primary" id="saveBibleChapter">Save Chapter</button>
 <button class="secondary" id="viewBibleChapter">View Chapter</button>
 <button class="danger hidden" id="deleteBibleChapter">Delete Chapter</button>
@@ -327,7 +315,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <div id="bibleVersesView"></div>
 </div>
 </section>
-
 <!-- SHARE -->
 <section class="panel" id="sharingPanel">
 <button class="backBtn" data-back>← Back</button>
@@ -352,7 +339,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </section>
 </div>
 </div>
-
 <!-- SONG READER -->
 <div class="readerOverlay" id="songReader">
 <div class="readerBox">
@@ -363,7 +349,6 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <div class="readerMedia hidden" id="readerVideoArea"><h3>Song Video</h3><iframe id="readerVideo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
 </div>
 </div>
-
 <!-- VIDEO READER -->
 <div class="readerOverlay" id="videoReader">
 <div class="readerBox">
@@ -372,17 +357,14 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <iframe id="readerVideoFrame" class="previewVideo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 </div>
 </div>
-
 <footer>
 PENTEKOSTU MINISTRIES OFFICIAL CHP
 <p>© 2026 All Rights Reserved</p>
 </footer>
-
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,serverTimestamp,setDoc,getDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
 const firebaseConfig={
 apiKey:"AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
 authDomain:"word-of-god-c7d8a.firebaseapp.com",
@@ -392,26 +374,22 @@ messagingSenderId:"710905619226",
 appId:"1:710905619226:web:69e0b4285340dd759b42a3",
 measurementId:"G-BWMSWMGRSJ"
 };
-
 const ADMIN_UID="mlFXZs2tdGfDrgFbsK2RlcHzE962";
 const CLOUDINARY_CLOUD_NAME="irgknjzd";
 const CLOUDINARY_UPLOAD_PRESET="pentekostu_gallery";
 const WEBSITE_URL="https://sudarshan88860.github.io/word-of-god-telugu/";
 const LOGO_URL="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png";
-
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const collator=new Intl.Collator("te",{sensitivity:"base"});
-
 const TELUGU_LETTERS=[
 "అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ",
 "క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ","ట","ఠ","డ","ఢ",
 "ణ","త","థ","ద","ధ","న","ప","ఫ","బ","భ","మ","య","ర","ల",
 "వ","శ","ష","స","హ","ళ","క్ష","ఱ"
 ];
-
 const BIBLE_BOOKS=[
 ["genesis","ఆదికాండము","Genesis","OT",50],["exodus","నిర్గమకాండము","Exodus","OT",40],
 ["leviticus","లేవీయకాండము","Leviticus","OT",27],["numbers","సంఖ్యాకాండము","Numbers","OT",36],
@@ -448,7 +426,12 @@ const BIBLE_BOOKS=[
 ["3john","3 యోహాను","3 John","NT",1],["jude","యూదా","Jude","NT",1],
 ["revelation","ప్రకటన గ్రంథము","Revelation","NT",22]
 ];
-
+// Standard KJV-based reference counts; they are displayed for guidance, not used to reject edition differences.
+let bibleVerseCounts={};
+const bibleCountsReady=fetch("https://raw.githubusercontent.com/bkuhl/bible-verse-counts-per-chapter/master/bible.json")
+ .then(r=>{if(!r.ok)throw Error("Verse-count data unavailable");return r.json()})
+ .then(data=>{data.forEach(book=>{const match=BIBLE_BOOKS.find(b=>b[2]===book.book);if(match)bibleVerseCounts[match[0]]=book.chapters.map(c=>Number(c.verses))})})
+ .catch(e=>console.warn("Bible verse counts could not be loaded:",e));
 let allSongs=[],allVideos=[],allGallery=[];
 let selectedSongLetter="",selectedVideoLetter="";
 let editingGalleryId=null,editingSongId=null,editingVideoId=null;
@@ -456,11 +439,9 @@ let selectedBook=null,selectedChapter=1,bibleCurrentData=null,bibleTestament="OT
 let navStack=["home"],currentView="home";
 let touchStartX=0,touchStartY=0;
 let statisticsTimer=null,statisticsLoading=false;
-
 const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const isHttpsUrl=v=>{try{return new URL(v).protocol==="https:"}catch{return false}};
 const showStatus=(id,msg)=>$(id).textContent=msg;
-
 function getYouTubeId(v){
 try{
 const u=new URL(v),h=u.hostname.toLowerCase();
@@ -475,7 +456,6 @@ function youtubeEmbed(v){
 const id=getYouTubeId(v);
 return id?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id):"";
 }
-
 /* NAVIGATION */
 function hideReaders(){closeSongReader(false);closeVideoReader(false)}
 function stopStatisticsAutoRefresh(){
@@ -519,7 +499,6 @@ document.addEventListener("touchend",e=>{
 const dx=e.changedTouches[0].screenX-touchStartX,dy=e.changedTouches[0].screenY-touchStartY;
 if(dx>100&&Math.abs(dy)<80&&currentView!=="home")goBack();
 },{passive:true});
-
 /* AUTH */
 onAuthStateChanged(auth,async user=>{
 if(user&&user.uid===ADMIN_UID){
@@ -542,7 +521,6 @@ showStatus("loginStatus","Login successful.");
 }catch(e){console.error(e);showStatus("loginStatus","Login failed. Check Email and Password.")}
 });
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
-
 /* STATISTICS */
 function displayStat(id,value){
 $(id).textContent=Number(value).toLocaleString("en-IN");
@@ -560,7 +538,7 @@ return 0;
 async function loadStatistics(){
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID||statisticsLoading)return;
 statisticsLoading=true;
-showStatus("statisticsStatus","Loading statistics...");
+  showStatus("statisticsStatus","Loading statistics...");
 ["totalVisitors","activeViewers","totalDownloads","todayVisitors","todayDownloads"].forEach(id=>$(id).textContent="Loading...");
 try{
 const [visitorsSnap,dailySnap,activeSnap,downloadsSnap]=await Promise.all([
@@ -598,7 +576,6 @@ if(currentView==="statisticsPanel")loadStatistics();
 },15000);
 }
 $("refreshStatistics").addEventListener("click",loadStatistics);
-
 /* GALLERY */
 async function uploadGalleryPhoto(){
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return showStatus("galleryStatus","Admin login required.");
@@ -684,7 +661,6 @@ try{await deleteDoc(doc(db,"gallery",del.dataset.galleryDelete));await loadGalle
 catch(e){console.error(e);showStatus("galleryStatus","Delete failed.")}
 }
 });
-
 /* SONGS AND VIDEOS */
 function firstTeluguLetter(title){
 const t=String(title||"").trim();
@@ -721,7 +697,6 @@ $("videoAlphabetSection").classList.add("hidden");$("videoResultsSection").class
 });
 $("changeSongLetter").addEventListener("click",showSongLetters);
 $("changeVideoLetter").addEventListener("click",showVideoLetters);
-
 function resetSongForm(){
 editingSongId=null;$("songTitle").value="";$("songLyrics").value="";$("songAudioUrl").value="";$("songVideoUrl").value="";
 $("saveSongBtn").textContent="Save";$("cancelSongBtn").classList.add("hidden");
@@ -809,7 +784,6 @@ try{await deleteDoc(doc(db,"songs",del.dataset.songDelete));await loadSongs();sh
 catch(e){console.error(e);showStatus("songStatus","Delete failed.")}
 }
 });
-
 /* VIDEOS */
 function updateVideoPreview(){
 const id=getYouTubeId($("videoUrl").value.trim());
@@ -880,7 +854,6 @@ catch(e){console.error(e);showStatus("videoStatus","Delete failed.")}
 }
 });
 $("refreshVideos").addEventListener("click",loadVideos);
-
 /* FOUR BIBLE MODES */
 const BIBLE_MODES={
 te:{label:"తెలుగు బైబిల్",collection:"bibleTeluguChapters",lang:"te"},
@@ -893,12 +866,12 @@ function bibleCollection(){return BIBLE_MODES[bibleMode].collection}
 function bibleDocIdFor(bookId,chapter){return bibleMode+"_"+bookId+"_"+chapter}
 function parseNumberedVerses(raw,label){
  const lines=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const numbered=lines.some(x=>/^[0-9]+\s*[|｜]/u.test(x));
  const out=[],seen=new Set();
  for(let i=0;i<lines.length;i++){
   const m=lines[i].match(/^(\d+)\s*[|｜]\s*(.+)$/u);
-  if(!m)throw Error(label+" line "+(i+1)+": use number|verse text format.");
-  const number=Number(m[1]),text=m[2].trim();
-  if(!Number.isInteger(number)||number<1||!text)throw Error(label+" line "+(i+1)+" is invalid.");
+  const number=numbered?(m?Number(m[1]):NaN):i+1,text=numbered?(m?m[2].trim():""):lines[i];
+  if(!Number.isInteger(number)||number<1||!text)throw Error(label+" line "+(i+1)+": enter only verse text lines or number|verse text; do not mix formats.");
   if(seen.has(number))throw Error(label+" has duplicate verse number "+number+".");
   seen.add(number);out.push({number,text});
  }
@@ -918,6 +891,10 @@ async function readBibleTxtFile(inputId,textareaId,statusMessage){
 }
 $("uploadTeluguTxt").addEventListener("click",()=>readBibleTxtFile("bibleTeluguFile","bibleTeluguVerses","Telugu TXT"));
 $("uploadEnglishTxt").addEventListener("click",()=>readBibleTxtFile("bibleEnglishFile","bibleEnglishVerses","English TXT"));
+["bibleTeluguVerses","bibleEnglishVerses"].forEach(id=>$(id).addEventListener("blur",()=>{
+ const el=$(id),lines=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(lines.length&&!lines.some(x=>/^[0-9]+\s*[|｜]/u.test(x)))el.value=lines.map((x,i)=>(i+1)+"|"+x).join("\n");
+}));
 function resetBibleCards(){
  ["bibleBooksCard","bibleChaptersCard","bibleEditorCard","bibleViewCard"].forEach(id=>$(id).classList.add("hidden"));
 }
@@ -950,13 +927,14 @@ $("bibleBooks").addEventListener("click",async e=>{
 });
 async function renderBibleChapters(){
  if(!selectedBook)return;
- $("bibleChapters").innerHTML="<p class='small'>Loading chapters...</p>";
+ $("bibleChapters").innerHTML="<p class='small'>Loading chapters and verse counts...</p>";
+ await bibleCountsReady;
  try{
   const snap=await getDocs(collection(db,bibleCollection()));
   const saved=new Set(snap.docs.map(d=>d.data()).filter(x=>x.bookId===selectedBook[0]&&x.mode===bibleMode).map(x=>Number(x.chapterNumber)));
   $("bibleChapters").innerHTML=Array.from({length:selectedBook[4]},(_,i)=>{
-   const n=i+1,has=saved.has(n);
-   return `<button class="chapterBtn ${has?"saved":""}" data-chapter="${n}"><strong>${n}</strong><small>${has?"Edit":"Add"}</small></button>`;
+   const n=i+1,has=saved.has(n),count=bibleVerseCounts[selectedBook[0]]?.[i];
+   return `<button class="chapterBtn ${has?"saved":""}" data-chapter="${n}"><strong>${n}</strong><small>${count?count+" verses · ":""}${has?"Edit":"Add"}</small></button>`;
   }).join("");
  }catch(e){console.error(e);$("bibleChapters").innerHTML="<p class='small'>Could not load chapters. Check Firestore Rules.</p>"}
 }
@@ -978,7 +956,8 @@ function updateBibleEditorFields(){
 }
 async function openBibleEditor(chapter){
  selectedChapter=chapter;$("bibleChapterNumber").value=chapter;
- $("bibleEditorTitle").textContent=BIBLE_MODES[bibleMode].label+" — "+selectedBook[1]+" "+chapter;
+ const referenceCount=bibleVerseCounts[selectedBook[0]]?.[chapter-1];
+ $("bibleEditorTitle").textContent=BIBLE_MODES[bibleMode].label+" — "+selectedBook[1]+" "+chapter+(referenceCount?" ("+referenceCount+" verses reference)":"");
  $("bibleChaptersCard").classList.add("hidden");$("bibleEditorCard").classList.remove("hidden");$("bibleViewCard").classList.add("hidden");
  $("bibleTeluguVerses").value="";$("bibleEnglishVerses").value="";
  $("bibleTeluguFile").value="";$("bibleEnglishFile").value="";
@@ -1074,7 +1053,6 @@ $("backToBibleChapters").addEventListener("click",()=>{
  $("bibleChaptersCard").classList.remove("hidden");renderBibleChapters();
 });
 renderBibleBooks("OT");
-
 /* SHARE AND REFRESH */
 $("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(WEBSITE_URL);
 $("copyLink").addEventListener("click",async()=>{
