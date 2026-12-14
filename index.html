@@ -230,13 +230,16 @@ footer strong{color:var(--gold)}
 </div>
 </section>
 
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getFirestore, collection, getDocs, query, orderBy
+  getFirestore, collection, getDocs, getDoc, doc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-/* Firebase configuration */
+/* Firebase Configuration
+   YOUR_API_KEY, YOUR_MESSAGING_SENDER_ID, YOUR_APP_ID స్థానాల్లో
+   Firebase Console Web App అసలు వివరాలు పెట్టాలి. */
 const firebaseConfig = {
   apiKey: "YOUR_API_KEY",
   authDomain: "word-of-god-c7d8a.firebaseapp.com",
@@ -246,50 +249,55 @@ const firebaseConfig = {
   appId: "YOUR_APP_ID"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
 const $ = id => document.getElementById(id);
 const WEBSITE_URL = "https://sudarshan88860.github.io/word-of-god-telugu/";
 
+let db = null;
+let firebaseReady = false;
+
+try {
+  if (
+    firebaseConfig.apiKey !== "YOUR_API_KEY" &&
+    firebaseConfig.messagingSenderId !== "YOUR_MESSAGING_SENDER_ID" &&
+    firebaseConfig.appId !== "YOUR_APP_ID"
+  ) {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    firebaseReady = true;
+  }
+} catch (error) {
+  console.error("Firebase initialization:", error);
+}
+
 let current = "homePage";
-let historyStack = [];
 let allSongs = [];
 let allVideos = [];
 let allGallery = [];
-let selectedSong = null;
-let selectedVideo = null;
 let publicBibleMode = "te";
 let publicBibleTestament = "OT";
 let publicBibleBook = null;
 let publicBibleChapter = 1;
 let publicBibleChapters = [];
-let publicBibleSelectedVerse = null;
+let publicBibleVersesData = [];
 let publicBibleFontSize = 17;
 let publicBibleTextColor = "";
-let publicBibleHighlightColor = "";
-let publicBibleVersesData = [];
 let biblePanel = "";
 let touchStartX = 0;
 let touchStartY = 0;
 
-/* ---------- General navigation ---------- */
+/* ---------- Navigation ---------- */
 
 function showPage(id, remember = true) {
   document.querySelectorAll(".contentPage,.readerPage").forEach(el => {
     el.style.display = "none";
   });
 
-  if (id === "homePage") {
-    $("homePage").style.display = "block";
-  } else if ($(id)) {
-    $(id).style.display = id.includes("Reader") ? "block" : "block";
-  }
+  if ($(id)) $(id).style.display = "block";
 
   if (remember && current !== id) {
-    historyStack.push(current);
     history.pushState({ page: id }, "", "#" + id);
   }
+
   current = id;
   window.scrollTo(0, 0);
 }
@@ -335,6 +343,7 @@ function goBack() {
       $("publicBibleBooksPage").style.display = "block";
       return;
     }
+
     if ($("publicBibleBooksPage").style.display !== "none") {
       $("publicBibleBooksPage").style.display = "none";
       $("publicBibleModesPage").style.display = "block";
@@ -349,10 +358,15 @@ document.querySelectorAll("[data-open]").forEach(btn => {
   btn.addEventListener("click", () => {
     const page = btn.dataset.open;
     showPage(page);
-    if (page === "bible") {
-      $("publicBibleModesPage").style.display = "block";
-      $("publicBibleBooksPage").style.display = "none";
-      $("publicBibleChaptersPage").style.display = "none";
+
+    if (page === "bible") showBibleSubpage("modes");
+    if (page === "songs") {
+      $("songLettersPage").style.display = "block";
+      $("songTitlesPage").style.display = "none";
+    }
+    if (page === "videos") {
+      $("videoLettersPage").style.display = "block";
+      $("videoTitlesPage").style.display = "none";
     }
   });
 });
@@ -363,20 +377,18 @@ document.querySelectorAll("[data-back]").forEach(btn => {
 
 $("readerBack").addEventListener("click", goBack);
 $("videoReaderBack").addEventListener("click", goBack);
+
 $("backToSongLetters").addEventListener("click", () => {
   $("songTitlesPage").style.display = "none";
   $("songLettersPage").style.display = "block";
 });
+
 $("backToVideoLetters").addEventListener("click", () => {
   $("videoTitlesPage").style.display = "none";
   $("videoLettersPage").style.display = "block";
 });
 
-window.addEventListener("popstate", () => {
-  goBack();
-});
-
-/* ---------- Welcome screen ---------- */
+window.addEventListener("popstate", () => goBack());
 
 window.addEventListener("load", () => {
   setTimeout(() => {
@@ -401,19 +413,21 @@ function getTitle(item) {
   return item.title || item.name || item.songTitle || "Untitled";
 }
 
-/* ---------- Firestore collection loading ---------- */
+/* ---------- Firestore ---------- */
 
 async function readCollection(name) {
+  if (!firebaseReady) return [];
+
   try {
     const snap = await getDocs(collection(db, name));
-    return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   } catch (error) {
     console.error("Firestore read error:", name, error);
     return [];
   }
 }
 
-/* ---------- Songs ---------- */
+/* ---------- Alphabet pages ---------- */
 
 function firstLetter(value) {
   const s = String(value || "").trim();
@@ -421,14 +435,19 @@ function firstLetter(value) {
 }
 
 function renderLetters(items, target, status, callback) {
-  const letters = [...new Set(items.map(item => firstLetter(getTitle(item))))].sort();
+  const letters = [...new Set(items.map(item =>
+    firstLetter(getTitle(item))
+  ))].sort();
+
   $(status).textContent = items.length
     ? `${items.length} items available`
     : "ఇంకా వివరాలు అందుబాటులో లేవు";
+
   $(target).innerHTML = "";
 
   if (!letters.length) {
-    $(target).innerHTML = '<p class="emptyMessage">No items available</p>';
+    $(target).innerHTML =
+      '<p class="emptyMessage">No items available</p>';
     return;
   }
 
@@ -440,6 +459,8 @@ function renderLetters(items, target, status, callback) {
     $(target).appendChild(btn);
   });
 }
+
+/* ---------- Songs ---------- */
 
 function renderSongTitles(letter) {
   const items = allSongs.filter(item =>
@@ -453,24 +474,29 @@ function renderSongTitles(letter) {
 }
 
 function renderSongsList(items) {
-  $("songCount").textContent = `${items.length} Songs`;
+  const sorted = [...items].sort((a, b) =>
+    getTitle(a).localeCompare(getTitle(b))
+  );
+
+  $("songCount").textContent = `${sorted.length} Songs`;
   $("songsList").innerHTML = "";
 
-  if (!items.length) {
-    $("songsList").innerHTML = '<p class="emptyMessage">No songs found</p>';
+  if (!sorted.length) {
+    $("songsList").innerHTML =
+      '<p class="emptyMessage">No songs found</p>';
     return;
   }
 
-  items.sort((a, b) => getTitle(a).localeCompare(getTitle(b)));
-
-  items.forEach((song, index) => {
+  sorted.forEach((song, index) => {
     const div = document.createElement("div");
     div.className = "item";
+
     const button = document.createElement("button");
     button.className = "titleButton";
     button.innerHTML =
       `<span class="songSerial">${index + 1}</span>
        <span class="songListTitle">${safeText(getTitle(song))}</span>`;
+
     button.addEventListener("click", () => openSong(song));
     div.appendChild(button);
     $("songsList").appendChild(div);
@@ -478,7 +504,6 @@ function renderSongsList(items) {
 }
 
 function openSong(song) {
-  selectedSong = song;
   const lyrics = song.lyrics || song.content || "";
   let html = `<h2 class="readerTitle">${safeText(getTitle(song))}</h2>`;
 
@@ -500,20 +525,20 @@ function openSong(song) {
 
 $("songSearch").addEventListener("input", e => {
   const term = e.target.value.trim().toLowerCase();
-  const items = allSongs.filter(song =>
+  renderSongsList(allSongs.filter(song =>
     getTitle(song).toLowerCase().includes(term)
-  );
-  renderSongsList(items);
+  ));
 });
 
 /* ---------- Videos ---------- */
 
 function getYouTubeId(url) {
   if (!url) return "";
-  const value = String(url);
-  const match = value.match(
+
+  const match = String(url).match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
   );
+
   return match ? match[1] : "";
 }
 
@@ -530,18 +555,21 @@ function renderVideoTitles(letter) {
   items.sort((a, b) => getTitle(a).localeCompare(getTitle(b)));
 
   if (!items.length) {
-    $("videosList").innerHTML = '<p class="emptyMessage">No videos available</p>';
+    $("videosList").innerHTML =
+      '<p class="emptyMessage">No videos available</p>';
     return;
   }
 
   items.forEach((video, index) => {
     const div = document.createElement("div");
     div.className = "item";
+
     const btn = document.createElement("button");
     btn.className = "titleButton";
     btn.innerHTML =
       `<span class="songSerial">${index + 1}</span>
        <span class="songListTitle">${safeText(getTitle(video))}</span>`;
+
     btn.addEventListener("click", () => openVideo(video));
     div.appendChild(btn);
     $("videosList").appendChild(div);
@@ -549,17 +577,21 @@ function renderVideoTitles(letter) {
 }
 
 function openVideo(video) {
-  selectedVideo = video;
-  const id = getYouTubeId(video.url || video.videoUrl || "");
+  const url = video.url || video.videoUrl || "";
+  const id = getYouTubeId(url);
+
   let html = `<h2 class="videoReaderTitle">${safeText(getTitle(video))}</h2>`;
 
   if (id) {
     html += `<iframe class="videoReaderFrame" src="https://www.youtube-nocookie.com/embed/${safeText(id)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   } else {
-    html += `<p class="hint">Video link is not valid.</p>`;
+    html += '<p class="hint">Video link is not valid.</p>';
   }
 
-  html += `<a class="videoWatchLink" href="${safeText(video.url || video.videoUrl || "#")}" target="_blank" rel="noopener">Open on YouTube</a>`;
+  if (url) {
+    html += `<a class="videoWatchLink" href="${safeText(url)}" target="_blank" rel="noopener">Open on YouTube</a>`;
+  }
+
   $("videoReaderContent").innerHTML = html;
   showPage("videoReader");
 }
@@ -570,21 +602,24 @@ function renderGallery(date = "") {
   const list = $("galleryList");
   list.innerHTML = "";
 
-  const items = allGallery.filter(item => {
-    if (!date) return true;
-    return String(item.date || "") === date;
-  });
+  const items = allGallery.filter(item =>
+    !date || String(item.date || "") === date
+  );
 
   if (!items.length) {
-    list.innerHTML = '<p class="emptyMessage">ఈ తేదీకి ఫోటోలు అందుబాటులో లేవు.</p>';
+    list.innerHTML =
+      '<p class="emptyMessage">ఈ తేదీకి ఫోటోలు అందుబాటులో లేవు.</p>';
     return;
   }
 
-  items.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  items.sort((a, b) =>
+    String(b.date || "").localeCompare(String(a.date || ""))
+  );
 
   items.forEach(item => {
     const div = document.createElement("div");
     div.className = "item";
+
     const title = document.createElement("h3");
     title.textContent = getTitle(item);
     title.style.color = "var(--gold2)";
@@ -614,9 +649,11 @@ function renderGallery(date = "") {
   });
 }
 
-$("galleryDate").addEventListener("change", e => renderGallery(e.target.value));
+$("galleryDate").addEventListener("change", e =>
+  renderGallery(e.target.value)
+);
 
-/* ---------- Bible: all 66 books ---------- */
+/* ---------- Bible 66 Books ---------- */
 
 const PUBLIC_BIBLE_BOOKS = [
 ["genesis","ఆదికాండము","Genesis",50,"OT"],
@@ -688,10 +725,26 @@ const PUBLIC_BIBLE_BOOKS = [
 ];
 
 const PUBLIC_BIBLE_MODES = {
-  te: { label:"తెలుగు బైబిల్", collection:"bibleTeluguChapters", lang:"te" },
-  en: { label:"English Bible", collection:"bibleEnglishChapters", lang:"en" },
-  "te-en": { label:"తెలుగు + English", collection:"bibleParallelChapters", lang:"both", first:"te" },
-  "en-te": { label:"English + తెలుగు", collection:"bibleParallelChapters", lang:"both", first:"en" }
+  te: {
+    label:"తెలుగు బైబిల్",
+    collection:"bibleTeluguChapters",
+    lang:"te"
+  },
+  en: {
+    label:"English Bible",
+    collection:"bibleEnglishChapters",
+    lang:"en"
+  },
+  "te-en": {
+    label:"తెలుగు + English",
+    collection:"bibleParallelChapters",
+    lang:"both"
+  },
+  "en-te": {
+    label:"English + తెలుగు",
+    collection:"bibleParallelChapters",
+    lang:"both"
+  }
 };
 
 function getBibleBook(id) {
@@ -704,16 +757,19 @@ function bibleBookName(book) {
 }
 
 function showBibleSubpage(page) {
-  $("publicBibleModesPage").style.display = page === "modes" ? "block" : "none";
-  $("publicBibleBooksPage").style.display = page === "books" ? "block" : "none";
-  $("publicBibleChaptersPage").style.display = page === "chapters" ? "block" : "none";
+  $("publicBibleModesPage").style.display =
+    page === "modes" ? "block" : "none";
+  $("publicBibleBooksPage").style.display =
+    page === "books" ? "block" : "none";
+  $("publicBibleChaptersPage").style.display =
+    page === "chapters" ? "block" : "none";
 }
 
 document.querySelectorAll("[data-public-bible-mode]").forEach(btn => {
   btn.addEventListener("click", async () => {
     publicBibleMode = btn.dataset.publicBibleMode;
-    showBibleSubpage("books");
     publicBibleTestament = "OT";
+    showBibleSubpage("books");
     await renderBibleBooks();
   });
 });
@@ -722,33 +778,48 @@ $("publicBibleOldTestament").addEventListener("click", () => {
   publicBibleTestament = "OT";
   renderBibleBooks();
 });
+
 $("publicBibleNewTestament").addEventListener("click", () => {
   publicBibleTestament = "NT";
   renderBibleBooks();
 });
 
 async function renderBibleBooks() {
-  const books = PUBLIC_BIBLE_BOOKS.filter(book => book[4] === publicBibleTestament);
+  const books = PUBLIC_BIBLE_BOOKS.filter(book =>
+    book[4] === publicBibleTestament
+  );
+
   $("publicBibleBookCount").textContent =
-    publicBibleTestament === "OT" ? "పాత నిబంధన – 39 పుస్తకాలు" : "క్రొత్త నిబంధన – 27 పుస్తకాలు";
+    publicBibleTestament === "OT"
+      ? "పాత నిబంధన – 39 పుస్తకాలు"
+      : "క్రొత్త నిబంధన – 27 పుస్తకాలు";
 
   $("publicBibleBooks").innerHTML = "";
 
   books.forEach(book => {
     const btn = document.createElement("button");
     btn.className = "bibleBookBtn";
-    btn.innerHTML = `<strong>${safeText(book[1])}</strong><small>${safeText(book[2])}</small>`;
+    btn.innerHTML =
+      `<strong>${safeText(book[1])}</strong>
+       <small>${safeText(book[2])}</small>`;
     btn.addEventListener("click", () => openBibleBook(book));
     $("publicBibleBooks").appendChild(btn);
   });
 }
 
 async function getBibleChapterDocs(bookId) {
+  if (!firebaseReady) return [];
+
   const mode = PUBLIC_BIBLE_MODES[publicBibleMode];
   const docs = await readCollection(mode.collection);
-  return docs.filter(doc =>
-    doc.bookId === bookId &&
-    (doc.mode === publicBibleMode || doc.mode === mode.lang || !doc.mode)
+
+  return docs.filter(item =>
+    item.bookId === bookId &&
+    (
+      item.mode === publicBibleMode ||
+      item.mode === mode.lang ||
+      !item.mode
+    )
   );
 }
 
@@ -756,36 +827,51 @@ async function openBibleBook(book) {
   publicBibleBook = book;
   $("publicBibleSelectedBook").textContent = bibleBookName(book);
   showBibleSubpage("chapters");
-  $("publicBibleChapters").innerHTML = '<p class="hint">Loading chapters...</p>';
+  $("publicBibleChapters").innerHTML =
+    '<p class="hint">Loading chapters...</p>';
 
   const docs = await getBibleChapterDocs(book[0]);
   publicBibleChapters = docs;
 
-  const available = new Set(docs.map(doc => Number(doc.chapterNumber)));
+  const available = new Set(
+    docs.map(item => Number(item.chapterNumber))
+  );
+
   $("publicBibleChapters").innerHTML = "";
 
   for (let i = 1; i <= book[3]; i++) {
     const btn = document.createElement("button");
-    btn.className = "bibleChapterBtn" + (available.has(i) ? " available" : "");
+    btn.className =
+      "bibleChapterBtn" + (available.has(i) ? " available" : "");
     btn.disabled = !available.has(i);
-    btn.innerHTML = `<strong>${i}</strong><small>${available.has(i) ? "Available" : "Not uploaded"}</small>`;
+    btn.innerHTML =
+      `<strong>${i}</strong>
+       <small>${available.has(i) ? "Available" : "Not uploaded"}</small>`;
+
     if (available.has(i)) {
       btn.addEventListener("click", () => openBibleChapter(book, i));
     }
+
     $("publicBibleChapters").appendChild(btn);
   }
 }
 
 async function openBibleChapter(book, chapter) {
+  if (!firebaseReady) {
+    alert("Firebase configuration పెట్టిన తర్వాత Bible chapters తెరుచుకుంటాయి.");
+    return;
+  }
+
   publicBibleBook = book;
   publicBibleChapter = Number(chapter);
-  publicBibleSelectedVerse = null;
   showPage("bibleReader");
 
   $("publicBibleReaderTitle").textContent =
     `${bibleBookName(book)} ${chapter}`;
+
   $("publicBibleReaderMode").textContent =
     PUBLIC_BIBLE_MODES[publicBibleMode].label;
+
   $("publicBibleVerses").innerHTML =
     '<p class="hint">వాక్యాలు లోడ్ అవుతున్నాయి...</p>';
 
@@ -793,23 +879,23 @@ async function openBibleChapter(book, chapter) {
   const docId = `${publicBibleMode}_${book[0]}_${chapter}`;
 
   try {
-    const { getDoc, doc } = await import(
-      "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js"
-    );
-    let snap = await getDoc(doc(db, mode.collection, docId));
+    const snap = await getDoc(doc(db, mode.collection, docId));
 
-    if (!snap.exists()) {
+    if (snap.exists()) {
+      publicBibleVersesData = snap.data().verses || [];
+    } else {
       const docs = await getBibleChapterDocs(book[0]);
-      const found = docs.find(d => Number(d.chapterNumber) === Number(chapter));
-      if (found) {
-        publicBibleVersesData = found.verses || [];
-      } else {
+      const found = docs.find(item =>
+        Number(item.chapterNumber) === Number(chapter)
+      );
+
+      if (!found) {
         $("publicBibleVerses").innerHTML =
           '<p class="emptyMessage">ఈ అధ్యాయం ఇంకా అప్‌లోడ్ కాలేదు.</p>';
         return;
       }
-    } else {
-      publicBibleVersesData = snap.data().verses || [];
+
+      publicBibleVersesData = found.verses || [];
     }
 
     renderPublicBibleReader();
@@ -829,20 +915,27 @@ function ensureBibleControls() {
   const controls = document.createElement("div");
   controls.className = "bibleReaderControls";
   controls.id = "bibleReaderControls";
+
   controls.innerHTML = `
     <div class="bibleReaderSelects">
       <select id="bibleReaderBookSelect" aria-label="Select book"></select>
       <select id="bibleReaderChapterSelect" aria-label="Select chapter"></select>
     </div>
+
     <div class="bibleReaderTabs">
       <button type="button" data-bible-panel="books">BOOK</button>
       <button type="button" data-bible-panel="chapters">CHAPTER</button>
       <button type="button" data-bible-panel="verses">VERSE</button>
     </div>
+
     <div id="bibleQuickPanel" class="bibleQuickPanel"></div>
     <input id="bibleReaderSearch" class="searchBox" type="search" placeholder="Search verse text">
     <div id="bibleSearchStatus" class="bibleExtraStatus"></div>
     <div id="bibleExtraStatus" class="bibleExtraStatus"></div>
+
+    <button type="button" id="showBibleBookmarks" class="bibleExtraBtn">
+      My Bookmarks
+    </button>
     <div id="bibleBookmarksPanel" class="bibleQuickPanel"></div>
   `;
 
@@ -851,13 +944,18 @@ function ensureBibleControls() {
 
   $("bibleReaderBookSelect").addEventListener("change", async e => {
     const book = getBibleBook(e.target.value);
-    if (book) {
-      const docs = await getBibleChapterDocs(book[0]);
-      const first = docs.sort((a,b) =>
-        Number(a.chapterNumber) - Number(b.chapterNumber)
-      )[0];
-      if (first) await openBibleChapter(book, Number(first.chapterNumber));
-      else $("bibleExtraStatus").textContent = "ఈ పుస్తకానికి అధ్యాయాలు ఇంకా అప్‌లోడ్ కాలేదు.";
+    if (!book) return;
+
+    const docs = await getBibleChapterDocs(book[0]);
+    docs.sort((a, b) =>
+      Number(a.chapterNumber) - Number(b.chapterNumber)
+    );
+
+    if (docs.length) {
+      await openBibleChapter(book, Number(docs[0].chapterNumber));
+    } else {
+      $("bibleExtraStatus").textContent =
+        "ఈ పుస్తకానికి అధ్యాయాలు ఇంకా అప్‌లోడ్ కాలేదు.";
     }
   });
 
@@ -868,42 +966,55 @@ function ensureBibleControls() {
   controls.querySelectorAll("[data-bible-panel]").forEach(btn => {
     btn.addEventListener("click", () => {
       const panel = btn.dataset.biblePanel;
+
       if (biblePanel === panel) {
         biblePanel = "";
         $("bibleQuickPanel").style.display = "none";
         btn.classList.remove("active");
         return;
       }
+
       biblePanel = panel;
       controls.querySelectorAll("[data-bible-panel]").forEach(b =>
         b.classList.toggle("active", b === btn)
       );
+
       renderBibleQuickPanel(panel);
     });
   });
 
   $("bibleReaderSearch").addEventListener("input", filterBibleVerses);
+  $("showBibleBookmarks").addEventListener("click", showBibleBookmarks);
 }
 
-function refreshBibleSelectors() {
+async function refreshBibleSelectors() {
   ensureBibleControls();
 
   const bookSelect = $("bibleReaderBookSelect");
   const chapterSelect = $("bibleReaderChapterSelect");
 
   bookSelect.innerHTML = PUBLIC_BIBLE_BOOKS.map(book =>
-    `<option value="${book[0]}">${safeText(publicBibleMode === "en" ? book[2] : book[1])}</option>`
+    `<option value="${book[0]}">${safeText(
+      publicBibleMode === "en" ? book[2] : book[1]
+    )}</option>`
   ).join("");
+
   bookSelect.value = publicBibleBook[0];
 
-  chapterSelect.innerHTML = Array.from(
-    { length: publicBibleBook[3] }, (_, i) =>
-      `<option value="${i + 1}">${i + 1}</option>`
+  const docs = await getBibleChapterDocs(publicBibleBook[0]);
+  const chapters = docs
+    .map(item => Number(item.chapterNumber))
+    .filter(n => Number.isInteger(n) && n > 0)
+    .sort((a, b) => a - b);
+
+  chapterSelect.innerHTML = chapters.map(n =>
+    `<option value="${n}">${n}</option>`
   ).join("");
+
   chapterSelect.value = String(publicBibleChapter);
 }
 
-function renderBibleQuickPanel(panel) {
+async function renderBibleQuickPanel(panel) {
   const box = $("bibleQuickPanel");
   box.innerHTML = "";
   box.style.display = "block";
@@ -911,68 +1022,91 @@ function renderBibleQuickPanel(panel) {
   if (panel === "books") {
     const grid = document.createElement("div");
     grid.className = "bibleQuickGrid";
+
     PUBLIC_BIBLE_BOOKS.forEach(book => {
       const btn = document.createElement("button");
-      btn.textContent = publicBibleMode === "en" ? book[2] : book[1];
+      btn.textContent =
+        publicBibleMode === "en" ? book[2] : book[1];
       btn.style.fontSize = "11px";
+
       btn.addEventListener("click", async () => {
         const docs = await getBibleChapterDocs(book[0]);
-        const first = docs.sort((a,b) =>
+        docs.sort((a, b) =>
           Number(a.chapterNumber) - Number(b.chapterNumber)
-        )[0];
-        if (first) {
+        );
+
+        if (docs.length) {
           biblePanel = "";
           box.style.display = "none";
-          await openBibleChapter(book, Number(first.chapterNumber));
+          await openBibleChapter(book, Number(docs[0].chapterNumber));
         } else {
-          $("bibleExtraStatus").textContent = "ఈ పుస్తకానికి అధ్యాయాలు ఇంకా లేవు.";
+          $("bibleExtraStatus").textContent =
+            "ఈ పుస్తకానికి అధ్యాయాలు ఇంకా లేవు.";
         }
       });
+
       grid.appendChild(btn);
     });
+
     box.appendChild(grid);
   }
 
   if (panel === "chapters") {
     const grid = document.createElement("div");
     grid.className = "bibleQuickGrid";
-    for (let i = 1; i <= publicBibleBook[3]; i++) {
+
+    const docs = await getBibleChapterDocs(publicBibleBook[0]);
+    const available = docs
+      .map(item => Number(item.chapterNumber))
+      .filter(n => Number.isInteger(n) && n > 0)
+      .sort((a, b) => a - b);
+
+    available.forEach(chapter => {
       const btn = document.createElement("button");
-      btn.textContent = i;
+      btn.textContent = chapter;
+
       btn.addEventListener("click", () => {
         biblePanel = "";
         box.style.display = "none";
-        openBibleChapter(publicBibleBook, i);
+        openBibleChapter(publicBibleBook, chapter);
       });
+
       grid.appendChild(btn);
-    }
+    });
+
     box.appendChild(grid);
   }
 
   if (panel === "verses") {
     const grid = document.createElement("div");
     grid.className = "bibleQuickGrid";
+
     publicBibleVersesData.forEach(verse => {
       const btn = document.createElement("button");
       btn.textContent = String(verse.number ?? "");
+
       btn.addEventListener("click", () => {
         const target = document.getElementById(
           "bible-verse-" + encodeURIComponent(String(verse.number))
         );
+
         if (target) {
           target.scrollIntoView({ behavior: "smooth", block: "center" });
           target.classList.add("selected");
         }
+
         biblePanel = "";
         box.style.display = "none";
       });
+
       grid.appendChild(btn);
     });
+
     box.appendChild(grid);
   }
 }
 
-/* ---------- Bible verse actions and rendering ---------- */
+/* ---------- Bible local storage ---------- */
 
 function bibleStorageKey(type, verseNo) {
   return `pentekostu_bible_${type}_${publicBibleMode}_${publicBibleBook[0]}_${publicBibleChapter}_${verseNo}`;
@@ -995,6 +1129,8 @@ function setStored(type, verseNo, value) {
   }
 }
 
+/* ---------- Bible verse rendering ---------- */
+
 function renderPublicBibleReader() {
   ensureBibleControls();
 
@@ -1002,7 +1138,8 @@ function renderPublicBibleReader() {
   container.innerHTML = "";
 
   if (!publicBibleVersesData.length) {
-    container.innerHTML = '<p class="emptyMessage">ఈ అధ్యాయంలో వాక్యాలు లేవు.</p>';
+    container.innerHTML =
+      '<p class="emptyMessage">ఈ అధ్యాయంలో వాక్యాలు లేవు.</p>';
     return;
   }
 
@@ -1024,13 +1161,13 @@ function renderPublicBibleReader() {
 
     const primary = document.createElement("p");
     primary.className = "publicBibleText";
-    primary.textContent = publicBibleMode === "en" ||
-      (publicBibleMode === "en-te")
-      ? en : te;
 
-    if (publicBibleMode === "en") primary.classList.add("en");
-    if (publicBibleMode === "en-te") primary.classList.add("en");
+    const englishFirst =
+      publicBibleMode === "en" || publicBibleMode === "en-te";
 
+    primary.textContent = englishFirst ? en : te;
+
+    if (englishFirst) primary.classList.add("en");
     textWrap.appendChild(primary);
 
     if (publicBibleMode === "te-en" && en) {
@@ -1047,9 +1184,7 @@ function renderPublicBibleReader() {
       textWrap.appendChild(secondary);
     }
 
-    row.appendChild(no);
-    row.appendChild(textWrap);
-
+    row.append(no, textWrap);
     row.addEventListener("click", () => selectBibleVerse(row, verse));
     container.appendChild(row);
   });
@@ -1059,12 +1194,11 @@ function renderPublicBibleReader() {
 }
 
 function selectBibleVerse(row, verse) {
-  document.querySelectorAll(".publicBibleVerse.selected").forEach(el =>
-    el.classList.remove("selected")
-  );
+  document.querySelectorAll(".publicBibleVerse.selected").forEach(el => {
+    el.classList.remove("selected");
+  });
 
   row.classList.add("selected");
-  publicBibleSelectedVerse = verse;
 
   const old = row.querySelector(".bibleVerseTools");
   if (old) old.remove();
@@ -1073,52 +1207,62 @@ function selectBibleVerse(row, verse) {
   tools.className = "bibleVerseTools";
 
   const colors = [
-    ["#ffffff","White"],["#f4dfa7","Gold"],["#9bd2ff","Blue"],
-    ["#a9e6b0","Green"],["#f3a8a8","Red"]
+    "#ffffff", "#f4dfa7", "#9bd2ff", "#a9e6b0", "#f3a8a8"
   ];
 
   const textGroup = document.createElement("div");
   textGroup.className = "bibleToolGroup";
 
-  const smaller = makeBibleButton("A−", () => {
-    publicBibleFontSize = Math.max(12, publicBibleFontSize - 1);
-    applyBibleVerseStyle();
-  });
-  const bigger = makeBibleButton("A+", () => {
-    publicBibleFontSize = Math.min(32, publicBibleFontSize + 1);
-    applyBibleVerseStyle();
-  });
-  textGroup.append(smaller, bigger);
+  textGroup.append(
+    makeBibleButton("A−", () => {
+      publicBibleFontSize = Math.max(12, publicBibleFontSize - 1);
+      applyBibleVerseStyle();
+    }),
+    makeBibleButton("A+", () => {
+      publicBibleFontSize = Math.min(32, publicBibleFontSize + 1);
+      applyBibleVerseStyle();
+    })
+  );
+
   tools.appendChild(textGroup);
 
   const textColors = document.createElement("div");
   textColors.className = "bibleToolGroup";
-  colors.forEach(([color]) => {
+
+  colors.forEach(color => {
     const dot = document.createElement("button");
     dot.className = "bibleColorDot";
     dot.style.background = color;
     dot.title = "Text color";
-    dot.addEventListener("click", () => {
+
+    dot.addEventListener("click", e => {
+      e.stopPropagation();
       publicBibleTextColor = color;
       applyBibleVerseStyle();
     });
+
     textColors.appendChild(dot);
   });
+
   tools.appendChild(textColors);
 
   const highlightColors = document.createElement("div");
   highlightColors.className = "bibleToolGroup";
-  ["#80631e","#164d72","#235b38","#783a3a","#63427e"].forEach(color => {
+
+  ["#80631e", "#164d72", "#235b38", "#783a3a", "#63427e"].forEach(color => {
     const dot = document.createElement("button");
     dot.className = "bibleColorDot";
     dot.style.background = color;
     dot.title = "Highlight";
-    dot.addEventListener("click", () => {
-      publicBibleHighlightColor = color;
+
+    dot.addEventListener("click", e => {
+      e.stopPropagation();
       row.style.background = color;
     });
+
     highlightColors.appendChild(dot);
   });
+
   tools.appendChild(highlightColors);
 
   const extra = document.createElement("div");
@@ -1142,24 +1286,27 @@ function makeBibleButton(label, callback) {
   btn.type = "button";
   btn.className = "bibleExtraBtn";
   btn.textContent = label;
+
   btn.addEventListener("click", e => {
     e.stopPropagation();
     callback();
   });
+
   return btn;
 }
 
 function applyBibleVerseStyle() {
   document.querySelectorAll(".publicBibleText").forEach(el => {
     el.style.fontSize = publicBibleFontSize + "px";
-    if (publicBibleTextColor) el.style.color = publicBibleTextColor;
+    el.style.color = publicBibleTextColor || "";
   });
 }
 
+/* ---------- Bible copy and share ---------- */
+
 function getVerseShareText(verse) {
   const number = String(verse.number ?? "");
-  const book = bibleBookName(publicBibleBook);
-  const ref = `${book} ${publicBibleChapter}:${number}`;
+  const ref = `${bibleBookName(publicBibleBook)} ${publicBibleChapter}:${number}`;
   const te = verse.te || "";
   const en = verse.en || "";
 
@@ -1170,9 +1317,8 @@ function getVerseShareText(verse) {
 }
 
 async function copyBibleVerse(verse) {
-  const text = getVerseShareText(verse);
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(getVerseShareText(verse));
     $("bibleExtraStatus").textContent = "వాక్యం Copy చేయబడింది.";
   } catch {
     $("bibleExtraStatus").textContent = "Copy చేయడం సాధ్యపడలేదు.";
@@ -1181,6 +1327,7 @@ async function copyBibleVerse(verse) {
 
 async function shareBibleVerse(verse) {
   const text = getVerseShareText(verse);
+
   if (navigator.share) {
     try {
       await navigator.share({ title: "Bible Verse", text });
@@ -1192,9 +1339,12 @@ async function shareBibleVerse(verse) {
   }
 }
 
+/* ---------- Bible bookmarks ---------- */
+
 function bookmarkBibleVerse(verse) {
   const key = "pentekostu_bible_bookmarks";
   let list = [];
+
   try {
     list = JSON.parse(localStorage.getItem(key) || "[]");
   } catch {}
@@ -1216,111 +1366,24 @@ function bookmarkBibleVerse(verse) {
   );
 
   if (!exists) list.push(item);
+
   localStorage.setItem(key, JSON.stringify(list));
+
   $("bibleExtraStatus").textContent = exists
     ? "ఈ వాక్యం ఇప్పటికే Bookmarksలో ఉంది."
     : "Bookmark సేవ్ చేయబడింది.";
 }
-
-function editBibleText(type, verse) {
-  const number = String(verse.number ?? "");
-  const label = type === "note" ? "Personal Note" : "Comment";
-  const old = getStored(type, number);
-  const value = prompt(`${label} – ${number}`, old);
-
-  if (value === null) return;
-  setStored(type, number, value);
-  $("bibleExtraStatus").textContent =
-    value.trim() ? `${label} సేవ్ చేయబడింది.` : `${label} తొలగించబడింది.`;
-}
-
-function downloadBibleVerseImage(verse) {
-  const text = getVerseShareText(verse);
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  const width = 1000;
-  const padding = 70;
-  const maxWidth = width - padding * 2;
-  const fontSize = 34;
-  ctx.font = `${fontSize}px "Noto Sans Telugu", sans-serif`;
-
-  const words = text.split(/\s+/);
-  const lines = [];
-  let line = "";
-
-  words.forEach(word => {
-    const test = line ? line + " " + word : word;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = test;
-    }
-  });
-  if (line) lines.push(line);
-
-  const lineHeight = 62;
-  canvas.width = width;
-  canvas.height = Math.max(420, padding * 2 + lines.length * lineHeight + 100);
-
-  ctx.fillStyle = "#071326";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#e4c276";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(25, 25, width - 50, canvas.height - 50);
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#e4c276";
-  ctx.font = "bold 28px Arial";
-  ctx.fillText("PENTEKOSTU MINISTRIES OFFICIAL CHP", width / 2, 90);
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `${fontSize}px "Noto Sans Telugu", sans-serif`;
-  lines.forEach((item, index) => {
-    ctx.fillText(item, padding, 165 + index * lineHeight, maxWidth);
-  });
-
-  ctx.fillStyle = "#e4c276";
-  ctx.font = "22px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText("© 2026 All Rights Reserved", width / 2, canvas.height - 65);
-
-  const link = document.createElement("a");
-  link.download = `Bible-Verse-${publicBibleBook[0]}-${publicBibleChapter}-${String(verse.number)}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-}
-
-/* ---------- Bible search ---------- */
-
-function filterBibleVerses() {
-  const search = $("bibleReaderSearch")?.value.trim().toLowerCase() || "";
-  let count = 0;
-
-  document.querySelectorAll(".publicBibleVerse").forEach(row => {
-    const text = row.textContent.toLowerCase();
-    const match = !search || text.includes(search);
-    row.classList.toggle("searchHidden", !match);
-    if (match) count++;
-  });
-
-  if ($("bibleSearchStatus")) {
-    $("bibleSearchStatus").textContent = search
-      ? `${count} matching verses`
-      : "";
-  }
-}
-
-/* ---------- Bible bookmarks ---------- */
 
 function showBibleBookmarks() {
   const box = $("bibleBookmarksPanel");
   if (!box) return;
 
   let list = [];
+
   try {
-    list = JSON.parse(localStorage.getItem("pentekostu_bible_bookmarks") || "[]");
+    list = JSON.parse(
+      localStorage.getItem("pentekostu_bible_bookmarks") || "[]"
+    );
   } catch {}
 
   box.innerHTML = "";
@@ -1334,17 +1397,35 @@ function showBibleBookmarks() {
   list.forEach((item, index) => {
     const div = document.createElement("div");
     div.className = "bibleBookmarkItem";
+
     const btn = document.createElement("button");
     btn.className = "bibleExtraBtn";
-    btn.textContent = `${item.bookName} ${item.chapter}:${item.verse}`;
-    btn.addEventListener("click", () => {
+    btn.textContent =
+      `${item.bookName} ${item.chapter}:${item.verse}`;
+
+    btn.addEventListener("click", async () => {
       const book = getBibleBook(item.bookId);
-      if (book) openBibleChapter(book, item.chapter);
+      if (book) {
+        publicBibleMode = item.mode;
+        await openBibleChapter(book, item.chapter);
+
+        setTimeout(() => {
+          const target = document.getElementById(
+            "bible-verse-" + encodeURIComponent(String(item.verse))
+          );
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 400);
+      }
     });
 
     const remove = makeBibleButton("Remove", () => {
       list.splice(index, 1);
-      localStorage.setItem("pentekostu_bible_bookmarks", JSON.stringify(list));
+      localStorage.setItem(
+        "pentekostu_bible_bookmarks",
+        JSON.stringify(list)
+      );
       showBibleBookmarks();
     });
 
@@ -1353,13 +1434,133 @@ function showBibleBookmarks() {
   });
 }
 
-/* ---------- Bible chapter navigation by swipe ---------- */
+/* ---------- Personal notes and comments ---------- */
+
+function editBibleText(type, verse) {
+  const number = String(verse.number ?? "");
+  const label = type === "note" ? "Personal Note" : "Comment";
+  const old = getStored(type, number);
+  const value = prompt(`${label} – ${number}`, old);
+
+  if (value === null) return;
+
+  setStored(type, number, value);
+
+  $("bibleExtraStatus").textContent =
+    value.trim()
+      ? `${label} సేవ్ చేయబడింది.`
+      : `${label} తొలగించబడింది.`;
+}
+
+/* ---------- Verse image ---------- */
+
+async function downloadBibleVerseImage(verse) {
+  if (document.fonts?.ready) await document.fonts.ready;
+
+  const text = getVerseShareText(verse);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const width = 1000;
+  const padding = 70;
+  const maxWidth = width - padding * 2;
+  const fontSize = 34;
+
+  ctx.font = `${fontSize}px "Noto Sans Telugu", sans-serif`;
+
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = "";
+
+  words.forEach(word => {
+    const test = line ? line + " " + word : word;
+
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  });
+
+  if (line) lines.push(line);
+
+  const lineHeight = 62;
+  canvas.width = width;
+  canvas.height = Math.max(
+    420,
+    padding * 2 + lines.length * lineHeight + 100
+  );
+
+  ctx.fillStyle = "#071326";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#e4c276";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(25, 25, width - 50, canvas.height - 50);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#e4c276";
+  ctx.font = "bold 28px Arial";
+  ctx.fillText(
+    "PENTEKOSTU MINISTRIES OFFICIAL CHP",
+    width / 2,
+    90
+  );
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `${fontSize}px "Noto Sans Telugu", sans-serif`;
+
+  lines.forEach((item, index) => {
+    ctx.fillText(item, padding, 165 + index * lineHeight, maxWidth);
+  });
+
+  ctx.fillStyle = "#e4c276";
+  ctx.font = "22px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    "© 2026 All Rights Reserved",
+    width / 2,
+    canvas.height - 65
+  );
+
+  const link = document.createElement("a");
+  link.download =
+    `Bible-Verse-${publicBibleBook[0]}-${publicBibleChapter}-${String(verse.number)}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+/* ---------- Bible search ---------- */
+
+function filterBibleVerses() {
+  const search =
+    $("bibleReaderSearch")?.value.trim().toLowerCase() || "";
+
+  let count = 0;
+
+  document.querySelectorAll(".publicBibleVerse").forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const match = !search || text.includes(search);
+
+    row.classList.toggle("searchHidden", !match);
+    if (match) count++;
+  });
+
+  if ($("bibleSearchStatus")) {
+    $("bibleSearchStatus").textContent =
+      search ? `${count} matching verses` : "";
+  }
+}
+
+/* ---------- Bible chapter swipe ---------- */
 
 async function navigateBibleChapter(direction) {
   if (!publicBibleBook || current !== "bibleReader") return;
 
-  let bookIndex = PUBLIC_BIBLE_BOOKS.findIndex(
-    book => book[0] === publicBibleBook[0]
+  const bookIndex = PUBLIC_BIBLE_BOOKS.findIndex(book =>
+    book[0] === publicBibleBook[0]
   );
 
   let nextBook = publicBibleBook;
@@ -1377,7 +1578,17 @@ async function navigateBibleChapter(direction) {
     nextChapter = nextBook[3];
   }
 
-  await openBibleChapter(nextBook, nextChapter);
+  const docs = await getBibleChapterDocs(nextBook[0]);
+  const exists = docs.some(item =>
+    Number(item.chapterNumber) === nextChapter
+  );
+
+  if (exists) {
+    await openBibleChapter(nextBook, nextChapter);
+  } else {
+    $("bibleExtraStatus").textContent =
+      "తదుపరి అధ్యాయం ఇంకా అప్‌లోడ్ కాలేదు.";
+  }
 }
 
 const bibleReaderElement = $("bibleReader");
@@ -1417,12 +1628,30 @@ $("whatsappShare").addEventListener("click", () => {
   const message = encodeURIComponent(
     "PENTEKOSTU MINISTRIES OFFICIAL CHP\n" + WEBSITE_URL
   );
-  window.open("https://wa.me/?text=" + message, "_blank", "noopener");
+
+  window.open(
+    "https://wa.me/?text=" + message,
+    "_blank",
+    "noopener"
+  );
 });
 
 /* ---------- Initial loading ---------- */
 
 async function initializeWebsite() {
+  if (!firebaseReady) {
+    $("songLetterStatus").textContent =
+      "Firebase configuration అవసరం. Firebase వివరాలు జోడించండి.";
+    $("videoLetterStatus").textContent =
+      "Firebase configuration అవసరం. Firebase వివరాలు జోడించండి.";
+    $("galleryList").innerHTML =
+      '<p class="emptyMessage">Firebase configuration అవసరం.</p>';
+
+    renderLetters([], "songLetters", "songLetterStatus", renderSongTitles);
+    renderLetters([], "videoLetters", "videoLetterStatus", renderVideoTitles);
+    return;
+  }
+
   try {
     const results = await Promise.all([
       readCollection("songs"),
@@ -1457,7 +1686,7 @@ async function initializeWebsite() {
 
 initializeWebsite();
 
-/* ---------- PWA service worker ---------- */
+/* ---------- PWA Service Worker ---------- */
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -1469,3 +1698,4 @@ if ("serviceWorker" in navigator) {
 
 </body>
 </html>
+
