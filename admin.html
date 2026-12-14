@@ -1015,17 +1015,28 @@ async function openBibleVersePicker(chapter){
  const count=bibleVerseCounts[selectedBook[0]]?.[chapter-1]||0;
  $("bibleVersePickerTitle").textContent=selectedBook[1]+" — "+chapter+"వ అధ్యాయం | Select Verse";
  $("bibleVerseNumbers").innerHTML="<p class='small'>Loading saved verses...</p>";
- let saved=new Set();
+ // Keep verse labels as strings: values such as "8-9" must not become NaN.
+ const saved=new Set();
  try{
   const snap=await getDoc(doc(db,bibleCollection(),bibleDocIdFor(selectedBook[0],chapter)));
-  if(snap.exists()&&snap.data().mode===bibleMode)(snap.data().verses||[]).forEach(v=>saved.add(Number(v.number)));
+  if(snap.exists()&&snap.data().mode===bibleMode)(snap.data().verses||[]).forEach(v=>saved.add(String(v.number)));
  }catch(e){console.warn("Could not inspect saved verses",e)}
- const total=count||saved.size||1;
- $("bibleVerseNumbers").innerHTML=Array.from({length:total},(_,i)=>i+1).map(n=>`<button class="verseSelectBtn ${saved.has(n)?"hasText":""}" data-verse="${n}">${n}</button>`).join("");
+ const labels=new Set();
+ for(let n=1;n<=count;n++)labels.add(String(n));
+ saved.forEach(n=>labels.add(n));
+ const ordered=[...labels].sort((a,b)=>{
+  const an=Number(String(a).split("-")[0]),bn=Number(String(b).split("-")[0]);
+  if(an!==bn)return an-bn;
+  // A plain verse number appears before a range with the same starting number.
+  if(a===String(an))return -1;
+  if(b===String(bn))return 1;
+  return a.localeCompare(b,undefined,{numeric:true});
+ });
+ $("bibleVerseNumbers").innerHTML=ordered.map(n=>`<button class="verseSelectBtn ${saved.has(n)?"hasText":""}" data-verse="${safeText(n)}">${safeText(n)}</button>`).join("");
 }
 $("bibleVerseNumbers").addEventListener("click",async e=>{
  const b=e.target.closest("[data-verse]");if(!b)return;
- selectedVerse=Number(b.dataset.verse);await openBibleEditor(selectedChapter,selectedVerse);
+ selectedVerse=String(b.dataset.verse);await openBibleEditor(selectedChapter,selectedVerse);
 });
 $("backToBibleChaptersFromVerses").addEventListener("click",()=>history.back());
 function updateBibleEditorFields(){
@@ -1036,7 +1047,7 @@ function updateBibleEditorFields(){
  $("bibleEnglishVerses").placeholder="1 English verse text";
 }
 async function openBibleEditor(chapter,verseNumber=1){
- selectedVerse=Number(verseNumber)||1;
+ selectedVerse=String(verseNumber||"1");
  selectedChapter=chapter;$("bibleChapterNumber").value=chapter;
  const referenceCount=bibleVerseCounts[selectedBook[0]]?.[chapter-1];
  $("bibleEditorTitle").textContent=BIBLE_MODES[bibleMode].label+" — "+selectedBook[1]+" "+chapter+(referenceCount?" ("+referenceCount+" verses reference)":"");
