@@ -1585,23 +1585,6 @@ const bibleStoreKey=()=>`pentekostu_bible_${publicBibleMode}_${publicBibleBook?.
 function bibleSaved(){try{return JSON.parse(localStorage.getItem(bibleStoreKey())||"{}")}catch{return {}}}
 function saveBibleSaved(v){localStorage.setItem(bibleStoreKey(),JSON.stringify(v))}
 function verseTextByIndex(i){const v=publicBibleDoc?.verses?.[i];if(!v)return "";return [v.number?`${v.number}.`:"",v.te||"",v.en||""].filter(Boolean).join("\n")}
-function renderPublicBibleReader(){
- const mode=PUBLIC_BIBLE_MODES[publicBibleMode];
- $("publicBibleReaderTitle").textContent=`${publicBibleBook[1]} ${publicBibleChapter}`;
- $("publicBibleReaderMode").textContent=mode.label;
- const verses=Array.isArray(publicBibleDoc?.verses)?publicBibleDoc.verses:[],saved=bibleSaved();activePublicVerse=null;
- $("publicBibleVerses").innerHTML=verses.map((v,i)=>{
-  const no=safeText(String(v.number??i+1)),mark=saved[i]||{};
-  let content="";
-  if(mode.lang==="te")content=`<div class="publicBibleText te">${safeText(v.te||"")}</div>`;
-  else if(mode.lang==="en")content=`<div class="publicBibleText en">${safeText(v.en||"")}</div>`;
-  else {const first=mode.first==="te"?v.te:v.en,second=mode.first==="te"?v.en:v.te;const fc=mode.first==="te"?"te":"en",sc=mode.first==="te"?"en":"te";content=`<div class="publicBibleText ${fc}">${safeText(first||"")}</div><div class="publicBibleText ${sc} secondaryVerse">${safeText(second||"")}</div>`;}
-  return `<div class="publicBibleVerse ${mark.color?`highlight-${mark.color}`:""}" data-verse-index="${i}"><span class="publicBibleVerseNo">${no}.</span><div>${content}</div><div class="verseActionBar"><button data-verse-action="copy">Copy</button><button data-verse-action="share">Share</button><button data-verse-action="bookmark">${mark.bookmark?"Bookmarked":"Bookmark"}</button><button data-verse-action="note">Note</button><button data-verse-action="underline">Underline</button><button class="highlightSwatch" data-verse-action="color" data-color="yellow" aria-label="Yellow highlight"></button><button class="highlightSwatch" data-verse-action="color" data-color="green" aria-label="Green highlight"></button><button class="highlightSwatch" data-verse-action="color" data-color="blue" aria-label="Blue highlight"></button><button class="highlightSwatch" data-verse-action="color" data-color="pink" aria-label="Pink highlight"></button><button class="highlightSwatch" data-verse-action="color" data-color="orange" aria-label="Orange highlight"></button><button class="highlightSwatch" data-verse-action="color" data-color="remove" aria-label="Remove highlight"></button></div></div>`;
- }).join("")||'<p class="emptyMessage">ఈ అధ్యాయం ఇంకా అందుబాటులో లేదు.</p>';
- $("publicBibleVerses").style.setProperty("--bible-font-size",bibleFontSize+"px");
- document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");
- updateBibleChapterButtons();
-}
 function updateBibleChapterButtons(){
  const nums=publicBibleChapters.filter(x=>x.bookId===publicBibleBook?.[0]&&x.mode===publicBibleMode).map(x=>Number(x.chapterNumber)).sort((a,b)=>a-b),idx=nums.indexOf(Number(publicBibleChapter));
  $("biblePrevChapter").disabled=idx<=0;$("bibleNextChapter").disabled=idx<0||idx>=nums.length-1;
