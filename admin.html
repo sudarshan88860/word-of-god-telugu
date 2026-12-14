@@ -302,23 +302,23 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </div>
 <div class="card hidden" id="bibleEditorCard">
 <button class="bibleBookJump" data-bible-book-jump>Select Book — Change Bible Book</button>
-<button class="backBtn" id="backToBibleChapters">← Back to Chapters</button>
+<button class="backBtn" id="backToBibleChapters">Select Chapter</button>
 <h2 id="bibleEditorTitle">Chapter Editor</h2>
 <label>Chapter Number</label>
 <input id="bibleChapterNumber" type="number" min="1" max="150" placeholder="Chapter number">
 <div id="bibleTeluguEditor">
-<label>తెలుగు — పూర్తి అధ్యాయం (ప్రతి లైనులో సంఖ్య|వచనం)</label>
+<label>తెలుగు — పూర్తి అధ్యాయం (ఒకే పేరాగ్రాఫ్‌లో లేదా కొత్త లైన్లలో సంఖ్యతో వచనం)</label>
 <input id="bibleTeluguFile" type="file" accept=".txt,text/plain">
 <button class="secondary" id="uploadTeluguTxt">తెలుగు TXT అప్‌లోడ్</button>
-<textarea id="bibleTeluguVerses" rows="10" placeholder="1|ఆదిలో దేవుడు..."></textarea>
+<textarea id="bibleTeluguVerses" rows="10" placeholder="1 యెహోవా...౹ 2 పవిత్ర జంతువులలో...౹ 8-9 దేవుడు..."></textarea>
 </div>
 <div id="bibleEnglishEditor">
-<label>English — Full Chapter (number|verse text on each line)</label>
+<label>English — Full Chapter (enter each verse number before its text)</label>
 <input id="bibleEnglishFile" type="file" accept=".txt,text/plain">
 <button class="secondary" id="uploadEnglishTxt">Upload English TXT</button>
-<textarea id="bibleEnglishVerses" rows="10" placeholder="1|In the beginning God..."></textarea>
+<textarea id="bibleEnglishVerses" rows="10" placeholder="1 In the beginning God..."></textarea>
 </div>
-<p class="small">ఒక అధ్యాయం మొత్తాన్ని ఒకేసారి పేస్ట్ చేయండి. ప్రతి లైనులో మీరే వచన సంఖ్య|వచనం ఇవ్వండి. ఉదా: 1|ఆదిలో దేవుడు. సంఖ్యలను సిస్టమ్ ఆటోమేటిక్‌గా పెట్టదు.</p>
+<p class="small">మొత్తం అధ్యాయాన్ని ఒకేసారి పేస్ట్ చేయండి. ౹ గుర్తు తర్వాత లేదా కొత్త లైన్‌లో మీరే వచన సంఖ్య ఇవ్వండి. ఉదా: 1 ...౹ 2 ...౹ 8-9 ... . సంఖ్యలు ఆటోమేటిక్‌గా పెట్టబడవు; 8-9 అలాగే ఉంటుంది.</p>
 <button class="primary" id="saveBibleChapter">Save Chapter</button>
 <button class="secondary" id="viewBibleChapter">View Chapter</button>
 <button class="danger hidden" id="deleteBibleChapter">Delete Chapter</button>
@@ -326,7 +326,7 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 </div>
 <div class="card hidden" id="bibleViewCard">
 <button class="bibleBookJump" data-bible-book-jump>Select Book — Change Bible Book</button>
-<button class="backBtn" id="backFromBibleView">← Back to Editor</button>
+<button class="backBtn" id="backFromBibleView">Back to Editor</button>
 <h2 id="bibleViewTitle"></h2>
 <div id="bibleVersesView"></div>
 </div>
@@ -894,17 +894,36 @@ let bibleMode="te";
 function bibleCollection(){return BIBLE_MODES[bibleMode].collection}
 function bibleDocIdFor(bookId,chapter){return bibleMode+"_"+bookId+"_"+chapter}
 function parseNumberedVerses(raw,label){
- const lines=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const out=[],seen=new Set();
- for(let i=0;i<lines.length;i++){
-  const m=lines[i].match(/^(\d+)\s*[|｜]\s*(.+)$/u);
-  if(!m)throw Error(label+" line "+(i+1)+": enter verse number|verse text. Example: 1|In the beginning...");
-  const number=Number(m[1]),text=m[2].trim();
-  if(!Number.isInteger(number)||number<1||!text)throw Error(label+" line "+(i+1)+": enter a valid verse number and text.");
-  if(seen.has(number))throw Error(label+" has duplicate verse number "+number+".");
-  seen.add(number);out.push({number,text});
+ // Accept the user's original chapter format: verse numbers may follow the Telugu
+ // verse-end mark (౹) in the same paragraph, or begin a new line. Keep ranges such as 8-9.
+ const source=String(raw||"").replace(/\r/g,"").trim();
+ if(!source)throw Error(label+" text is empty.");
+ const matches=[];
+ const re=/(^|[౹\n])\s*(\d+(?:-\d+)?)\s*(?:[|｜.]\s*|\s+)/gu;
+ let m;
+ while((m=re.exec(source))!==null){
+  const prefix=m[1]||"";
+  const number=m[2];
+  const textStart=re.lastIndex;
+  matches.push({number,start:textStart,numberStart:m.index+m[0].lastIndexOf(number)});
  }
- return out.sort((a,b)=>a.number-b.number);
+ if(!matches.length)throw Error(label+": verse numbers not found. Enter each verse number before its text.");
+ const out=[],seen=new Set();
+ for(let i=0;i<matches.length;i++){
+  const item=matches[i];
+  let textEnd=i+1<matches.length?matches[i+1].numberStart:source.length;
+  let verseText=source.slice(item.start,textEnd).trim();
+  // The boundary marker belongs to the preceding verse and must be retained.
+  if(i+1<matches.length && source[matches[i+1].numberStart-1]==="౹") verseText=verseText.replace(/\s*$/u,"")+"౹";
+  if(!verseText)throw Error(label+": verse "+item.number+" has no text.");
+  if(seen.has(item.number))throw Error(label+" has duplicate verse number "+item.number+".");
+  seen.add(item.number);out.push({number:item.number,text:verseText});
+ }
+ return out;
+}
+function bibleVerseSort(a,b){
+ const n=x=>Number(String(x).split("-")[0]);
+ return n(a.number)-n(b.number);
 }
 async function readBibleTxtFile(inputId,textareaId,statusMessage){
  const input=$(inputId),file=input.files[0];
@@ -1013,8 +1032,8 @@ function updateBibleEditorFields(){
  const mode=BIBLE_MODES[bibleMode],paired=mode.lang==="both";
  $("bibleTeluguEditor").classList.toggle("hidden",mode.lang==="en");
  $("bibleEnglishEditor").classList.toggle("hidden",mode.lang==="te");
- $("bibleTeluguVerses").placeholder=paired?"1|తెలుగు వచనం":"1|తెలుగు వచనం";
- $("bibleEnglishVerses").placeholder="1|English verse text";
+ $("bibleTeluguVerses").placeholder=paired?"1 తెలుగు వచనం":"1 తెలుగు వచనం";
+ $("bibleEnglishVerses").placeholder="1 English verse text";
 }
 async function openBibleEditor(chapter,verseNumber=1){
  selectedVerse=Number(verseNumber)||1;
@@ -1031,28 +1050,16 @@ async function openBibleEditor(chapter,verseNumber=1){
   if(snap.exists()&&snap.data().mode===bibleMode){
    bibleCurrentData=snap.data();
    const verses=bibleCurrentData.verses||[];
-   if(bibleMode==="te")$("bibleTeluguVerses").value=verses.map(v=>v.number+"|"+(v.te||"")).join("\n");
-   else if(bibleMode==="en")$("bibleEnglishVerses").value=verses.map(v=>v.number+"|"+(v.en||"")).join("\n");
+   if(bibleMode==="te")$("bibleTeluguVerses").value=verses.map(v=>v.number+" "+(v.te||"")).join("\n");
+   else if(bibleMode==="en")$("bibleEnglishVerses").value=verses.map(v=>v.number+" "+(v.en||"")).join("\n");
    else{
-    $("bibleTeluguVerses").value=verses.filter(v=>v.te).map(v=>v.number+"|"+v.te).join("\n");
-    $("bibleEnglishVerses").value=verses.filter(v=>v.en).map(v=>v.number+"|"+v.en).join("\n");
+    $("bibleTeluguVerses").value=verses.filter(v=>v.te).map(v=>v.number+" "+v.te).join("\n");
+    $("bibleEnglishVerses").value=verses.filter(v=>v.en).map(v=>v.number+" "+v.en).join("\n");
    }
    $("saveBibleChapter").textContent="Update Chapter";$("deleteBibleChapter").classList.remove("hidden");
    showStatus("bibleStatus","Existing chapter loaded. Edit and save.");
   }else showStatus("bibleStatus","New chapter. Enter numbered verses.");
  }catch(e){console.error(e);showStatus("bibleStatus","Could not load chapter. Check Firestore Rules.")}
-}
-function focusSelectedVerse(){
- const mode=BIBLE_MODES[bibleMode],ids=mode.lang==="te"?["bibleTeluguVerses"]:mode.lang==="en"?["bibleEnglishVerses"]:[mode.first==="te"?"bibleTeluguVerses":"bibleEnglishVerses"];
- const id=ids[0],el=$(id),lines=el.value.split(/\r?\n/);
- let index=lines.findIndex(line=>new RegExp("^\\s*"+selectedVerse+"\\s*[|｜]").test(line));
- if(index<0){
-  if(el.value.trim())el.value=el.value.replace(/\s*$/u,"")+"\n"+selectedVerse+"|";
-  else el.value=selectedVerse+"|";
-  index=el.value.split(/\r?\n/).length-1;
- }
- const pos=el.value.split(/\r?\n/).slice(0,index).join("\n").length+(index?1:0)+String(selectedVerse).length+1;
- el.focus();el.setSelectionRange(pos,pos);
 }
 function collectBibleVerses(){
  const mode=BIBLE_MODES[bibleMode];
@@ -1061,7 +1068,7 @@ function collectBibleVerses(){
  const te=parseNumberedVerses($("bibleTeluguVerses").value,"Telugu");
  const en=parseNumberedVerses($("bibleEnglishVerses").value,"English");
  const tm=new Map(te.map(v=>[v.number,v.text])),em=new Map(en.map(v=>[v.number,v.text]));
- const nums=[...new Set([...tm.keys(),...em.keys()])].sort((a,b)=>a-b);
+ const nums=[...new Set([...tm.keys(),...em.keys()])].sort((a,b)=>Number(String(a).split("-")[0])-Number(String(b).split("-")[0]));
  return nums.map(number=>({number,te:tm.get(number)||"",en:em.get(number)||"",matchStatus:"review",reviewNote:tm.has(number)&&em.has(number)?"Number-paired; translation not independently verified.":"Missing text in one language; manual review required."}));
 }
 $("saveBibleChapter").addEventListener("click",async()=>{
@@ -1121,7 +1128,7 @@ $("deleteBibleChapter").addEventListener("click",async()=>{
   showStatus("bibleStatus","Chapter deleted from this mode only.");await renderBibleChapters();
  }catch(e){console.error(e);showStatus("bibleStatus","Delete failed. Check Firestore Rules.")}
 });
-$("backToBibleChapters").addEventListener("click",()=>history.back());
+$("backToBibleChapters").addEventListener("click",()=>{setBiblePage("bibleChaptersCard",false);renderBibleChapters();});
 renderBibleBooks("ALL");
 /* SHARE AND REFRESH */
 $("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(WEBSITE_URL);
