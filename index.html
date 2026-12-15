@@ -612,6 +612,8 @@ footer strong{color:var(--gold)}
 .bibleColourOptions button{width:34px;height:34px;min-width:34px;border-radius:50%;border:2px solid #d8dce5;padding:0}
 .bibleColourOptions [data-color="yellow"]{background:#f4d35e}.bibleColourOptions [data-color="green"]{background:#78c98b}.bibleColourOptions [data-color="blue"]{background:#78b9ed}.bibleColourOptions [data-color="pink"]{background:#ed9bc2}.bibleColourOptions [data-color="orange"]{background:#f3a45d}
 .publicBibleVerse{scroll-margin-top:90px;display:grid;grid-template-columns:35px 1fr;gap:8px;padding:10px 4px}
+#bibleReader{touch-action:pan-y pinch-zoom;overscroll-behavior-y:contain}
+#bibleReader .readerContent{touch-action:pan-y pinch-zoom}
 .publicBibleVerseNo{border:0;background:transparent;color:var(--gold);font-weight:800;text-align:left;align-self:start;padding:4px 0}
 .publicBibleVerse.activeVerse{outline:1px solid rgba(228,194,118,.55);border-radius:9px;background:rgba(228,194,118,.06)}
 .verseActionBar{display:none}
@@ -864,7 +866,7 @@ target="_blank" rel="noopener noreferrer">
   <div id="publicBibleReaderMode" class="modeLabel"></div>
   <div id="bibleReaderTools" class="bibleReaderTools">
    <button type="button" data-bible-tool="edit">✎ Edit</button><button type="button" data-bible-tool="save">✓ Save</button><button type="button" data-bible-tool="color">● Colour</button><button type="button" data-bible-tool="fontdown">A−</button>
-   <button type="button" data-bible-tool="fontup">A+</button><button type="button" data-bible-tool="bookmark">గుర్తు</button><button type="button" data-bible-tool="note">నోట్స్</button><button type="button" data-bible-tool="share">షేర్</button>
+   <button type="button" data-bible-tool="fontup">A+</button><button type="button" data-bible-tool="comment">Comment</button><button type="button" data-bible-tool="bookmark">గుర్తు</button><button type="button" data-bible-tool="note">నోట్స్</button><button type="button" data-bible-tool="share">షేర్</button>
    <button type="button" data-bible-tool="copy">కాపీ</button><button type="button" data-bible-tool="search">వెతుకు</button><button type="button" data-bible-tool="image">చిత్రం</button><button type="button" data-bible-tool="memorize">కంఠస్థం</button>
   </div>
   <div id="bibleSearchPanel" class="bibleExtraPanel" hidden><input id="bibleSearchInput" class="searchBox" placeholder="Search in this chapter"><div id="bibleSearchResults"></div></div>
@@ -875,7 +877,6 @@ target="_blank" rel="noopener noreferrer">
  </div>
 </section>
 <script type="module">
- 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
 getFirestore,
@@ -1086,7 +1087,8 @@ if(view==="bibleReader"){
  $("bibleReader").style.display="block";
  document.body.style.overflow="hidden";
 }
-window.scrollTo(0,0);
+window.scrollTo(
+ 0,0);
 }
 function go(view){
 if(!historyReady){
@@ -1670,7 +1672,7 @@ function renderPublicBibleReader(){
   if(mode.lang==="te")content=`<div class="publicBibleText te">${safeText(mark.editText??v.te??"")}</div>`;
   else if(mode.lang==="en")content=`<div class="publicBibleText en">${safeText(mark.editText??v.en??"")}</div>`;
   else {const first=mode.first==="te"?v.te:v.en,second=mode.first==="te"?v.en:v.te,fc=mode.first==="te"?"te":"en",sc=mode.first==="te"?"en":"te";content=`<div class="publicBibleText ${fc}">${safeText(first||"")}</div><div class="publicBibleText ${sc} secondaryVerse">${safeText(second||"")}</div>`;}
-  return `<div class="publicBibleVerse ${mark.color?`highlight-${mark.color}`:""} ${mark.underline?"underlined":""}" data-verse-index="${i}"><button class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div>${content}</div><div class="verseActionBar"><button data-verse-action="copy">Copy</button><button data-verse-action="share">Share</button><button data-verse-action="bookmark">${mark.bookmark?"Bookmarked":"Bookmark"}</button><button data-verse-action="note">Note</button><button data-verse-action="comment">Comment</button><button data-verse-action="edit">Edit</button><button data-verse-action="underline">Underline</button><button class="highlightSwatch" data-verse-action="color" data-color="yellow"></button><button class="highlightSwatch" data-verse-action="color" data-color="green"></button><button class="highlightSwatch" data-verse-action="color" data-color="blue"></button><button class="highlightSwatch" data-verse-action="color" data-color="pink"></button><button class="highlightSwatch" data-verse-action="color" data-color="orange"></button><button data-verse-action="color" data-color="remove">Clear</button></div></div>`;
+  return `<div class="publicBibleVerse ${mark.color?`highlight-${mark.color}`:""} ${mark.underline?"underlined":""}" data-verse-index="${i}"><button class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div>${content}</div><div class="verseActionBar"><button data-verse-action="copy">Copy</button><button data-verse-action="share">Share</button><button data-verse-action="bookmark">${mark.bookmark?"Bookmarked":"Bookmark"}</button><button data-verse-action="note">Note</button><button data-verse-action="comment">Comment</button><button data-verse-action="edit">Edit</button><button data-verse-action="underline">Underline</button></div></div>`;
  }).join("")||'<p class="emptyMessage">ఈ అధ్యాయం ఇంకా అందుబాటులో లేదు.</p>';
  document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");renderBibleRails(false);renderBibleNotes();
 }
@@ -1703,7 +1705,7 @@ $("publicBibleVerses").addEventListener("click",async e=>{
  store[i]=item;saveBibleSaved(store);renderPublicBibleReader();
 });
 
-$("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};if(c.dataset.readerColor==="remove")delete st[i].color;else st[i].color=c.dataset.readerColor;saveBibleSaved(st);renderPublicBibleReader();});
+$("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};if(c.dataset.readerColor==="remove")delete st[i].color;else st[i].color=c.dataset.readerColor;saveBibleSaved(st);$("biblePersonalPanel").hidden=true;renderPublicBibleReader();});
 $("bibleReaderTools").addEventListener("click",async e=>{
  const b=e.target.closest("[data-bible-tool]");if(!b)return;const tool=b.dataset.bibleTool;
  const i=activePublicVerse??0,verse=publicBibleDoc?.verses?.[i];if(!verse&&tool!=="search")return;
@@ -1714,7 +1716,7 @@ $("bibleReaderTools").addEventListener("click",async e=>{
  if(tool==="save"){const ta=$("biblePersonalText");if(!ta){alert("ముందుగా Edit లేదా Notes ఎంచుకోండి.");return;}const st=bibleSaved();st[i]={...(st[i]||{}),editText:ta.value};saveBibleSaved(st);renderPublicBibleReader();alert("ఈ పరికరంలో సేవ్ అయింది.");return;}
  if(tool==="note"){$("bibleNotesPanel").hidden=!$("bibleNotesPanel").hidden;$ ("bibleNotesPanel").scrollIntoView({behavior:"smooth",block:"nearest"});return;}
  if(tool==="memorize"){$("bibleMemorizePanel").hidden=false;$ ("bibleSearchPanel").hidden=true;$ ("biblePersonalPanel").hidden=true;const full=txt;const words=full.split(/\s+/).filter(Boolean);const hidden=words.map((w,n)=>n%4===1?"_____":w).join(" ");$("bibleMemorizePanel").innerHTML=`<h4>Read and Memorize</h4><p class="bibleMemQuestion">${safeText(full)}</p><button id="bibleHideVerse">Hide verse & Recall</button><button id="bibleFillBlank">Fill in the blanks</button><button id="bibleMemoryTest">Memory Test</button><div id="bibleMemoryArea"></div>`;$("bibleHideVerse").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p class="bibleMemQuestion">${safeText(hidden)}</p><button id="bibleRevealVerse">Show verse</button>`;$ ("bibleRevealVerse").onclick=()=>{$("bibleMemoryArea").textContent=full;};};$("bibleFillBlank").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p>${safeText(hidden)}</p><textarea id="bibleFillAnswer" class="searchBox" rows="3" placeholder="Type the complete verse"></textarea><button id="bibleCheckFill">Check</button><p id="bibleFillResult"></p>`;$("bibleCheckFill").onclick=()=>{$("bibleFillResult").textContent=$("bibleFillAnswer").value.trim()===full.trim()?"Correct!":"Try again. Read the verse once more.";};};$("bibleMemoryTest").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p>Write the verse from memory.</p><textarea id="bibleTestAnswer" class="searchBox" rows="4"></textarea><button id="bibleCheckTest">Review</button><p id="bibleTestResult"></p>`;$("bibleCheckTest").onclick=()=>{$("bibleTestResult").textContent=$("bibleTestAnswer").value.trim()===full.trim()?"Correct — well memorized!":"Review the verse and try again.";};};}
- if(tool==="search"){$("bibleSearchPanel").hidden=!$("bibleSearchPanel").hidden;$("biblePersonalPanel").hidden=true;$("bibleMemorizePanel").hidden=true;}
+ if(tool==="search"){$("biblePersonalPanel").hidden=true;$ ("bibleSearchPanel").hidden=!$("bibleSearchPanel").hidden;$("biblePersonalPanel").hidden=true;$("bibleMemorizePanel").hidden=true;}
  if(tool==="copy")await navigator.clipboard?.writeText(txt);
  if(tool==="share"){if(navigator.share)await navigator.share({title:$("publicBibleReaderTitle").textContent,text:txt});else await navigator.clipboard?.writeText(txt);}
  if(tool==="bookmark"){const st=bibleSaved();st[i]={...(st[i]||{}),bookmark:!st[i]?.bookmark};saveBibleSaved(st);renderPublicBibleReader();}
@@ -1725,11 +1727,22 @@ $("bibleSearchInput").addEventListener("input",()=>{const q=$("bibleSearchInput"
 $("bibleSearchResults").addEventListener("click",e=>{const b=e.target.closest("[data-search-verse]");if(b)document.querySelector(`[data-verse-index="${b.dataset.searchVerse}"]`)?.scrollIntoView({behavior:"smooth"});});
 $("bibleSaveNote").addEventListener("click",()=>{const t=$("bibleNoteInput").value.trim();if(!t)return;const all=JSON.parse(localStorage.getItem("pentekostu_bible_notes")||"[]");all.push({id:Date.now().toString(),key:bibleStoreKey(),verse:activePublicVerse===null?"Chapter note":String(publicBibleDoc?.verses?.[activePublicVerse]?.number??activePublicVerse+1),text:t});localStorage.setItem("pentekostu_bible_notes",JSON.stringify(all));$("bibleNoteInput").value="";renderBibleNotes();});
 $("bibleNotesList").addEventListener("click",e=>{const ed=e.target.closest("[data-note-edit]"),del=e.target.closest("[data-note-delete]");let all=JSON.parse(localStorage.getItem("pentekostu_bible_notes")||"[]");if(ed){const n=all.find(x=>x.id===ed.dataset.noteEdit);if(n){const v=prompt("Edit note:",n.text);if(v!==null)n.text=v;}}if(del)all=all.filter(x=>x.id!==del.dataset.noteDelete);localStorage.setItem("pentekostu_bible_notes",JSON.stringify(all));renderBibleNotes();});
-/* Swipe left/right or up/down to move between available chapters, including book boundaries. */
+/* Horizontal swipe only changes chapters. Vertical touch and wheel gestures are reserved for normal reading scroll. */
 let bibleTouchStart=null;
-$("bibleReader").addEventListener("touchstart",e=>{if(e.target.closest(".biblePickerPanel,.bibleReaderTools,.bibleExtraPanel,button,input,textarea"))return;const t=e.touches[0];bibleTouchStart={x:t.clientX,y:t.clientY};},{passive:true});
-$("bibleReader").addEventListener("touchend",e=>{if(!bibleTouchStart)return;const t=e.changedTouches[0],dx=t.clientX-bibleTouchStart.x,dy=t.clientY-bibleTouchStart.y;bibleTouchStart=null;if(Math.max(Math.abs(dx),Math.abs(dy))<65)return;if(Math.abs(dx)>Math.abs(dy))bibleAdjacent(dx<0?1:-1);else bibleAdjacent(dy<0?1:-1);},{passive:true});
-$("bibleReader").addEventListener("wheel",e=>{const el=$("bibleReader");if(e.deltaY>0&&el.scrollTop+el.clientHeight>=el.scrollHeight-8)bibleAdjacent(1);else if(e.deltaY<0&&el.scrollTop<=0)bibleAdjacent(-1);},{passive:true});
+$("bibleReader").addEventListener("touchstart",e=>{
+ if(e.touches.length!==1||e.target.closest(".biblePickerPanel,.bibleReaderTools,.bibleExtraPanel,button,input,textarea")){
+  bibleTouchStart=null;return;
+ }
+ const t=e.touches[0];
+ bibleTouchStart={x:t.clientX,y:t.clientY};
+},{passive:true});
+$("bibleReader").addEventListener("touchend",e=>{
+ if(!bibleTouchStart||!e.changedTouches.length)return;
+ const t=e.changedTouches[0],dx=t.clientX-bibleTouchStart.x,dy=t.clientY-bibleTouchStart.y;
+ bibleTouchStart=null;
+ if(Math.abs(dx)<85||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ bibleAdjacent(dx<0?1:-1);
+},{passive:true});
 
 /* START */
 async function startWebsite(){
