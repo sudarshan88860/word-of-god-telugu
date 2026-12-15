@@ -590,7 +590,7 @@ footer strong{color:var(--gold)}
 .followTickerTrack{animation:none}
 }
 
-/* PUBLIC BIBLE READER - ON-DEMAND PICKERS + BOTTOM TOOLBAR */
+/* PUBLIC BIBLE READER - ON-DEMAND PICKERS + SINGLE TOOLBAR */
 .bibleSelectorRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
 .bibleSelectorBtn{width:100%;min-width:0;border:1px solid var(--gold);border-radius:11px;background:linear-gradient(145deg,#142f4e,#09192e);color:var(--gold2);padding:11px 8px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .biblePickerPanel{max-height:290px;overflow:auto;padding:9px;margin:7px 0 10px;border:1px solid var(--gold);border-radius:12px;background:#091a2d;box-shadow:0 8px 22px #0006}
@@ -867,7 +867,7 @@ target="_blank" rel="noopener noreferrer">
   <div id="bibleReaderTools" class="bibleReaderTools">
    <button type="button" data-bible-tool="edit">✎ Edit</button><button type="button" data-bible-tool="save">✓ Save</button><button type="button" data-bible-tool="color">● Colour</button><button type="button" data-bible-tool="fontdown">A−</button>
    <button type="button" data-bible-tool="fontup">A+</button><button type="button" data-bible-tool="comment">Comment</button><button type="button" data-bible-tool="bookmark">గుర్తు</button><button type="button" data-bible-tool="note">నోట్స్</button><button type="button" data-bible-tool="share">షేర్</button>
-   <button type="button" data-bible-tool="copy">కాపీ</button><button type="button" data-bible-tool="search">వెతుకు</button><button type="button" data-bible-tool="image">చిత్రం</button><button type="button" data-bible-tool="memorize">కంఠస్థం</button>
+   <button type="button" data-bible-tool="copy">కాపీ</button><button type="button" data-bible-tool="underline">Underline</button><button type="button" data-bible-tool="search">వెతుకు</button><button type="button" data-bible-tool="image">చిత్రం</button><button type="button" data-bible-tool="memorize">కంఠస్థం</button>
   </div>
   <div id="bibleSearchPanel" class="bibleExtraPanel" hidden><input id="bibleSearchInput" class="searchBox" placeholder="Search in this chapter"><div id="bibleSearchResults"></div></div>
   <div id="biblePersonalPanel" class="bibleExtraPanel" hidden></div>
@@ -1057,7 +1057,8 @@ $("songs").style.display="block";
 $("songReader").style.display="block";
 document.body.style.overflow="hidden";
 }
-if(view==="videosLetters"){
+if(view==="vi
+   deosLetters"){
 $("videos").style.display="block";
 $("videoLettersPage").style.display="block";
 $("videoTitlesPage").style.display="none";
@@ -1087,8 +1088,7 @@ if(view==="bibleReader"){
  $("bibleReader").style.display="block";
  document.body.style.overflow="hidden";
 }
-window.scrollTo(
- 0,0);
+window.scrollTo(0,0);
 }
 function go(view){
 if(!historyReady){
@@ -1672,7 +1672,7 @@ function renderPublicBibleReader(){
   if(mode.lang==="te")content=`<div class="publicBibleText te">${safeText(mark.editText??v.te??"")}</div>`;
   else if(mode.lang==="en")content=`<div class="publicBibleText en">${safeText(mark.editText??v.en??"")}</div>`;
   else {const first=mode.first==="te"?v.te:v.en,second=mode.first==="te"?v.en:v.te,fc=mode.first==="te"?"te":"en",sc=mode.first==="te"?"en":"te";content=`<div class="publicBibleText ${fc}">${safeText(first||"")}</div><div class="publicBibleText ${sc} secondaryVerse">${safeText(second||"")}</div>`;}
-  return `<div class="publicBibleVerse ${mark.color?`highlight-${mark.color}`:""} ${mark.underline?"underlined":""}" data-verse-index="${i}"><button class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div>${content}</div><div class="verseActionBar"><button data-verse-action="copy">Copy</button><button data-verse-action="share">Share</button><button data-verse-action="bookmark">${mark.bookmark?"Bookmarked":"Bookmark"}</button><button data-verse-action="note">Note</button><button data-verse-action="comment">Comment</button><button data-verse-action="edit">Edit</button><button data-verse-action="underline">Underline</button></div></div>`;
+  return `<div class="publicBibleVerse ${mark.color?`highlight-${mark.color}`:""} ${mark.underline?"underlined":""}" data-verse-index="${i}"><button class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div>${content}</div></div>`;
  }).join("")||'<p class="emptyMessage">ఈ అధ్యాయం ఇంకా అందుబాటులో లేదు.</p>';
  document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");renderBibleRails(false);renderBibleNotes();
 }
@@ -1689,22 +1689,6 @@ $("bibleChapterSelectBtn").addEventListener("click",()=>{$("bibleChapterPicker")
 $("bibleBookOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-book]");if(!b)return;const book=PUBLIC_BIBLE_BOOKS.find(x=>x[0]===b.dataset.readerBook);if(!book)return;const first=publicBibleChapters.filter(x=>x.mode===publicBibleMode&&x.bookId===book[0]).sort((a,b)=>Number(a.chapterNumber)-Number(b.chapterNumber))[0];if(first){openBibleChapterDoc(book,first.chapterNumber);$("bibleBookPicker").hidden=true;$ ("bibleChapterPicker").hidden=false;}});
 $("bibleChapterOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-chapter]");if(!b)return;openBibleChapterDoc(publicBibleBook,b.dataset.readerChapter);$("bibleChapterPicker").hidden=true;renderBibleRails(true);});
 $("bibleVerseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-verse]");if(!b)return;const i=Number(b.dataset.readerVerse);$("bibleVersePicker").hidden=true;document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));document.querySelector(`[data-verse-index="${i}"]`)?.classList.add("activeVerse");activePublicVerse=i;document.querySelector(`[data-verse-index="${i}"]`)?.scrollIntoView({behavior:"smooth",block:"start"});});
-$("publicBibleVerses").addEventListener("click",async e=>{
- const card=e.target.closest("[data-verse-index]");if(!card)return;const i=Number(card.dataset.verseIndex);
- if(e.target.closest("[data-select-verse]")){document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));card.classList.add("activeVerse");activePublicVerse=i;return;}
- const action=e.target.closest("[data-verse-action]");if(!action){document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));card.classList.add("activeVerse");activePublicVerse=i;return;}
- activePublicVerse=i;const store=bibleSaved(),item={...(store[i]||{})},txt=verseTextByIndex(i),kind=action.dataset.verseAction;
- if(kind==="copy"){await navigator.clipboard?.writeText(txt);action.textContent="Copied";}
- if(kind==="share"){if(navigator.share)await navigator.share({title:$("publicBibleReaderTitle").textContent,text:txt});else await navigator.clipboard?.writeText(txt);}
- if(kind==="bookmark")item.bookmark=!item.bookmark;
- if(kind==="note"){const v=prompt("Personal note:",item.note||"");if(v!==null)item.note=v;}
- if(kind==="comment"){const v=prompt("Comment:",item.comment||"");if(v!==null)item.comment=v;}
- if(kind==="edit"){const base=publicBibleMode==="en"?publicBibleDoc.verses[i].en:publicBibleDoc.verses[i].te;const v=prompt("Personal verse edit (saved on this device only):",item.editText??base??"");if(v!==null)item.editText=v;}
- if(kind==="underline")item.underline=!item.underline;
- if(kind==="color"){const c=action.dataset.color;if(c==="remove")delete item.color;else item.color=c;}
- store[i]=item;saveBibleSaved(store);renderPublicBibleReader();
-});
-
 $("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};if(c.dataset.readerColor==="remove")delete st[i].color;else st[i].color=c.dataset.readerColor;saveBibleSaved(st);$("biblePersonalPanel").hidden=true;renderPublicBibleReader();});
 $("bibleReaderTools").addEventListener("click",async e=>{
  const b=e.target.closest("[data-bible-tool]");if(!b)return;const tool=b.dataset.bibleTool;
@@ -1720,6 +1704,7 @@ $("bibleReaderTools").addEventListener("click",async e=>{
  if(tool==="copy")await navigator.clipboard?.writeText(txt);
  if(tool==="share"){if(navigator.share)await navigator.share({title:$("publicBibleReaderTitle").textContent,text:txt});else await navigator.clipboard?.writeText(txt);}
  if(tool==="bookmark"){const st=bibleSaved();st[i]={...(st[i]||{}),bookmark:!st[i]?.bookmark};saveBibleSaved(st);renderPublicBibleReader();}
+ if(tool==="underline"){const st=bibleSaved();st[i]={...(st[i]||{}),underline:!st[i]?.underline};saveBibleSaved(st);renderPublicBibleReader();return;}
  if(tool==="comment"||tool==="edit"){$("biblePersonalPanel").hidden=false;$("biblePersonalPanel").innerHTML=`<h4>${tool==="comment"?"Comment":"Personal verse edit"}</h4><textarea id="biblePersonalText" class="searchBox" rows="3">${safeText(tool==="comment"?(bibleSaved()[i]?.comment||""):(bibleSaved()[i]?.editText||txt))}</textarea><button id="biblePersonalSave">Save</button>`;$("biblePersonalSave").onclick=()=>{const st=bibleSaved();st[i]={...(st[i]||{}),[tool==="comment"?"comment":"editText"]:$("biblePersonalText").value};saveBibleSaved(st);renderPublicBibleReader();};}
  if(tool==="image"){const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1080;const c=canvas.getContext("2d");c.fillStyle="#071326";c.fillRect(0,0,1080,1080);c.fillStyle="#e4c276";c.font="bold 48px sans-serif";c.textAlign="center";c.fillText("PENTEKOSTU MINISTRIES",540,100);c.fillStyle="#f7f4ec";c.font="38px sans-serif";const lines=txt.match(/.{1,34}/gu)||[txt];lines.slice(0,16).forEach((line,n)=>c.fillText(line,540,250+n*52));c.fillStyle="#e4c276";c.font="30px sans-serif";c.fillText($("publicBibleReaderTitle").textContent,540,990);const a=document.createElement("a");a.download="bible-verse.png";a.href=canvas.toDataURL("image/png");a.click();}
 });
