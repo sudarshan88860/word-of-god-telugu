@@ -607,7 +607,7 @@ footer strong{color:var(--gold)}
 .bibleColourOptions{display:flex;flex-wrap:wrap;gap:9px;margin:9px 0}
 .bibleColourOptions button{width:34px;height:34px;min-width:34px;border-radius:50%;border:2px solid #d8dce5;padding:0}
 .bibleColourOptions [data-color="yellow"]{background:#f4d35e}.bibleColourOptions [data-color="green"]{background:#78c98b}.bibleColourOptions [data-color="blue"]{background:#78b9ed}.bibleColourOptions [data-color="pink"]{background:#ed9bc2}.bibleColourOptions [data-color="orange"]{background:#f3a45d}
-.publicBibleVerse{scroll-margin-top:90px;display:grid;grid-template-columns:35px 1fr;gap:8px;padding:10px 4px}
+.publicBibleVerse{cursor:pointer;touch-action:manipulation;scroll-margin-top:90px;display:grid;grid-template-columns:35px 1fr;gap:8px;padding:10px 4px}
 #bibleReader{touch-action:pan-y pinch-zoom;overscroll-behavior-y:contain}
 #bibleReader .readerContent{touch-action:pan-y pinch-zoom}
 .publicBibleVerseNo{border:0;background:transparent;color:var(--gold);font-weight:800;text-align:left;align-self:start;padding:4px 0}
@@ -1753,8 +1753,21 @@ function renderPublicBibleReader(){
   if(mode.lang==="te")content=`<div class="publicBibleText te">${safeText(mark.editText??v.te??"")}</div>`;
   else if(mode.lang==="en")content=`<div class="publicBibleText en">${safeText(mark.editText??v.en??"")}</div>`;
   else {const first=mode.first==="te"?v.te:v.en,second=mode.first==="te"?v.en:v.te,fc=mode.first==="te"?"te":"en",sc=mode.first==="te"?"en":"te";content=`<div class="publicBibleText ${fc}">${safeText(first||"")}</div><div class="publicBibleText ${sc} secondaryVerse">${safeText(second||"")}</div>`;}
-  return `<div class="publicBibleVerse ${activePublicVerse===i?"activeVerse":""} ${mark.color?`text-${mark.color}`:""} ${mark.underline?"underlined":""}" data-verse-index="${i}"><button class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div>${content}</div></div>`;
+  return `<div class="publicBibleVerse ${activePublicVerse===i?"activeVerse":""} ${mark.color?`text-${mark.color}`:""} ${mark.underline?"underlined":""}" data-verse-index="${i}" role="button" tabindex="0" aria-label="Select verse ${no}"><button type="button" class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div class="publicBibleVerseContent">${content}</div></div>`;
  }).join("")||'<p class="emptyMessage">ఈ అధ్యాయం ఇంకా అందుబాటులో లేదు.</p>';
+ // Attach handlers directly to each newly-rendered verse. This avoids relying on
+ // bubbling/delegation, which can fail when the action toolbar is moved into a row.
+ document.querySelectorAll("#publicBibleVerses .publicBibleVerse[data-verse-index]").forEach(row=>{
+  const activate=event=>{
+   if(event.target instanceof Element && event.target.closest("#bibleToolsHost"))return;
+   const index=Number(row.dataset.verseIndex);
+   if(Number.isInteger(index))selectPublicVerse(index);
+  };
+  row.addEventListener("click",activate);
+  row.addEventListener("keydown",event=>{
+   if(event.key==="Enter"||event.key===" "){event.preventDefault();activate(event);}
+  });
+ });
  document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");renderBibleRails(false);renderBibleNotes();
 }
 async function openBibleChapterDoc(book,chapter){
@@ -1791,17 +1804,6 @@ function selectPublicVerse(i,scroll=true){
  if(scroll)selectedRow.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("bibleVerseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-verse]");if(!b)return;const i=Number(b.dataset.readerVerse);$("bibleVersePicker").hidden=true;selectPublicVerse(i);});
-// Reliable verse selection: delegate clicks from the verse list itself.
-// Ignore clicks on the action toolbar, so using Share/Copy/Colour never toggles the verse.
-$("publicBibleVerses").addEventListener("click",e=>{
- const target=e.target instanceof Element?e.target:null;
- if(!target || target.closest("#bibleToolsHost"))return;
- const row=target.closest(".publicBibleVerse[data-verse-index]");
- if(!row || !$("publicBibleVerses").contains(row))return;
- const index=Number(row.dataset.verseIndex);
- if(!Number.isInteger(index))return;
- selectPublicVerse(index);
-});
 $("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};st[i].color=c.dataset.readerColor;saveBibleSaved(st);$("biblePersonalPanel").hidden=true;renderPublicBibleReader();});
 $("bibleDisplayOptionsPanel").addEventListener("click",e=>{
  const b=e.target.closest("[data-display-action]");if(!b)return;
