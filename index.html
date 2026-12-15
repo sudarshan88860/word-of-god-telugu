@@ -642,6 +642,30 @@ footer strong{color:var(--gold)}
 
 
 /* Bible book/chapter selectors scroll naturally with the reader content; never pin them to the viewport */
+/* Bible controls stay beside the selected verse and scroll with the page (not fixed/sticky). */
+#bibleReader .bibleToolsHost,
+#bibleReader .bibleReaderTools,
+#bibleReader .bibleExtraPanel,
+#bibleReader .bibleBottomTools {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+#bibleReader .bibleToolsHost { grid-column: 1 / -1; margin: 8px 0; }
+#bibleReader .bibleReaderTools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 8px 0;
+  padding: 10px 4px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(7,19,38,.98);
+  box-shadow: none;
+}
+#bibleReader .bibleReaderTools[hidden],
+#bibleReader .bibleExtraPanel[hidden] { display: none !important; }
 #bibleReader .bibleSelectorRow,
 #bibleReader #bibleBookSelectBtn,
 #bibleReader #bibleChapterSelectBtn {
@@ -897,6 +921,7 @@ target="_blank" rel="noopener noreferrer">
   <div id="bibleVersePicker" class="biblePickerPanel" hidden><div class="biblePickerTitle">వచనాన్ని ఎంచుకోండి</div><div id="bibleVerseOptions" class="bibleVerseOptions"></div></div>
   <h3 id="publicBibleReaderTitle"></h3>
   <div id="publicBibleReaderMode" class="modeLabel"></div>
+  <div id="bibleToolsHost" class="bibleToolsHost">
   <div id="bibleReaderTools" class="bibleReaderTools" hidden>
    <button type="button" data-bible-tool="share" aria-pressed="false">షేర్</button>
    <button type="button" data-bible-tool="copy" aria-pressed="false">కాపీ</button>
@@ -922,6 +947,7 @@ target="_blank" rel="noopener noreferrer">
   <div id="bibleMemorizePanel" class="bibleExtraPanel" hidden></div>
   <div id="publicBibleVerses"></div>
   <div id="bibleNotesPanel" class="bibleExtraPanel" hidden><h4>వ్యక్తిగత నోట్స్</h4><textarea id="bibleNoteInput" class="searchBox" rows="3" placeholder="మీ వ్యక్తిగత నోట్ రాయండి"></textarea><button type="button" id="bibleSaveNote">నోట్ సేవ్ చేయండి</button><div id="bibleNotesList"></div></div>
+  </div><!-- /bibleToolsHost -->
  </div>
 </section>
 <script type="module">
@@ -1709,7 +1735,16 @@ function renderBibleNotes(){
  let notes=[];try{notes=JSON.parse(localStorage.getItem("pentekostu_bible_notes")||"[]")}catch{}
  $("bibleNotesList").innerHTML=notes.filter(n=>n.key===bibleStoreKey()).map(n=>`<div class="bibleNotesItem"><b>${safeText(n.verse||"Note")}</b><div>${safeText(n.text)}</div><button data-note-edit="${safeText(n.id)}">Edit</button> <button data-note-delete="${safeText(n.id)}">Delete</button></div>`).join("")||'<p class="hint">No personal notes yet.</p>';
 }
+function resetBibleToolsHost(){
+ const host=$("bibleToolsHost"),reader=$("bibleReader").querySelector(".publicBibleReader");
+ if(host&&reader&&host.parentElement!==reader)reader.insertBefore(host,$("publicBibleVerses"));
+}
+function placeBibleToolsNearSelectedVerse(row){
+ const host=$("bibleToolsHost");if(!host||!row)return;
+ row.appendChild(host);
+}
 function renderPublicBibleReader(){
+ resetBibleToolsHost();
  const mode=PUBLIC_BIBLE_MODES[publicBibleMode],verses=Array.isArray(publicBibleDoc?.verses)?publicBibleDoc.verses:[],saved=bibleSaved();
  $("publicBibleReaderTitle").textContent=`${publicBibleMode==="en"?publicBibleBook[2]:publicBibleBook[1]} ${publicBibleMode==="en"?"Chapter":"అధ్యాయము"} ${publicBibleChapter}`;
  $("publicBibleReaderMode").textContent=mode.label;
@@ -1734,11 +1769,32 @@ $("bibleBookSelectBtn").addEventListener("click",()=>{$("bibleBookPicker").hidde
 $("bibleChapterSelectBtn").addEventListener("click",()=>{$("bibleChapterPicker").hidden=!$("bibleChapterPicker").hidden;$ ("bibleBookPicker").hidden=true;$ ("bibleVersePicker").hidden=true;});
 $("bibleBookOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-book]");if(!b)return;const book=PUBLIC_BIBLE_BOOKS.find(x=>x[0]===b.dataset.readerBook);if(!book)return;const first=publicBibleChapters.filter(x=>x.mode===publicBibleMode&&x.bookId===book[0]).sort((a,b)=>Number(a.chapterNumber)-Number(b.chapterNumber))[0];if(first){openBibleChapterDoc(book,first.chapterNumber);$("bibleBookPicker").hidden=true;$ ("bibleChapterPicker").hidden=false;}});
 $("bibleChapterOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-chapter]");if(!b)return;openBibleChapterDoc(publicBibleBook,b.dataset.readerChapter);$("bibleChapterPicker").hidden=true;renderBibleRails(true);});
-$("bibleVerseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-verse]");if(!b)return;const i=Number(b.dataset.readerVerse);$("bibleVersePicker").hidden=true;document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));document.querySelector(`[data-verse-index="${i}"]`)?.classList.add("activeVerse");activePublicVerse=i;$("bibleReaderTools").hidden=false;document.querySelector(`[data-verse-index="${i}"]`)?.scrollIntoView({behavior:"smooth",block:"start"});});
-$("publicBibleVerses").addEventListener("click",e=>{
- const row=e.target.closest(".publicBibleVerse");if(!row)return;
+function clearPublicVerseSelection(){
  document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));
- row.classList.add("activeVerse");activePublicVerse=Number(row.dataset.verseIndex);$("bibleReaderTools").hidden=false;
+ activePublicVerse=null;
+ $("bibleReaderTools").hidden=true;
+ $("bibleDisplayOptionsPanel").hidden=true;
+ $("biblePersonalPanel").hidden=true;
+ $("bibleSearchPanel").hidden=true;
+ $("bibleMemorizePanel").hidden=true;
+ resetBibleToolsHost();
+}
+function selectPublicVerse(i,scroll=true){
+ const selectedRow=document.querySelector(`[data-verse-index="${i}"]`);
+ if(!selectedRow)return;
+ if(activePublicVerse===i){clearPublicVerseSelection();return;}
+ document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));
+ selectedRow.classList.add("activeVerse");
+ activePublicVerse=i;
+ $("bibleReaderTools").hidden=false;
+ placeBibleToolsNearSelectedVerse(selectedRow);
+ if(scroll)selectedRow.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("bibleVerseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-verse]");if(!b)return;const i=Number(b.dataset.readerVerse);$("bibleVersePicker").hidden=true;selectPublicVerse(i);});
+$("publicBibleVerses").addEventListener("click",e=>{
+ if(e.target.closest("#bibleToolsHost"))return;
+ const row=e.target.closest(".publicBibleVerse");if(!row)return;
+ selectPublicVerse(Number(row.dataset.verseIndex),false);
 });
 $("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};st[i].color=c.dataset.readerColor;saveBibleSaved(st);$("biblePersonalPanel").hidden=true;renderPublicBibleReader();});
 $("bibleDisplayOptionsPanel").addEventListener("click",e=>{
