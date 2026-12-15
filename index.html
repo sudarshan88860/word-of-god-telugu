@@ -640,6 +640,22 @@ footer strong{color:var(--gold)}
 .bibleMemQuestion{line-height:2;margin:10px 0}
 @media(max-width:420px){.bibleReaderTools{gap:5px}.bibleReaderTools button{padding:8px 3px;font-size:11px}.bibleChapterOptions,.bibleVerseOptions{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
+
+/* Bible book/chapter selectors scroll naturally with the reader content; never pin them to the viewport */
+#bibleReader .bibleSelectorRow,
+#bibleReader #bibleBookSelectBtn,
+#bibleReader #bibleChapterSelectBtn {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+}
+#bibleReader .publicBibleReader {
+  overflow: visible;
+}
 </style>
 </head>
 <body>
@@ -752,6 +768,7 @@ footer strong{color:var(--gold)}
    <div id="publicBibleModeButtons" class="bibleModeGrid">
     <button class="bibleModeBtn" data-public-bible-mode="te">తెలుగు బైబిల్</button>
     <button class="bibleModeBtn" data-public-bible-mode="en">English Bible</button>
+    <button class="bibleModeBtn" data-public-bible-mode="te-en">తెలుగు → English</button>
    </div>
    <p id="publicBibleModeStatus" class="hint">Adminలో సేవ్ చేసిన అధ్యాయాలు మాత్రమే కనిపిస్తాయి.</p>
   </div>
@@ -1604,7 +1621,8 @@ const PUBLIC_BIBLE_BOOKS=[
 ];
 const PUBLIC_BIBLE_MODES={
 te:{label:"తెలుగు బైబిల్",collection:"bibleTeluguChapters",lang:"te"},
-en:{label:"English Bible",collection:"bibleEnglishChapters",lang:"en"}
+en:{label:"English Bible",collection:"bibleEnglishChapters",lang:"en"},
+"te-en":{label:"తెలుగు → English",collection:"bibleParallelChapters",lang:"both",first:"te"}
 };
 let publicBibleMode="te",publicBibleTestament="OT",publicBibleChapters=[];
 let publicBibleBook=null,publicBibleChapter=null,publicBibleDoc=null;
