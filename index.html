@@ -1078,8 +1078,7 @@ $("sharing").style.display="block";
 }
 if(view==="bibleModes"||view==="bibleBooks"||view==="bibleChapters"){
  $("bible").style.display="block";
- $("publicBibleModesPage").style.display=view==="bibleModes"?"block":"
-  none";
+ $("publicBibleModesPage").style.display=view==="bibleModes"?"block":"none";
  $("publicBibleBooksPage").style.display=view==="bibleBooks"?"block":"none";
  $("publicBibleChaptersPage").style.display=view==="bibleChapters"?"block":"none";
 }
@@ -1128,7 +1127,7 @@ const v=b.dataset.open;
 if(v==="gallery"){
 go("gallery");
 }
-if(v==="songs"){
+if (v==="songs"){
 selectedSongLetter="";
 $("songSearch").value="";
 go("songsLetters");
@@ -1738,9 +1737,11 @@ loadGallery()
 ]);
 }
 startWebsite();
+window.__PENTEKOSTU_MAIN_READY__=true;
+if(window.__PENTEKOSTU_REMOVE_FALLBACK__)window.__PENTEKOSTU_REMOVE_FALLBACK__();
 </script>
 <script>
-/* Independent splash fallback: runs even if the Firebase/module script fails. */
+/* Independent splash and navigation fallback. */
 (function(){
   function revealHome(){
     var welcome=document.getElementById("welcomeScreen");
@@ -1749,18 +1750,46 @@ startWebsite();
     if(home) home.style.display="block";
     document.body.style.overflow="";
   }
-  if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",function(){setTimeout(revealHome,3500);},{once:true});
-  }else{
-    setTimeout(revealHome,3500);
+  function show(view){
+    var home=document.getElementById("homePage");
+    if(home) home.style.display=view==="home"?"block":"none";
+    document.querySelectorAll(".contentPage").forEach(function(p){p.style.display="none";});
+    ["songReader","videoReader","bibleReader","bible","publicBibleModesPage","publicBibleBooksPage","publicBibleChaptersPage"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display="none";});
+    var target=null;
+    if(view==="gallery") target="gallery";
+    if(view==="sharing") target="sharing";
+    if(view==="songs") target="songs";
+    if(view==="videos") target="videos";
+    if(view==="bible") target="bible";
+    if(target){var el=document.getElementById(target);if(el)el.style.display="block";}
+    if(view==="songs"){var a=document.getElementById("songLettersPage"),b=document.getElementById("songTitlesPage");if(a)a.style.display="block";if(b)b.style.display="none";}
+    if(view==="videos"){var a=document.getElementById("videoLettersPage"),b=document.getElementById("videoTitlesPage");if(a)a.style.display="block";if(b)b.style.display="none";}
+    if(view==="bible"){var a=document.getElementById("publicBibleModesPage");if(a)a.style.display="block";}
+    window.scrollTo(0,0);
   }
-  if("serviceWorker" in navigator){
-    window.addEventListener("load",function(){
-      navigator.serviceWorker.register("./service-worker.js").catch(function(e){
-        console.warn("Service worker:",e);
-      });
-    });
+  var fallbackHandler=function(e){
+    var open=e.target.closest&&e.target.closest("[data-open]");
+    if(open){e.preventDefault();var v=open.dataset.open;show(v==="songs"?"songs":v==="videos"?"videos":v==="gallery"?"gallery":v==="sharing"?"sharing":v==="bible"?"bible":"home");return;}
+    var back=e.target.closest&&e.target.closest("[data-back],#backToSongLetters,#backToVideoLetters,#readerBack,#videoReaderBack");
+    if(back){e.preventDefault();show("home");}
+  };
+  function installFallback(){
+    revealHome();
+    if(!window.__PENTEKOSTU_MAIN_READY__){
+      window.__PENTEKOSTU_FALLBACK_NAV__=true;
+      document.addEventListener("click",fallbackHandler,true);
+    }
   }
+  setTimeout(installFallback,5000);
+  window.addEventListener("load",function(){
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("./service-worker.js").catch(function(e){console.warn("Service worker:",e);});
+    }
+  });
+  window.__PENTEKOSTU_REMOVE_FALLBACK__=function(){
+    document.removeEventListener("click",fallbackHandler,true);
+    window.__PENTEKOSTU_FALLBACK_NAV__=false;
+  };
 })();
 </script>
 </body>
