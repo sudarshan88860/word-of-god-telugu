@@ -1057,8 +1057,7 @@ $("songs").style.display="block";
 $("songReader").style.display="block";
 document.body.style.overflow="hidden";
 }
-if(view==="vi
-   deosLetters"){
+if(view==="videosLetters"){
 $("videos").style.display="block";
 $("videoLettersPage").style.display="block";
 $("videoTitlesPage").style.display="none";
@@ -1079,7 +1078,8 @@ $("sharing").style.display="block";
 }
 if(view==="bibleModes"||view==="bibleBooks"||view==="bibleChapters"){
  $("bible").style.display="block";
- $("publicBibleModesPage").style.display=view==="bibleModes"?"block":"none";
+ $("publicBibleModesPage").style.display=view==="bibleModes"?"block":"
+  none";
  $("publicBibleBooksPage").style.display=view==="bibleBooks"?"block":"none";
  $("publicBibleChaptersPage").style.display=view==="bibleChapters"?"block":"none";
 }
@@ -1740,13 +1740,28 @@ loadGallery()
 startWebsite();
 </script>
 <script>
-if("serviceWorker" in navigator){
-window.addEventListener("load",function(){
-navigator.serviceWorker.register("./service-worker.js").catch(function(e){
-console.warn("Service worker:",e);
-});
-});
-}
+/* Independent splash fallback: runs even if the Firebase/module script fails. */
+(function(){
+  function revealHome(){
+    var welcome=document.getElementById("welcomeScreen");
+    var home=document.getElementById("homePage");
+    if(welcome) welcome.style.display="none";
+    if(home) home.style.display="block";
+    document.body.style.overflow="";
+  }
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",function(){setTimeout(revealHome,3500);},{once:true});
+  }else{
+    setTimeout(revealHome,3500);
+  }
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("./service-worker.js").catch(function(e){
+        console.warn("Service worker:",e);
+      });
+    });
+  }
+})();
 </script>
 </body>
 </html>
