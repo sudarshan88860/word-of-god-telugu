@@ -1791,11 +1791,17 @@ function selectPublicVerse(i,scroll=true){
  if(scroll)selectedRow.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("bibleVerseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-verse]");if(!b)return;const i=Number(b.dataset.readerVerse);$("bibleVersePicker").hidden=true;selectPublicVerse(i);});
-$("publicBibleVerses").addEventListener("click",e=>{
- if(e.target.closest("#bibleToolsHost"))return;
- const row=e.target.closest(".publicBibleVerse");if(!row)return;
- selectPublicVerse(Number(row.dataset.verseIndex),false);
-});
+// Reliable verse selection: handle taps anywhere on a verse row (number or text).
+// Capture phase ensures other delegated handlers do not swallow the tap.
+document.addEventListener("click",e=>{
+ const target=e.target instanceof Element?e.target:null;
+ if(!target || target.closest("#bibleToolsHost"))return;
+ const row=target.closest("#publicBibleVerses .publicBibleVerse");
+ if(!row || !$("bibleReader") || !$("bibleReader").contains(row))return;
+ const index=Number(row.dataset.verseIndex);
+ if(!Number.isInteger(index))return;
+ selectPublicVerse(index,false);
+},true);
 $("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};st[i].color=c.dataset.readerColor;saveBibleSaved(st);$("biblePersonalPanel").hidden=true;renderPublicBibleReader();});
 $("bibleDisplayOptionsPanel").addEventListener("click",e=>{
  const b=e.target.closest("[data-display-action]");if(!b)return;
