@@ -611,8 +611,8 @@ footer strong{color:var(--gold)}
 #bibleReader{touch-action:pan-y pinch-zoom;overscroll-behavior-y:contain}
 #bibleReader .readerContent{touch-action:pan-y pinch-zoom}
 .publicBibleVerseNo{border:0;background:transparent;color:var(--gold);font-weight:800;text-align:left;align-self:start;padding:4px 0}
-.publicBibleVerse.activeVerse{outline:1px solid #e4c276;border-radius:9px;background:transparent}
-.publicBibleVerse.activeVerse .publicBibleText{text-decoration:underline;text-decoration-color:#e4c276;text-decoration-thickness:1px;text-underline-offset:5px}
+.publicBibleVerse.activeVerse{border:1px solid #e4c276!important;outline:none!important;border-radius:9px;background:transparent!important;box-sizing:border-box}
+.publicBibleVerse.activeVerse .publicBibleText{text-decoration:underline!important;text-decoration-color:#e4c276!important;text-decoration-thickness:1px!important;text-underline-offset:5px!important}
 .publicBibleVerse.text-yellow .publicBibleText{color:#f4d35e!important}
 .publicBibleVerse.text-green .publicBibleText{color:#45c878!important}
 .publicBibleVerse.text-blue .publicBibleText{color:#4696ff!important}
@@ -1791,17 +1791,17 @@ function selectPublicVerse(i,scroll=true){
  if(scroll)selectedRow.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("bibleVerseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-verse]");if(!b)return;const i=Number(b.dataset.readerVerse);$("bibleVersePicker").hidden=true;selectPublicVerse(i);});
-// Reliable verse selection: handle taps anywhere on a verse row (number or text).
-// Capture phase ensures other delegated handlers do not swallow the tap.
-document.addEventListener("click",e=>{
+// Reliable verse selection: delegate clicks from the verse list itself.
+// Ignore clicks on the action toolbar, so using Share/Copy/Colour never toggles the verse.
+$("publicBibleVerses").addEventListener("click",e=>{
  const target=e.target instanceof Element?e.target:null;
  if(!target || target.closest("#bibleToolsHost"))return;
- const row=target.closest("#publicBibleVerses .publicBibleVerse");
- if(!row || !$("bibleReader") || !$("bibleReader").contains(row))return;
+ const row=target.closest(".publicBibleVerse[data-verse-index]");
+ if(!row || !$("publicBibleVerses").contains(row))return;
  const index=Number(row.dataset.verseIndex);
  if(!Number.isInteger(index))return;
- selectPublicVerse(index,false);
-},true);
+ selectPublicVerse(index);
+});
 $("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};st[i].color=c.dataset.readerColor;saveBibleSaved(st);$("biblePersonalPanel").hidden=true;renderPublicBibleReader();});
 $("bibleDisplayOptionsPanel").addEventListener("click",e=>{
  const b=e.target.closest("[data-display-action]");if(!b)return;
