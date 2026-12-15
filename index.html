@@ -945,9 +945,9 @@ target="_blank" rel="noopener noreferrer">
   <div id="bibleSearchPanel" class="bibleExtraPanel" hidden><input id="bibleSearchInput" class="searchBox" placeholder="Search in this chapter"><div id="bibleSearchResults"></div></div>
   <div id="biblePersonalPanel" class="bibleExtraPanel" hidden></div>
   <div id="bibleMemorizePanel" class="bibleExtraPanel" hidden></div>
-  <div id="publicBibleVerses"></div>
   <div id="bibleNotesPanel" class="bibleExtraPanel" hidden><h4>వ్యక్తిగత నోట్స్</h4><textarea id="bibleNoteInput" class="searchBox" rows="3" placeholder="మీ వ్యక్తిగత నోట్ రాయండి"></textarea><button type="button" id="bibleSaveNote">నోట్ సేవ్ చేయండి</button><div id="bibleNotesList"></div></div>
   </div><!-- /bibleToolsHost -->
+  <div id="publicBibleVerses"></div>
  </div>
 </section>
 <script type="module">
@@ -1736,8 +1736,8 @@ function renderBibleNotes(){
  $("bibleNotesList").innerHTML=notes.filter(n=>n.key===bibleStoreKey()).map(n=>`<div class="bibleNotesItem"><b>${safeText(n.verse||"Note")}</b><div>${safeText(n.text)}</div><button data-note-edit="${safeText(n.id)}">Edit</button> <button data-note-delete="${safeText(n.id)}">Delete</button></div>`).join("")||'<p class="hint">No personal notes yet.</p>';
 }
 function resetBibleToolsHost(){
- const host=$("bibleToolsHost"),reader=$("bibleReader").querySelector(".publicBibleReader");
- if(host&&reader&&host.parentElement!==reader)reader.insertBefore(host,$("publicBibleVerses"));
+ const host=$("bibleToolsHost"),reader=$("bibleReader").querySelector(".publicBibleReader"),verses=$("publicBibleVerses");
+ if(host&&reader&&verses&&host.parentElement!==reader)reader.insertBefore(host,verses);
 }
 function placeBibleToolsNearSelectedVerse(row){
  const host=$("bibleToolsHost");if(!host||!row)return;
@@ -1769,6 +1769,15 @@ function renderPublicBibleReader(){
   });
  });
  document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");renderBibleRails(false);renderBibleNotes();
+ // Reattach the tools after a verse re-render (bookmark, colour, underline, comment).
+ if(activePublicVerse!==null){
+  const activeRow=document.querySelector(`#publicBibleVerses .publicBibleVerse[data-verse-index="${activePublicVerse}"]`);
+  if(activeRow){
+   activeRow.classList.add("activeVerse");
+   $("bibleReaderTools").hidden=false;
+   placeBibleToolsNearSelectedVerse(activeRow);
+  }
+ }
 }
 async function openBibleChapterDoc(book,chapter){
  const target=publicBibleChapters.find(x=>x.mode===publicBibleMode&&x.bookId===book[0]&&Number(x.chapterNumber)===Number(chapter));
@@ -1793,7 +1802,7 @@ function clearPublicVerseSelection(){
  resetBibleToolsHost();
 }
 function selectPublicVerse(i,scroll=true){
- const selectedRow=document.querySelector(`[data-verse-index="${i}"]`);
+ const selectedRow=document.querySelector(`#publicBibleVerses .publicBibleVerse[data-verse-index="${i}"]`);
  if(!selectedRow)return;
  if(activePublicVerse===i){clearPublicVerseSelection();return;}
  document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));
