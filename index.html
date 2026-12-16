@@ -1185,9 +1185,17 @@ stack=["home"];
 renderView("home");
 }
 }
-window.addEventListener("popstate",()=>{
-if(stack.length>1)stack.pop();
-renderView(stack[stack.length-1]||"home");
+window.addEventListener("popstate",(event)=>{
+ const state=event.state||{};
+ // Bible chapter visits are individual browser-history entries.
+ if(state.pentekostuBibleChapter){
+  const saved=state.pentekostuBibleChapter;
+  if(saved.mode)publicBibleMode=saved.mode;
+  const book=PUBLIC_BIBLE_BOOKS.find(x=>x[0]===saved.bookId);
+  if(book){openBibleChapterDoc(book,saved.chapter,false);return;}
+ }
+ if(stack.length>1)stack.pop();
+ renderView(stack[stack.length-1]||"home");
 });
 history.replaceState(
 {pentekostuView:"home"},
@@ -1716,7 +1724,7 @@ $("publicBibleChapters").addEventListener("click",e=>{
  const id=`${publicBibleMode}_${publicBibleBook[0]}_${publicBibleChapter}`;
  publicBibleDoc=publicBibleChapters.find(x=>x.id===id);
  if(!publicBibleDoc)return;
- activePublicVerse=null;activeVerseToolsVisible=false;$("bibleReaderTools").hidden=true;renderPublicBibleReader();go("bibleReader");
+ activePublicVerse=null;activeVerseToolsVisible=false;$("bibleReaderTools").hidden=true;renderPublicBibleReader();go("bibleReader");history.replaceState({...history.state,pentekostuBibleChapter:{mode:publicBibleMode,bookId:publicBibleBook[0],chapter:Number(publicBibleChapter)}},"", "#bibleReader");
 });
 /* Enhanced Bible Reader helpers */
 function bibleBookIndex(){return PUBLIC_BIBLE_BOOKS.findIndex(b=>b[0]===publicBibleBook?.[0]);}
@@ -1778,9 +1786,17 @@ function renderPublicBibleReader(){
   }
  }
 }
-async function openBibleChapterDoc(book,chapter){
+async function openBibleChapterDoc(book,chapter,recordHistory=true){
  const target=publicBibleChapters.find(x=>x.mode===publicBibleMode&&x.bookId===book[0]&&Number(x.chapterNumber)===Number(chapter));
- if(!target)return false;publicBibleBook=book;publicBibleChapter=Number(chapter);publicBibleDoc=target;activePublicVerse=null;activeVerseToolsVisible=false;$("bibleReaderTools").hidden=true;$("bibleDisplayOptionsPanel").hidden=true;renderPublicBibleReader();$("bibleBookPicker").hidden=true;$("bibleChapterPicker").hidden=true;$("bibleVersePicker").hidden=true;$("bibleReader").scrollTo({top:0,behavior:"smooth"});return true;
+ if(!target)return false;
+ publicBibleBook=book;publicBibleChapter=Number(chapter);publicBibleDoc=target;activePublicVerse=null;activeVerseToolsVisible=false;
+ $("bibleReaderTools").hidden=true;$("bibleDisplayOptionsPanel").hidden=true;renderPublicBibleReader();
+ $("bibleBookPicker").hidden=true;$("bibleChapterPicker").hidden=true;$("bibleVersePicker").hidden=true;
+ $("bibleReader").scrollTo({top:0,behavior:"smooth"});
+ if(recordHistory&&historyReady&&current==="bibleReader"){
+  history.pushState({...history.state,pentekostuView:"bibleReader",pentekostuBibleChapter:{mode:publicBibleMode,bookId:book[0],chapter:Number(chapter)}},"", "#bibleReader");
+ }
+ return true;
 }
 function bibleAdjacent(delta){
  const all=publicBibleChapters.filter(x=>x.mode===publicBibleMode).map(x=>({bi:PUBLIC_BIBLE_BOOKS.findIndex(b=>b[0]===x.bookId),ch:Number(x.chapterNumber)})).filter(x=>x.bi>=0).sort((a,b)=>a.bi-b.bi||a.ch-b.ch);
