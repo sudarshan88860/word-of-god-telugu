@@ -1860,7 +1860,8 @@ function renderPublicBibleReader(){
  // bubbling/delegation, which can fail when the action toolbar is moved into a row.
  document.querySelectorAll("#publicBibleVerses .publicBibleVerse[data-verse-index]").forEach(row=>{
   const activate=event=>{
-   if(event.target instanceof Element && event.target.closest("#bibleToolsHost"))return;
+   // Verse rows live inside bibleToolsHost; do not reject taps based on that
+   // ancestor. Toolbar buttons are outside the verse row and have their own handler.
    const index=Number(row.dataset.verseIndex);
    if(Number.isInteger(index))selectPublicVerse(index);
   };
@@ -1889,13 +1890,20 @@ $("bibleBookSelectBtn").addEventListener("click",()=>{$("bibleBookPicker").hidde
 $("bibleChapterSelectBtn").addEventListener("click",()=>{$("bibleChapterPicker").hidden=!$("bibleChapterPicker").hidden;$ ("bibleBookPicker").hidden=true;$ ("bibleVersePicker").hidden=true;});
 $("bibleVerseSelectBtn").addEventListener("click",()=>{
  if(!Array.isArray(publicBibleDoc?.verses)||!publicBibleDoc.verses.length)return;
- renderBibleRails(true);
- $("bibleVersePicker").hidden=!$("bibleVersePicker").hidden;
+ const showPicker=$("bibleVersePicker").hidden;
+ renderBibleRails(showPicker);
  $("bibleBookPicker").hidden=true;
  $("bibleChapterPicker").hidden=true;
 });
 $("bibleBookOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-book]");if(!b)return;const book=PUBLIC_BIBLE_BOOKS.find(x=>x[0]===b.dataset.readerBook);if(!book)return;const first=publicBibleChapters.filter(x=>x.mode===publicBibleMode&&x.bookId===book[0]).sort((a,b)=>Number(a.chapterNumber)-Number(b.chapterNumber))[0];if(first){openBibleChapterDoc(book,first.chapterNumber);$("bibleBookPicker").hidden=true;$ ("bibleChapterPicker").hidden=false;}});
-$("bibleChapterOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-chapter]");if(!b)return;openBibleChapterDoc(publicBibleBook,b.dataset.readerChapter);$("bibleChapterPicker").hidden=true;renderBibleRails(true);});
+$("bibleChapterOptions").addEventListener("click",e=>{
+ const b=e.target.closest("[data-reader-chapter]");
+ if(!b)return;
+ openBibleChapterDoc(publicBibleBook,b.dataset.readerChapter);
+ $("bibleBookPicker").hidden=true;
+ $("bibleChapterPicker").hidden=true;
+ $("bibleVersePicker").hidden=true;
+});
 function clearPublicVerseSelection(){
  document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));
  activePublicVerse=null;
