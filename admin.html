@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -266,7 +265,7 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <div class="bibleTabs" style="flex-direction:column">
 <button class="primary" data-bible-mode="te">తెలుగు బైబిల్</button>
 <button class="secondary" data-bible-mode="en">English Bible</button>
-<button class="secondary" data-bible-mode="te-en">తెలుగు → English</button>
+<button class="secondary" data-bible-mode="te-en">తెలుగు + English (Auto)</button>
 </div>
 </div>
 <div class="card hidden" id="bibleBooksCard">
@@ -768,7 +767,7 @@ if(isHttpsUrl(x.audioUrl||"")){a.src=x.audioUrl;$("readerAudioArea").classList.r
 else{a.pause();a.removeAttribute("src");$("readerAudioArea").classList.add("hidden")}
 if(embed){$("readerVideo").src=embed;$("readerVideoArea").classList.remove("hidden")}
 else{$("readerVideo").removeAttribute("src");$("readerVideoArea").classList.add("hidden")}
-$("songReader").classList.add("show");document.body.style.overflow="hidden";history.pushState({reader:"song"},"","#song-reader");
+ $("songReader").classList.add("show");document.body.style.overflow="hidden";history.pushState({reader:"song"},"","#song-reader");
 }
 function closeSongReader(pop=true){
 $("readerAudio").pause();$("readerAudio").removeAttribute("src");$("readerVideo").removeAttribute("src");
@@ -864,7 +863,7 @@ $("refreshVideos").addEventListener("click",loadVideos);
 const BIBLE_MODES={
 te:{label:"తెలుగు బైబిల్",collection:"bibleTeluguChapters",lang:"te"},
 en:{label:"English Bible",collection:"bibleEnglishChapters",lang:"en"},
-"te-en":{label:"తెలుగు → English",collection:"bibleParallelChapters",lang:"both",first:"te"}
+"te-en":{label:"తెలుగు + English (Auto)",collection:"bibleParallelChapters",lang:"both",first:"te",readOnly:true}
 };
 let bibleMode="te";
 function bibleCollection(){return BIBLE_MODES[bibleMode].collection}
@@ -1092,6 +1091,45 @@ await openBibleEditor(selectedChapter);
 
 function bibleDocId(){return bibleDocIdFor(selectedBook[0],selectedChapter)}
 
+/* AUTO-GENERATE TELUGU + ENGLISH CHAPTERS FROM THE TWO SOURCE COLLECTIONS */
+async function syncParallelBibleChapter(bookId,chapter){
+const teId=`te_${bookId}_${chapter}`;
+const enId=`en_${bookId}_${chapter}`;
+const parallelId=`te-en_${bookId}_${chapter}`;
+const [teSnap,enSnap,parallelSnap]=await Promise.all([
+getDoc(doc(db,"bibleTeluguChapters",teId)),
+getDoc(doc(db,"bibleEnglishChapters",enId)),
+getDoc(doc(db,"bibleParallelChapters",parallelId))
+]);
+const teDoc=teSnap.exists()&&teSnap.data().mode==="te"?teSnap.data():null;
+const enDoc=enSnap.exists()&&enSnap.data().mode==="en"?enSnap.data():null;
+const parallelRef=doc(db,"bibleParallelChapters",parallelId);
+if(!teDoc&&!enDoc){
+if(parallelSnap.exists())await deleteDoc(parallelRef);
+return;
+}
+const teMap=new Map((teDoc?.verses||[]).map(v=>[normalizeVerseNumber(v.number),String(v.te??v.text??"")]));
+const enMap=new Map((enDoc?.verses||[]).map(v=>[normalizeVerseNumber(v.number),String(v.en??v.text??"")]));
+const labels=[...new Set([...teMap.keys(),...enMap.keys()].filter(Boolean))].sort((a,b)=>{
+const aa=Number(String(a).split("-")[0]),bb=Number(String(b).split("-")[0]);
+return aa-bb||String(a).localeCompare(b,undefined,{numeric:true});
+});
+const verses=labels.map(number=>({number,te:teMap.get(number)||"",en:enMap.get(number)||""}));
+const meta=teDoc||enDoc;
+const data={
+mode:"te-en",
+bookId,
+bookNameTe:teDoc?.bookNameTe||enDoc?.bookNameTe||"",
+bookNameEn:teDoc?.bookNameEn||enDoc?.bookNameEn||"",
+testament:teDoc?.testament||enDoc?.testament||"",
+chapterNumber:Number(chapter),
+verses,
+updatedAt:serverTimestamp(),
+...(parallelSnap.exists()?{}:{createdAt:serverTimestamp()})
+};
+await setDoc(parallelRef,data,{merge:true});
+}
+
 async function jumpToBibleBooks(){
 $("bibleModeCard").classList.add("hidden");
 setBiblePage("bibleBooksCard",true);
@@ -1144,10 +1182,20 @@ $("backToBibleChaptersFromVerses").addEventListener("click",()=>history.back());
 
 function updateBibleEditorFields(){
 const mode=BIBLE_MODES[bibleMode];
+const readOnly=!!mode.readOnly;
 $("bibleTeluguEditor").classList.toggle("hidden",mode.lang==="en");
 $("bibleEnglishEditor").classList.toggle("hidden",mode.lang==="te");
 $("bibleTeluguVerses").placeholder="1 తెలుగు వచనం";
 $("bibleEnglishVerses").placeholder="1 English verse text";
+$("bibleTeluguVerses").readOnly=readOnly;
+$("bibleEnglishVerses").readOnly=readOnly;
+$("uploadTeluguTxt").classList.toggle("hidden",readOnly);
+$("uploadEnglishTxt").classList.toggle("hidden",readOnly);
+$("bibleTeluguFile").classList.toggle("hidden",readOnly);
+$("bibleEnglishFile").classList.toggle("hidden",readOnly);
+$("saveBibleChapter").classList.toggle("hidden",readOnly);
+$("deleteBibleChapter").classList.toggle("hidden",readOnly);
+
 }
 
 async function openBibleEditor(chapter,verseNumber=1){
@@ -1171,6 +1219,9 @@ bibleCurrentData=null;
 showStatus("bibleStatus","Loading chapter...");
 
 try{
+if(BIBLE_MODES[bibleMode].readOnly){
+await syncParallelBibleChapter(selectedBook[0],chapter);
+}
 const snap=await getDoc(doc(db,bibleCollection(),bibleDocId()));
 if(snap.exists()&&snap.data().mode===bibleMode){
 bibleCurrentData=snap.data();
@@ -1195,11 +1246,22 @@ showStatus("bibleStatus","New chapter. Enter numbered verses.");
 console.error(e);
 showStatus("bibleStatus","Could not load chapter. Check Firestore Rules.");
 }
+if(BIBLE_MODES[bibleMode].readOnly){
+$("saveBibleChapter").classList.add("hidden");
+$("deleteBibleChapter").classList.add("hidden");
+$("viewBibleChapter").classList.remove("hidden");
+if(bibleCurrentData){
+showStatus("bibleStatus","Automatically generated from Telugu and English source chapters. Read-only view.");
+}else{
+showStatus("bibleStatus","No combined chapter yet. Save Telugu or English source text to generate it automatically.");
+}
+}
 }
 
 /* BUILD SAVED VERSE RECORDS */
 function collectBibleVerses(parsed=null){
 const mode=BIBLE_MODES[bibleMode];
+if(mode.readOnly&&bibleCurrentData?.verses)return bibleCurrentData.verses;
 
 if(mode.lang==="te"){
 const te=parsed?.te||parseNumberedVerses($("bibleTeluguVerses").value,"Telugu");
@@ -1249,6 +1311,7 @@ return showStatus("bibleStatus","Enter a valid chapter number.");
 }
 
 const mode=BIBLE_MODES[bibleMode];
+if(mode.readOnly)return showStatus("bibleStatus","This combined Bible is generated automatically. Edit Telugu or English source chapters instead.");
 let parsed={};
 let warnings=[];
 let verses=[];
@@ -1326,18 +1389,21 @@ showStatus("bibleStatus","Saving chapter...");
 
 await setDoc(doc(db,bibleCollection(),id),data,{merge:true});
 
+let parallelSyncWarning="";
+try{
+await syncParallelBibleChapter(selectedBook[0],chapter);
+}catch(syncError){
+console.error("Combined Bible auto-sync failed:",syncError);
+parallelSyncWarning=" Source chapter saved, but the combined chapter could not be refreshed. Check Firestore permissions.";
+}
+
 selectedChapter=chapter;
 bibleCurrentData={...data};
 
 $("saveBibleChapter").textContent="Update Chapter";
 $("deleteBibleChapter").classList.remove("hidden");
 
-showStatus(
-"bibleStatus",
-mode.lang==="both"
-?"Saved. Number-paired verses are marked for manual translation review."
-:"Chapter saved successfully."
-);
+showStatus("bibleStatus","Chapter saved successfully."+parallelSyncWarning);
 
 await renderBibleChapters();
 
@@ -1366,9 +1432,9 @@ const first=v.te;
 const second=v.en;
 
 body=`
-<div class="verseTe"><span class="verseNo">${safeText(v.number)}.</span>${safeText(first||"వచనం అందుబాటులో లేదు")}</div>
-<div class="verseEn" style="margin-top:7px">${safeText(second||"Verse not available")}</div>
-${v.matchStatus==="review"?`<p class="small">Manual review required</p>`:""}
+<div class="verseTe"><span class="verseNo">${safeText(v.number)}.</span>${safeText(first||"")}</div>
+<div class="verseEn" style="margin-top:7px">${safeText(second||"")}</div>
+
 `;
 }
 
@@ -1395,10 +1461,18 @@ $("deleteBibleChapter").addEventListener("click",async()=>{
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){
 return showStatus("bibleStatus","Admin login required.");
 }
+if(BIBLE_MODES[bibleMode]?.readOnly)return showStatus("bibleStatus","The combined Bible is generated automatically and cannot be deleted here.");
 if(!selectedBook||!confirm("Delete this chapter permanently from the selected Bible mode?"))return;
 
 try{
 await deleteDoc(doc(db,bibleCollection(),bibleDocId()));
+let parallelSyncWarning="";
+try{
+await syncParallelBibleChapter(selectedBook[0],selectedChapter);
+}catch(syncError){
+console.error("Combined Bible auto-sync after delete failed:",syncError);
+parallelSyncWarning=" Combined chapter could not be refreshed; check Firestore permissions.";
+}
 
 $("bibleTeluguVerses").value="";
 $("bibleEnglishVerses").value="";
@@ -1407,7 +1481,7 @@ bibleCurrentData=null;
 $("saveBibleChapter").textContent="Save Chapter";
 $("deleteBibleChapter").classList.add("hidden");
 
-showStatus("bibleStatus","Chapter deleted from this mode only.");
+showStatus("bibleStatus","Source chapter deleted."+parallelSyncWarning);
 await renderBibleChapters();
 
 }catch(e){
