@@ -597,6 +597,9 @@ footer strong{color:var(--gold)}
 }
 
 /* PUBLIC BIBLE READER - ON-DEMAND PICKERS + SINGLE TOOLBAR */
+.bibleSelectorRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.bibleSelectorBtn{min-width:0;font-size:13px;padding:10px 6px}
+@media(max-width:380px){.bibleSelectorRow{grid-template-columns:1fr 1fr}.bibleSelectorRow #bibleVerseSelectBtn{grid-column:1/-1}}
 .bibleSelectorRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
 .bibleSelectorBtn{width:100%;min-width:0;border:1px solid var(--gold);border-radius:11px;background:linear-gradient(145deg,#142f4e,#09192e);color:var(--gold2);padding:11px 8px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .biblePickerPanel{max-height:290px;overflow:auto;padding:9px;margin:7px 0 10px;border:1px solid var(--gold);border-radius:12px;background:#091a2d;box-shadow:0 8px 22px #0006}
@@ -691,6 +694,10 @@ footer strong{color:var(--gold)}
 #bibleReader .publicBibleReader {
   overflow: visible;
 }
+
+.bibleSelectorRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.bibleSelectorRow .bibleSelectorBtn{min-width:0;font-size:13px;padding:10px 6px}
+@media(max-width:380px){.bibleSelectorRow{grid-template-columns:1fr 1fr}.bibleSelectorRow #bibleVerseSelectBtn{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -926,6 +933,7 @@ target="_blank" rel="noopener noreferrer">
    <div class="bibleSelectorRow">
    <button type="button" id="bibleBookSelectBtn" class="bibleSelectorBtn">పుస్తకం ఎంచుకోండి ▾</button>
    <button type="button" id="bibleChapterSelectBtn" class="bibleSelectorBtn">అధ్యాయం ▾</button>
+   <button type="button" id="bibleVerseSelectBtn" class="bibleSelectorBtn">వచనం ఎంచుకోండి ▾</button>
   </div>
   <div id="bibleBookPicker" class="biblePickerPanel" hidden><div class="biblePickerTitle">పరిశుద్ధ గ్రంథములోని 66 పుస్తకాలు</div><div id="bibleBookOptions" class="bibleBookOptions"></div></div>
   <div id="bibleChapterPicker" class="biblePickerPanel" hidden><div class="biblePickerTitle">అధ్యాయాన్ని ఎంచుకోండి</div><div id="bibleChapterOptions" class="bibleChapterOptions"></div></div>
@@ -1865,7 +1873,13 @@ function renderPublicBibleReader(){
 }
 async function openBibleChapterDoc(book,chapter){
  const target=publicBibleChapters.find(x=>x.mode===publicBibleMode&&x.bookId===book[0]&&Number(x.chapterNumber)===Number(chapter));
- if(!target)return false;publicBibleBook=book;publicBibleChapter=Number(chapter);publicBibleDoc=target;activePublicVerse=null;$("bibleReaderTools").hidden=true;$("bibleDisplayOptionsPanel").hidden=true;renderPublicBibleReader();$("bibleBookPicker").hidden=true;$("bibleChapterPicker").hidden=true;$("bibleVersePicker").hidden=true;$("bibleReader").scrollTo({top:0,behavior:"smooth"});return true;
+ if(!target)return false;
+ clearPublicVerseSelection();
+ publicBibleBook=book;publicBibleChapter=Number(chapter);publicBibleDoc=target;activePublicVerse=null;
+ $("bibleReaderTools").hidden=true;$("bibleDisplayOptionsPanel").hidden=true;
+ renderPublicBibleReader();
+ $("bibleBookPicker").hidden=true;$("bibleChapterPicker").hidden=true;$("bibleVersePicker").hidden=true;
+ $("bibleReader").scrollTo({top:0,behavior:"smooth"});return true;
 }
 function bibleAdjacent(delta){
  const all=publicBibleChapters.filter(x=>x.mode===publicBibleMode).map(x=>({bi:PUBLIC_BIBLE_BOOKS.findIndex(b=>b[0]===x.bookId),ch:Number(x.chapterNumber)})).filter(x=>x.bi>=0).sort((a,b)=>a.bi-b.bi||a.ch-b.ch);
@@ -1873,6 +1887,13 @@ function bibleAdjacent(delta){
 }
 $("bibleBookSelectBtn").addEventListener("click",()=>{$("bibleBookPicker").hidden=!$("bibleBookPicker").hidden;$ ("bibleChapterPicker").hidden=true;$ ("bibleVersePicker").hidden=true;});
 $("bibleChapterSelectBtn").addEventListener("click",()=>{$("bibleChapterPicker").hidden=!$("bibleChapterPicker").hidden;$ ("bibleBookPicker").hidden=true;$ ("bibleVersePicker").hidden=true;});
+$("bibleVerseSelectBtn").addEventListener("click",()=>{
+ if(!Array.isArray(publicBibleDoc?.verses)||!publicBibleDoc.verses.length)return;
+ renderBibleRails(true);
+ $("bibleVersePicker").hidden=!$("bibleVersePicker").hidden;
+ $("bibleBookPicker").hidden=true;
+ $("bibleChapterPicker").hidden=true;
+});
 $("bibleBookOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-book]");if(!b)return;const book=PUBLIC_BIBLE_BOOKS.find(x=>x[0]===b.dataset.readerBook);if(!book)return;const first=publicBibleChapters.filter(x=>x.mode===publicBibleMode&&x.bookId===book[0]).sort((a,b)=>Number(a.chapterNumber)-Number(b.chapterNumber))[0];if(first){openBibleChapterDoc(book,first.chapterNumber);$("bibleBookPicker").hidden=true;$ ("bibleChapterPicker").hidden=false;}});
 $("bibleChapterOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-chapter]");if(!b)return;openBibleChapterDoc(publicBibleBook,b.dataset.readerChapter);$("bibleChapterPicker").hidden=true;renderBibleRails(true);});
 function clearPublicVerseSelection(){
@@ -1994,8 +2015,10 @@ if(window.__PENTEKOSTU_REMOVE_FALLBACK__)window.__PENTEKOSTU_REMOVE_FALLBACK__()
     if(back){e.preventDefault();show("home");}
   };
   function installFallback(){
-    revealHome();
+    // Do not reset a working page to Home after five seconds. The fallback
+    // is only activated when the main application failed to initialize.
     if(!window.__PENTEKOSTU_MAIN_READY__){
+      revealHome();
       window.__PENTEKOSTU_FALLBACK_NAV__=true;
       document.addEventListener("click",fallbackHandler,true);
     }
