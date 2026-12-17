@@ -624,7 +624,6 @@ footer strong{color:var(--gold)}
 .publicBibleVerseNo{border:0;background:transparent;color:var(--gold);font-weight:800;text-align:left;align-self:start;padding:4px 0}
 .publicBibleVerse.activeVerse{border:1px solid #e4c276!important;outline:none!important;border-radius:9px;background:transparent!important;box-sizing:border-box}
 .publicBibleVerse.activeVerse .publicBibleText{text-decoration:underline!important;text-decoration-color:#e4c276!important;text-decoration-thickness:1px!important;text-underline-offset:5px!important}
-.publicBibleVerse.underlined .publicBibleText{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
 .publicBibleVerse.text-yellow .publicBibleText{color:#f4d35e!important}
 .publicBibleVerse.text-green .publicBibleText{color:#45c878!important}
 .publicBibleVerse.text-blue .publicBibleText{color:#4696ff!important}
@@ -1847,7 +1846,7 @@ function renderPublicBibleReader(){
   if(mode.lang==="te")content=`<div class="publicBibleText te">${safeText(mark.editText??v.te??"")}</div>`;
   else if(mode.lang==="en")content=`<div class="publicBibleText en">${safeText(mark.editText??v.en??"")}</div>`;
   else {const first=mode.first==="te"?v.te:v.en,second=mode.first==="te"?v.en:v.te,fc=mode.first==="te"?"te":"en",sc=mode.first==="te"?"en":"te";content=`<div class="publicBibleText ${fc}">${safeText(first||"")}</div><div class="publicBibleText ${sc} secondaryVerse">${safeText(second||"")}</div>`;}
-  return `<div class="publicBibleVerse ${activePublicVerse===i?"activeVerse":""} ${mark.color?`text-${mark.color}`:""} ${mark.underline?"underlined":""}" data-verse-index="${i}" role="button" tabindex="0" aria-label="Select verse ${no}"><button type="button" class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div class="publicBibleVerseContent">${content}</div></div>`;
+  return `<div class="publicBibleVerse ${activePublicVerse===i?"activeVerse":""} ${mark.color?`text-${mark.color}`:""}" data-verse-index="${i}" role="button" tabindex="0" aria-label="Select verse ${no}"><button type="button" class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div class="publicBibleVerseContent">${content}</div></div>`;
  }).join("")||'<p class="emptyMessage">ఈ అధ్యాయం ఇంకా అందుబాటులో లేదు.</p>';
  // Attach handlers directly to each newly-rendered verse. This avoids relying on
  // bubbling/delegation, which can fail when the action toolbar is moved into a row.
@@ -1884,6 +1883,7 @@ function clearPublicVerseSelection(){
  $("biblePersonalPanel").hidden=true;
  $("bibleSearchPanel").hidden=true;
  $("bibleMemorizePanel").hidden=true;
+ if($("bibleNotesPanel"))$("bibleNotesPanel").hidden=true;
  resetBibleToolsHost();
 }
 function selectPublicVerse(i,scroll=true){
@@ -1893,6 +1893,11 @@ function selectPublicVerse(i,scroll=true){
  document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));
  selectedRow.classList.add("activeVerse");
  activePublicVerse=i;
+ $("bibleDisplayOptionsPanel").hidden=true;
+ $("biblePersonalPanel").hidden=true;
+ $("bibleSearchPanel").hidden=true;
+ $("bibleMemorizePanel").hidden=true;
+ if($("bibleNotesPanel"))$("bibleNotesPanel").hidden=true;
  $("bibleReaderTools").hidden=false;
  placeBibleToolsNearSelectedVerse(selectedRow);
  if(scroll)selectedRow.scrollIntoView({behavior:"smooth",block:"nearest"});
