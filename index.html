@@ -942,6 +942,7 @@ target="_blank" rel="noopener noreferrer">
    <button type="button" data-bible-tool="note">నోట్స్</button>
    <button type="button" data-bible-tool="search">వెతుకు</button>
    <button type="button" data-bible-tool="image">చిత్రం</button>
+   <button type="button" data-bible-tool="color">Colour</button>
    <button type="button" data-bible-tool="memorize">కంఠస్థం</button>
   </div>
   <div id="bibleDisplayOptionsPanel" class="bibleExtraPanel" hidden>
@@ -997,7 +998,7 @@ return String(v??"").replace(/[&<>"']/g,c=>({
 function isHttpsUrl(v){
 try{
 return new URL(v).protocol==="https:";
-}catch{
+ }catch{
 return false;
 }
 }
@@ -1701,7 +1702,7 @@ const PUBLIC_BIBLE_BOOKS=[
 const PUBLIC_BIBLE_MODES={
 te:{label:"తెలుగు బైబిల్",collection:"bibleTeluguChapters",lang:"te"},
 en:{label:"English Bible",collection:"bibleEnglishChapters",lang:"en"},
-"te-en":{label:"తెలుగు → English",collection:"bibleParallelChapters",lang:"both",first:"te"}
+"te-en":{label:"తెలుగు + English",collection:"bibleParallelChapters",lang:"both",first:"te"}
 };
 let publicBibleMode="te",publicBibleTestament="OT",publicBibleChapters=[];
 let publicBibleBook=null,publicBibleChapter=null,publicBibleDoc=null;
@@ -1745,7 +1746,7 @@ async function choosePublicBibleMode(mode){
   publicBibleChapters=await getCollection(PUBLIC_BIBLE_MODES[mode].collection);
   // English and Telugu-English readers must use the exact verse numbering
   // already stored in the Telugu Bible for the same book/chapter/index.
-  if(mode!=="te"){
+  if(mode==="en"){
    try{
     const teluguChapters=await getCollection(PUBLIC_BIBLE_MODES.te.collection);
     const teluguByChapter=new Map(teluguChapters.map(doc=>[
@@ -1902,6 +1903,7 @@ $("bibleReaderTools").addEventListener("click",async e=>{
  const b=e.target.closest("[data-bible-tool]");if(!b)return;const tool=b.dataset.bibleTool;
  const i=activePublicVerse??0,verse=publicBibleDoc?.verses?.[i];if(!verse&&tool!=="search")return;
  if(tool==="display"){$("bibleDisplayOptionsPanel").hidden=!$("bibleDisplayOptionsPanel").hidden;const opened=!$("bibleDisplayOptionsPanel").hidden;b.setAttribute("aria-pressed",String(opened));b.classList.toggle("selectedTool",opened);return;}
+ if(tool==="color"){$("biblePersonalPanel").hidden=false;$("bibleSearchPanel").hidden=true;$("bibleMemorizePanel").hidden=true;$("biblePersonalPanel").innerHTML=`<h4>వచన రంగు</h4><div class="bibleColourOptions"><button type="button" data-reader-color="yellow" aria-label="Yellow"></button><button type="button" data-reader-color="green" aria-label="Green"></button><button type="button" data-reader-color="blue" aria-label="Blue"></button><button type="button" data-reader-color="pink" aria-label="Pink"></button><button type="button" data-reader-color="orange" aria-label="Orange"></button><button type="button" data-reader-color="white" aria-label="White"></button><button type="button" data-reader-color="purple" aria-label="Purple"></button><button type="button" data-reader-color="red" aria-label="Red"></button><button type="button" data-reader-color="teal" aria-label="Teal"></button></div>`;return;}
  if(tool==="share"||tool==="copy"){b.classList.add("selectedTool");b.setAttribute("aria-pressed","true");setTimeout(()=>{b.classList.remove("selectedTool");b.setAttribute("aria-pressed","false");},650);}
  const txt=verseTextByIndex(i);
  if(tool==="comment"){$("biblePersonalPanel").hidden=false;$ ("biblePersonalPanel").innerHTML=`<h4>Comment</h4><textarea id="biblePersonalText" class="searchBox" rows="3">${safeText(bibleSaved()[i]?.comment||"")}</textarea><button id="biblePersonalSave">Save Comment</button>`;$ ("biblePersonalSave").onclick=()=>{const saved=bibleSaved();saved[i]={...(saved[i]||{}),comment:$("biblePersonalText").value};saveBibleSaved(saved);renderPublicBibleReader();};}
