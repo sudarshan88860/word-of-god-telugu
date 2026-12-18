@@ -1752,32 +1752,9 @@ async function choosePublicBibleMode(mode){
  go("bibleBooks");
  try{
   publicBibleChapters=await getCollection(PUBLIC_BIBLE_MODES[mode].collection);
-  // English and Telugu-English readers must use the exact verse numbering
-  // already stored in the Telugu Bible for the same book/chapter/index.
-  if(mode==="en"){
-   try{
-    const teluguChapters=await getCollection(PUBLIC_BIBLE_MODES.te.collection);
-    const teluguByChapter=new Map(teluguChapters.map(doc=>[
-     `${doc.bookId}_${Number(doc.chapterNumber)}`,doc
-    ]));
-    publicBibleChapters=publicBibleChapters.map(doc=>{
-     const teluguDoc=teluguByChapter.get(`${doc.bookId}_${Number(doc.chapterNumber)}`);
-     if(!teluguDoc||!Array.isArray(teluguDoc.verses)||!Array.isArray(doc.verses))return doc;
-     return {
-      ...doc,
-      verses:doc.verses.map((verse,index)=>{
-       const teluguVerse=teluguDoc.verses[index];
-       const originalNumber=teluguVerse?.number;
-       return originalNumber===null||originalNumber===undefined||String(originalNumber).trim()===""
-        ?verse
-        :{...verse,number:String(originalNumber).trim()};
-      })
-     };
-    });
-   }catch(numberError){
-    console.warn("Could not load Telugu Bible verse numbers; using the selected Bible's stored numbers.",numberError);
-   }
-  }
+  // Keep each language's saved verse number unchanged. Telugu and English
+  // verses are paired by their exact number when the admin generates the
+  // combined collection; array-index remapping can pair the wrong verses.
   $("publicBibleModeStatus").textContent=PUBLIC_BIBLE_MODES[mode].label;
   renderPublicBibleBooks();
  }catch(e){
