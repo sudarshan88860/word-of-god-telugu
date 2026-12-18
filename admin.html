@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -369,6 +370,7 @@ PENTEKOSTU MINISTRIES OFFICIAL CHP
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,serverTimestamp,setDoc,getDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 const firebaseConfig={
 apiKey:"AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
 authDomain:"word-of-god-c7d8a.firebaseapp.com",
@@ -378,22 +380,26 @@ messagingSenderId:"710905619226",
 appId:"1:710905619226:web:69e0b4285340dd759b42a3",
 measurementId:"G-BWMSWMGRSJ"
 };
+
 const ADMIN_UID="mlFXZs2tdGfDrgFbsK2RlcHzE962";
 const CLOUDINARY_CLOUD_NAME="irgknjzd";
 const CLOUDINARY_UPLOAD_PRESET="pentekostu_gallery";
 const WEBSITE_URL="https://sudarshan88860.github.io/word-of-god-telugu/";
 const LOGO_URL="https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png";
+
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const collator=new Intl.Collator("te",{sensitivity:"base"});
+
 const TELUGU_LETTERS=[
 "అ","ఆ","ఇ","ఈ","ఉ","ఊ","ఋ","ౠ","ఎ","ఏ","ఐ","ఒ","ఓ","ఔ",
 "క","ఖ","గ","ఘ","ఙ","చ","ఛ","జ","ఝ","ఞ","ట","ఠ","డ","ఢ",
 "ణ","త","థ","ద","ధ","న","ప","ఫ","బ","భ","మ","య","ర","ల",
 "వ","శ","ష","స","హ","ళ","క్ష","ఱ"
 ];
+
 const BIBLE_BOOKS=[
 ["genesis","ఆదికాండము","Genesis","OT",50],["exodus","నిర్గమకాండము","Exodus","OT",40],
 ["leviticus","లేవీయకాండము","Leviticus","OT",27],["numbers","సంఖ్యాకాండము","Numbers","OT",36],
@@ -430,11 +436,14 @@ const BIBLE_BOOKS=[
 ["3john","3 యోహాను","3 John","NT",1],["jude","యూదా","Jude","NT",1],
 ["revelation","ప్రకటన గ్రంథము","Revelation","NT",22]
 ];
+
 let bibleVerseCounts={};
+
 const bibleCountsReady=fetch("https://raw.githubusercontent.com/bkuhl/bible-verse-counts-per-chapter/master/bible.json")
- .then(r=>{if(!r.ok)throw Error("Verse-count data unavailable");return r.json()})
- .then(data=>{data.forEach(book=>{const match=BIBLE_BOOKS.find(b=>b[2]===book.book);if(match)bibleVerseCounts[match[0]]=book.chapters.map(c=>Number(c.verses))})})
- .catch(e=>console.warn("Bible verse counts could not be loaded:",e));
+.then(r=>{if(!r.ok)throw Error("Verse-count data unavailable");return r.json()})
+.then(data=>{data.forEach(book=>{const match=BIBLE_BOOKS.find(b=>b[2]===book.book);if(match)bibleVerseCounts[match[0]]=book.chapters.map(c=>Number(c.verses))})})
+.catch(e=>console.warn("Bible verse counts could not be loaded:",e));
+
 let allSongs=[],allVideos=[],allGallery=[];
 let selectedSongLetter="",selectedVideoLetter="";
 let editingGalleryId=null,editingSongId=null,editingVideoId=null;
@@ -442,9 +451,11 @@ let selectedBook=null,selectedChapter=1,selectedVerse=1,bibleCurrentData=null,bi
 let navStack=["home"],currentView="home";
 let touchStartX=0,touchStartY=0;
 let statisticsTimer=null,statisticsLoading=false;
+
 const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const isHttpsUrl=v=>{try{return new URL(v).protocol==="https:"}catch{return false}};
 const showStatus=(id,msg)=>$(id).textContent=msg;
+
 function getYouTubeId(v){
 try{
 const u=new URL(v),h=u.hostname.toLowerCase();
@@ -455,14 +466,18 @@ const p=u.pathname.split("/");
 return["embed","shorts","live"].includes(p[1])?p[2]||"":"";
 }catch{return""}
 }
+
 function youtubeEmbed(v){
 const id=getYouTubeId(v);
 return id?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id):"";
 }
+
 function hideReaders(){closeSongReader(false);closeVideoReader(false)}
+
 function stopStatisticsAutoRefresh(){
 if(statisticsTimer){clearInterval(statisticsTimer);statisticsTimer=null}
 }
+
 function showView(view,push=true){
 hideReaders();
 if(view!=="statisticsPanel")stopStatisticsAutoRefresh();
@@ -473,6 +488,7 @@ currentView=view;
 if(push){navStack.push(view);history.pushState({adminView:view},"","#"+view)}
 window.scrollTo(0,0);
 }
+
 function goBack(fromPop=false){
 if($("songReader").classList.contains("show")){closeSongReader(false);if(!fromPop&&history.state?.reader)history.back();return}
 if($("videoReader").classList.contains("show")){closeVideoReader(false);if(!fromPop&&history.state?.reader)history.back();return}
@@ -481,15 +497,19 @@ const prev=navStack[navStack.length-1]||"home";
 showView(prev,false);
 if(!fromPop)history.back();
 }
+
 document.querySelectorAll("[data-panel]").forEach(b=>{
 b.addEventListener("click",()=>{
 showView(b.dataset.panel);
 if(b.dataset.panel==="statisticsPanel")startStatisticsAutoRefresh();
 });
 });
+
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>goBack()));
+
 history.replaceState({adminView:"home"},"","#admin-home");
 history.pushState({adminView:"home-guard"},"","#admin-home");
+
 window.addEventListener("popstate",(event)=>{
 if($("songReader").classList.contains("show")){closeSongReader(false);return}
 if($("videoReader").classList.contains("show")){closeVideoReader(false);return}
@@ -502,17 +522,20 @@ if(currentView==="biblePanel"&&event.state?.biblePage){
 if(navStack.length>1){navStack.pop();showView(navStack[navStack.length-1]||"home",false)}
 else{history.pushState({adminView:"home-guard"},"","#admin-home");showView("home",false)}
 });
+
 document.addEventListener("keydown",e=>{
- if(e.key!=="Backspace"||e.altKey||e.ctrlKey||e.metaKey)return;
- const t=e.target,tag=t?.tagName?.toLowerCase();
- if(tag==="input"||tag==="textarea"||tag==="select"||t?.isContentEditable)return;
- if(currentView!=="home"){e.preventDefault();history.back();}
+if(e.key!=="Backspace"||e.altKey||e.ctrlKey||e.metaKey)return;
+const t=e.target,tag=t?.tagName?.toLowerCase();
+if(tag==="input"||tag==="textarea"||tag==="select"||t?.isContentEditable)return;
+if(currentView!=="home"){e.preventDefault();history.back();}
 });
+
 document.addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].screenX;touchStartY=e.changedTouches[0].screenY},{passive:true});
 document.addEventListener("touchend",e=>{
 const dx=e.changedTouches[0].screenX-touchStartX,dy=e.changedTouches[0].screenY-touchStartY;
 if(dx>100&&Math.abs(dy)<80&&currentView!=="home")goBack();
 },{passive:true});
+
 onAuthStateChanged(auth,async user=>{
 if(user&&user.uid===ADMIN_UID){
 $("loginBox").classList.add("hidden");
@@ -526,6 +549,7 @@ $("loginBox").classList.remove("hidden");
 if(user){await signOut(auth);$("loginStatus").textContent="This account is not authorized as Admin."}
 }
 });
+
 $("loginBtn").addEventListener("click",async()=>{
 showStatus("loginStatus","Signing in...");
 try{
@@ -533,18 +557,23 @@ await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").valu
 showStatus("loginStatus","Login successful.");
 }catch(e){console.error(e);showStatus("loginStatus","Login failed. Check Email and Password.")}
 });
+
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+
 function displayStat(id,value){$(id).textContent=Number(value).toLocaleString("en-IN")}
+
 function getLocalDate(){
 const d=new Date();
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
 function getTimestampMillis(value){
 if(!value)return 0;
 if(typeof value.toDate==="function")return value.toDate().getTime();
 if(value instanceof Date)return value.getTime();
 return 0;
 }
+
 async function loadStatistics(){
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID||statisticsLoading)return;
 statisticsLoading=true;
@@ -578,11 +607,14 @@ console.error("Statistics error:",e);
 showStatus("statisticsStatus","Could not load statistics. Check Firestore Security Rules and tracking data.");
 }finally{statisticsLoading=false}
 }
+
 function startStatisticsAutoRefresh(){
 stopStatisticsAutoRefresh();loadStatistics();
 statisticsTimer=setInterval(()=>{if(currentView==="statisticsPanel")loadStatistics()},15000);
 }
+
 $("refreshStatistics").addEventListener("click",loadStatistics);
+
 async function uploadGalleryPhoto(){
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return showStatus("galleryStatus","Admin login required.");
 const file=$("galleryPhotoFile").files[0];
@@ -603,20 +635,26 @@ showStatus("galleryStatus","Photo uploaded. Press Save.");
 }catch(e){console.error(e);showStatus("galleryStatus","Photo upload failed: "+e.message)}
 finally{btn.disabled=false;btn.textContent=old}
 }
+
 $("uploadGalleryPhotoBtn").addEventListener("click",uploadGalleryPhoto);
+
 function updateGalleryPreview(){
 const u=$("galleryImageUrl").value.trim(),img=$("galleryImagePreview");
 if(isHttpsUrl(u)){img.src=u;img.classList.remove("hidden");img.onerror=()=>img.classList.add("hidden")}
 else{img.removeAttribute("src");img.classList.add("hidden")}
 }
+
 $("galleryImageUrl").addEventListener("input",updateGalleryPreview);
+
 function resetGalleryForm(){
 editingGalleryId=null;
 $("galleryTitle").value="";$("galleryDate").value="";$("galleryImageUrl").value="";$("galleryPhotoFile").value="";
 $("galleryImagePreview").removeAttribute("src");$("galleryImagePreview").classList.add("hidden");
 $("saveGalleryBtn").textContent="Save";$("cancelGalleryBtn").classList.add("hidden");
 }
+
 $("cancelGalleryBtn").addEventListener("click",()=>{resetGalleryForm();showStatus("galleryStatus","Edit cancelled.")});
+
 $("saveGalleryBtn").addEventListener("click",async()=>{
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return showStatus("galleryStatus","Admin login required.");
 const title=$("galleryTitle").value.trim(),date=$("galleryDate").value,imageUrl=$("galleryImageUrl").value.trim();
@@ -629,6 +667,7 @@ else await addDoc(collection(db,"gallery"),{...data,createdAt:serverTimestamp()}
 $("galleryDateFilter").value=date;resetGalleryForm();showStatus("galleryStatus","Saved successfully.");await loadGallery();
 }catch(e){console.error(e);showStatus("galleryStatus","Save failed. Check Firestore permissions.")}
 });
+
 async function loadGallery(){
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
 $("galleryList").textContent="Loading...";
@@ -639,6 +678,7 @@ allGallery.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 renderGallery();
 }catch(e){console.error(e);$("galleryList").textContent="Could not load promises."}
 }
+
 function renderGallery(){
 const date=$("galleryDateFilter").value;
 if(!date){$("galleryList").textContent="Select a date first.";return}
@@ -651,8 +691,10 @@ ${isHttpsUrl(x.imageUrl)?`<a href="${safeText(x.imageUrl)}" target="_blank" rel=
 <button class="secondary" data-gallery-edit="${safeText(x.id)}">Edit</button>
 <button class="danger" data-gallery-delete="${safeText(x.id)}">Delete</button></div>`).join("");
 }
+
 $("galleryDateFilter").addEventListener("change",renderGallery);
 $("refreshGallery").addEventListener("click",loadGallery);
+
 $("galleryList").addEventListener("click",async e=>{
 const ed=e.target.closest("[data-gallery-edit]"),del=e.target.closest("[data-gallery-delete]");
 if(ed){
@@ -667,46 +709,58 @@ try{await deleteDoc(doc(db,"gallery",del.dataset.galleryDelete));await loadGalle
 catch(e){console.error(e);showStatus("galleryStatus","Delete failed.")}
 }
 });
+
 function firstTeluguLetter(title){
 const t=String(title||"").trim();
 return TELUGU_LETTERS.find(l=>t.startsWith(l))||"";
 }
+
 function normalizedLyrics(v){
 return String(v??"").normalize("NFKC").toLocaleLowerCase("te").replace(/\s+/gu," ").trim();
 }
+
 function renderSongAlphabet(){
 const present=new Set(allSongs.map(x=>firstTeluguLetter(x.title)).filter(Boolean));
 const letters=TELUGU_LETTERS.filter(l=>present.has(l));
 $("songAlphabet").innerHTML=letters.length?letters.map(l=>`<button class="${selectedSongLetter===l?"active":""}" data-letter="${safeText(l)}">${l}</button>`).join(""):"<p class='small'>No songs uploaded.</p>";
 }
+
 function renderVideoAlphabet(){
 const present=new Set(allVideos.map(x=>firstTeluguLetter(x.title)).filter(Boolean));
 const letters=TELUGU_LETTERS.filter(l=>present.has(l));
 $("videoAlphabet").innerHTML=letters.length?letters.map(l=>`<button class="${selectedVideoLetter===l?"active":""}" data-letter="${safeText(l)}">${l}</button>`).join(""):"<p class='small'>No videos uploaded.</p>";
 }
+
 function showSongLetters(){
 selectedSongLetter="";$("songAlphabetSection").classList.remove("hidden");$("songResultsSection").classList.add("hidden");$("songSearch").value="";renderSongAlphabet();
 }
+
 function showVideoLetters(){
 selectedVideoLetter="";$("videoAlphabetSection").classList.remove("hidden");$("videoResultsSection").classList.add("hidden");renderVideoAlphabet();
 }
+
 $("songAlphabet").addEventListener("click",e=>{
 const b=e.target.closest("[data-letter]");if(!b)return;
 selectedSongLetter=b.dataset.letter;$("selectedSongLetterText").textContent="Selected Letter: "+selectedSongLetter;
 $("songAlphabetSection").classList.add("hidden");$("songResultsSection").classList.remove("hidden");$("songSearch").value="";renderSongs();
 });
+
 $("videoAlphabet").addEventListener("click",e=>{
 const b=e.target.closest("[data-letter]");if(!b)return;
 selectedVideoLetter=b.dataset.letter;$("selectedVideoLetterText").textContent="Selected Letter: "+selectedVideoLetter;
 $("videoAlphabetSection").classList.add("hidden");$("videoResultsSection").classList.remove("hidden");renderVideos();
 });
+
 $("changeSongLetter").addEventListener("click",showSongLetters);
 $("changeVideoLetter").addEventListener("click",showVideoLetters);
+
 function resetSongForm(){
 editingSongId=null;$("songTitle").value="";$("songLyrics").value="";$("songAudioUrl").value="";$("songVideoUrl").value="";
 $("saveSongBtn").textContent="Save";$("cancelSongBtn").classList.add("hidden");
 }
+
 $("cancelSongBtn").addEventListener("click",()=>{resetSongForm();showStatus("songStatus","Edit cancelled.")});
+
 async function loadSongs(){
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
 try{
@@ -721,6 +775,7 @@ else renderSongs();
 }
 }catch(e){console.error(e);$("songsList").textContent="Could not load songs."}
 }
+
 function renderSongs(){
 if(!selectedSongLetter){$("songsList").textContent="Select a letter.";return}
 const q=$("songSearch").value.trim().toLocaleLowerCase("te");
@@ -732,8 +787,10 @@ $("songsList").innerHTML=list.map(x=>`
 <button class="secondary" data-song-edit="${safeText(x.id)}">Edit</button>
 <button class="danger" data-song-delete="${safeText(x.id)}">Delete</button></div>`).join("");
 }
+
 $("songSearch").addEventListener("input",renderSongs);
 $("refreshSongs").addEventListener("click",loadSongs);
+
 $("saveSongBtn").addEventListener("click",async()=>{
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return showStatus("songStatus","Admin login required.");
 const title=$("songTitle").value.trim(),lyrics=$("songLyrics").value.trim(),audioUrl=$("songAudioUrl").value.trim(),songVideoUrl=$("songVideoUrl").value.trim();
@@ -750,6 +807,7 @@ else await addDoc(collection(db,"songs"),{...data,createdAt:serverTimestamp()});
 resetSongForm();await loadSongs();showStatus("songStatus","Saved successfully.");
 }catch(e){console.error(e);showStatus("songStatus","Save failed.")}
 });
+
 function renderLyricsFormatted(text){
 const lines=String(text||"").split(/\r?\n/);let html="",section="plain",buffer=[];
 const flush=()=>{if(buffer.length){html+=`<div class="lyric-section ${section==="pallavi"?"pallavi":section==="charanam"?"charanam":""}">${safeText(buffer.join("\n"))}</div>`;buffer=[]}};
@@ -760,6 +818,7 @@ buffer.push(line);
 }
 flush();return html;
 }
+
 function openSongReader(x){
 $("readerSongTitle").textContent=x.title||"Song";$("readerSongLyrics").innerHTML=renderLyricsFormatted(x.lyrics||"");
 const a=$("readerAudio"),embed=youtubeEmbed(x.songVideoUrl||"");
@@ -767,14 +826,17 @@ if(isHttpsUrl(x.audioUrl||"")){a.src=x.audioUrl;$("readerAudioArea").classList.r
 else{a.pause();a.removeAttribute("src");$("readerAudioArea").classList.add("hidden")}
 if(embed){$("readerVideo").src=embed;$("readerVideoArea").classList.remove("hidden")}
 else{$("readerVideo").removeAttribute("src");$("readerVideoArea").classList.add("hidden")}
- $("songReader").classList.add("show");document.body.style.overflow="hidden";history.pushState({reader:"song"},"","#song-reader");
+$("songReader").classList.add("show");document.body.style.overflow="hidden";history.pushState({reader:"song"},"","#song-reader");
 }
+
 function closeSongReader(pop=true){
 $("readerAudio").pause();$("readerAudio").removeAttribute("src");$("readerVideo").removeAttribute("src");
 $("songReader").classList.remove("show");$("readerAudioArea").classList.add("hidden");$("readerVideoArea").classList.add("hidden");
 document.body.style.overflow="";if(pop&&history.state?.reader==="song")history.back();
 }
+
 $("closeSongReader").addEventListener("click",()=>closeSongReader());
+
 $("songsList").addEventListener("click",async e=>{
 const op=e.target.closest("[data-song-open]"),ed=e.target.closest("[data-song-edit]"),del=e.target.closest("[data-song-delete]");
 if(op){const x=allSongs.find(a=>a.id===op.dataset.songOpen);if(x)openSongReader(x)}
@@ -789,16 +851,21 @@ try{await deleteDoc(doc(db,"songs",del.dataset.songDelete));await loadSongs();sh
 catch(e){console.error(e);showStatus("songStatus","Delete failed.")}
 }
 });
+
 function updateVideoPreview(){
 const id=getYouTubeId($("videoUrl").value.trim());
 $("videoPreviewArea").innerHTML=id?`<img class="videoThumb" src="https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg" alt="Video thumbnail">`:"";
 }
+
 $("videoUrl").addEventListener("input",updateVideoPreview);
+
 function resetVideoForm(){
 editingVideoId=null;$("videoTitle").value="";$("videoUrl").value="";$("videoPreviewArea").innerHTML="";
 $("saveVideoBtn").textContent="Save";$("cancelVideoBtn").classList.add("hidden");
 }
+
 $("cancelVideoBtn").addEventListener("click",()=>{resetVideoForm();showStatus("videoStatus","Edit cancelled.")});
+
 async function loadVideos(){
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;
 try{
@@ -808,6 +875,7 @@ if(selectedVideoLetter&&!allVideos.some(x=>firstTeluguLetter(x.title)===selected
 else renderVideos();
 }catch(e){console.error(e);$("videosList").textContent="Could not load videos."}
 }
+
 function renderVideos(){
 if(!selectedVideoLetter){$("videosList").textContent="Select a letter.";return}
 const list=[...allVideos].sort((a,b)=>collator.compare(String(a.title||""),String(b.title||""))).filter(x=>firstTeluguLetter(x.title)===selectedVideoLetter);
@@ -820,6 +888,7 @@ ${thumb?`<img class="videoThumb" src="${thumb}" alt="" loading="lazy">`:""}
 <button class="danger" data-video-delete="${safeText(x.id)}">Delete</button></div>`;
 }).join("");
 }
+
 $("saveVideoBtn").addEventListener("click",async()=>{
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return showStatus("videoStatus","Admin login required.");
 const title=$("videoTitle").value.trim(),url=$("videoUrl").value.trim(),videoId=getYouTubeId(url);
@@ -833,17 +902,21 @@ else await addDoc(collection(db,"videos"),{...data,createdAt:serverTimestamp()})
 resetVideoForm();await loadVideos();showStatus("videoStatus","Saved successfully.");
 }catch(e){console.error(e);showStatus("videoStatus","Save failed.")}
 });
+
 function openVideoReader(x){
 const embed=youtubeEmbed(x.url||"");
 if(!embed)return showStatus("videoStatus","Invalid video URL.");
 $("readerVideoTitle").textContent=x.title||"Video";$("readerVideoFrame").src=embed+"?autoplay=1";
 $("videoReader").classList.add("show");document.body.style.overflow="hidden";history.pushState({reader:"video"},"","#video-reader");
 }
+
 function closeVideoReader(pop=true){
 $("readerVideoFrame").removeAttribute("src");$("videoReader").classList.remove("show");document.body.style.overflow="";
 if(pop&&history.state?.reader==="video")history.back();
 }
+
 $("closeVideoReader").addEventListener("click",()=>closeVideoReader());
+
 $("videosList").addEventListener("click",async e=>{
 const op=e.target.closest("[data-video-open]"),ed=e.target.closest("[data-video-edit]"),del=e.target.closest("[data-video-delete]");
 if(op){const x=allVideos.find(a=>a.id===op.dataset.videoOpen);if(x)openVideoReader(x)}
@@ -857,6 +930,7 @@ try{await deleteDoc(doc(db,"videos",del.dataset.videoDelete));await loadVideos()
 catch(e){console.error(e);showStatus("videoStatus","Delete failed.")}
 }
 });
+
 $("refreshVideos").addEventListener("click",loadVideos);
 
 /* THREE BIBLE MODES */
@@ -865,30 +939,39 @@ te:{label:"తెలుగు బైబిల్",collection:"bibleTeluguChapter
 en:{label:"English Bible",collection:"bibleEnglishChapters",lang:"en"},
 "te-en":{label:"తెలుగు + English (Auto)",collection:"bibleParallelChapters",lang:"both",first:"te",readOnly:true}
 };
+
 let bibleMode="te";
+
 function bibleCollection(){return BIBLE_MODES[bibleMode].collection}
 function bibleDocIdFor(bookId,chapter){return bibleMode+"_"+bookId+"_"+chapter}
 function normalizeVerseNumber(value){
 return String(value).replace(/[–—]/g,"-").trim();
 }
 
-/* VERSE NUMBER PARSER */
+/* VERSE NUMBER PARSER - ENGLISH FIX */
+
 function parseNumberedVerses(raw,label){
 const source=String(raw||"").replace(/\r/g,"").trim();
 if(!source)throw Error(label+" text is empty.");
 
 const matches=[];
-const re=/(^|[౹\n])\s*(\d+(?:[-–—]\d+)?)\s*(?:[|｜.]\s*|\s+)/gu;
+
+let re;
+
+if(label==="English"){
+re=/(^|\s)(\d+(?:[-–—]\d+)?)\s+(?=[A-Z"'“‘(])/gmu;
+}else{
+re=/(^|[౹\n])\s*(\d+(?:[-–—]\d+)?)\s*(?:[|｜.]\s*|\s+)/gu;
+}
+
 let m;
 
 while((m=re.exec(source))!==null){
-const number=normalizeVerseNumber(m[2]);
-const boundary=m[1]||"";
 matches.push({
-number,
+number:normalizeVerseNumber(m[2]),
 start:re.lastIndex,
 boundaryStart:m.index,
-boundary
+boundary:m[1]||""
 });
 }
 
@@ -906,21 +989,27 @@ const next=matches[i+1];
 let textEnd=next?next.boundaryStart:source.length;
 let verseText=source.slice(item.start,textEnd).trim();
 
-// The Telugu verse-ending mark belongs to the preceding verse.
 if(next&&next.boundary==="౹"){
 verseText=verseText.replace(/\s*$/u,"")+"౹";
 }
 
-if(!verseText)throw Error(label+": Verse "+item.number+" has no text.");
-if(seen.has(item.number))throw Error(label+": Duplicate verse number "+item.number+".");
+if(!verseText){
+throw Error(label+": Verse "+item.number+" has no text.");
+}
+
+if(seen.has(item.number)){
+throw Error(label+": Duplicate verse number "+item.number+".");
+}
 
 seen.add(item.number);
 out.push({number:item.number,text:verseText});
 }
+
 return out;
 }
 
 /* CHECK ORDER, DUPLICATES, OVERLAPS AND MISSING NUMBERS */
+
 function inspectVerseSequence(verses,label){
 const warnings=[];
 let previousStart=0;
@@ -953,6 +1042,7 @@ warnings.push(label+": Missing verse numbers "+(previousEnd+1)+"-"+(start-1)+"."
 previousStart=start;
 previousEnd=end;
 }
+
 return warnings;
 }
 
@@ -963,17 +1053,30 @@ return n(a.number)-n(b.number);
 
 async function readBibleTxtFile(inputId,textareaId,statusMessage){
 const input=$(inputId),file=input.files[0];
-if(!file){showStatus("bibleStatus","Please select a TXT file.");return}
+
+if(!file){
+showStatus("bibleStatus","Please select a TXT file.");
+return;
+}
+
 if(!file.name.toLowerCase().endsWith(".txt")){
-showStatus("bibleStatus","Please select a .txt file.");input.value="";return;
+showStatus("bibleStatus","Please select a .txt file.");
+input.value="";
+return;
 }
+
 if(file.size>1024*1024){
-showStatus("bibleStatus","TXT file must be smaller than 1 MB.");input.value="";return;
+showStatus("bibleStatus","TXT file must be smaller than 1 MB.");
+input.value="";
+return;
 }
+
 try{
 let content=(await file.text()).replace(/^\uFEFF/,"");
 const lines=content.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+
 if(!lines.length)throw Error("TXT file is empty.");
+
 $(textareaId).value=lines.join("\n");
 showStatus("bibleStatus",statusMessage+" loaded "+lines.length+" lines.");
 input.value="";
@@ -982,6 +1085,7 @@ console.error(e);
 showStatus("bibleStatus",e.message||"Could not read TXT file.");
 }
 }
+
 $("uploadTeluguTxt").addEventListener("click",()=>readBibleTxtFile("bibleTeluguFile","bibleTeluguVerses","Telugu TXT"));
 $("uploadEnglishTxt").addEventListener("click",()=>readBibleTxtFile("bibleEnglishFile","bibleEnglishVerses","English TXT"));
 
@@ -996,12 +1100,15 @@ return "bibleModeCard";
 
 function setBiblePage(page,push=true){
 resetBibleCards();
+
 if(page==="bibleModeCard")$("bibleModeCard").classList.remove("hidden");
 else $(page)?.classList.remove("hidden");
+
 if(push){
 biblePageStack.push(page);
 history.pushState({adminView:"biblePanel",biblePage:page},"","#bible-"+page);
 }
+
 window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -1011,6 +1118,7 @@ function resetBibleCards(){
 
 function chooseBibleMode(mode){
 if(!BIBLE_MODES[mode])return;
+
 bibleMode=mode;
 resetBibleCards();
 $("bibleModeCard").classList.add("hidden");
@@ -1022,13 +1130,17 @@ renderBibleBooks("ALL");
 }
 
 document.querySelectorAll("[data-bible-mode]").forEach(b=>b.addEventListener("click",()=>chooseBibleMode(b.dataset.bibleMode)));
+
 $("backToBibleModes").addEventListener("click",()=>setBiblePage("bibleModeCard",true));
 
 function renderBibleBooks(testament="ALL"){
 bibleTestament=testament;
 const books=testament==="ALL"?BIBLE_BOOKS:BIBLE_BOOKS.filter(b=>b[3]===testament);
+
 $("bibleBookCount").textContent=testament==="ALL"?"All 66 Books":testament==="OT"?"పాత నిబంధన — 39 Books":"క్రొత్త నిబంధన — 27 Books";
+
 $("bibleBooks").innerHTML=books.map(b=>`<button class="bookBtn" data-book="${b[0]}"><strong>${safeText(b[1])}</strong><br><small>${safeText(b[2])}</small></button>`).join("");
+
 $("bibleChaptersCard").classList.add("hidden");
 $("bibleVerseCard").classList.add("hidden");
 $("bibleEditorCard").classList.add("hidden");
@@ -1042,21 +1154,26 @@ $("newTestamentBtn").addEventListener("click",()=>renderBibleBooks("NT"));
 $("bibleBooks").addEventListener("click",async e=>{
 const b=e.target.closest("[data-book]");
 if(!b)return;
+
 selectedBook=BIBLE_BOOKS.find(x=>x[0]===b.dataset.book);
 if(!selectedBook)return;
+
 $("selectedBibleBook").textContent=selectedBook[1];
 $("selectedBibleBookEnglish").textContent=selectedBook[2];
+
 setBiblePage("bibleChaptersCard",true);
 await renderBibleChapters();
 });
 
 async function renderBibleChapters(){
 if(!selectedBook)return;
+
 $("bibleChapters").innerHTML="<p class='small'>Loading chapters and verse counts...</p>";
 await bibleCountsReady;
 
 try{
 const snap=await getDocs(collection(db,bibleCollection()));
+
 const saved=new Set(
 snap.docs.map(d=>d.data())
 .filter(x=>x.bookId===selectedBook[0]&&x.mode===bibleMode)
@@ -1065,6 +1182,7 @@ snap.docs.map(d=>d.data())
 
 $("bibleChapters").innerHTML=Array.from({length:selectedBook[4]},(_,i)=>{
 const n=i+1,has=saved.has(n),count=bibleVerseCounts[selectedBook[0]]?.[i];
+
 return `<button class="chapterBtn ${has?"saved":""}" data-chapter="${n}"><strong>${n}</strong><small>${count?count+" verses · ":""}${has?"Edit":"Add"}</small></button>`;
 }).join("");
 
@@ -1085,37 +1203,52 @@ $("bibleBooksCard").classList.remove("hidden");
 $("bibleChapters").addEventListener("click",async e=>{
 const b=e.target.closest("[data-chapter]");
 if(!b)return;
+
 selectedChapter=Number(b.dataset.chapter);
 await openBibleEditor(selectedChapter);
 });
 
 function bibleDocId(){return bibleDocIdFor(selectedBook[0],selectedChapter)}
 
-/* AUTO-GENERATE TELUGU + ENGLISH CHAPTERS FROM THE TWO SOURCE COLLECTIONS */
+/* AUTO-GENERATE TELUGU + ENGLISH CHAPTERS */
+
 async function syncParallelBibleChapter(bookId,chapter){
 const teId=`te_${bookId}_${chapter}`;
 const enId=`en_${bookId}_${chapter}`;
 const parallelId=`te-en_${bookId}_${chapter}`;
+
 const [teSnap,enSnap,parallelSnap]=await Promise.all([
 getDoc(doc(db,"bibleTeluguChapters",teId)),
 getDoc(doc(db,"bibleEnglishChapters",enId)),
 getDoc(doc(db,"bibleParallelChapters",parallelId))
 ]);
+
 const teDoc=teSnap.exists()&&teSnap.data().mode==="te"?teSnap.data():null;
 const enDoc=enSnap.exists()&&enSnap.data().mode==="en"?enSnap.data():null;
+
 const parallelRef=doc(db,"bibleParallelChapters",parallelId);
+
 if(!teDoc&&!enDoc){
 if(parallelSnap.exists())await deleteDoc(parallelRef);
 return;
 }
+
 const teMap=new Map((teDoc?.verses||[]).map(v=>[normalizeVerseNumber(v.number),String(v.te??v.text??"")]));
 const enMap=new Map((enDoc?.verses||[]).map(v=>[normalizeVerseNumber(v.number),String(v.en??v.text??"")]));
+
 const labels=[...new Set([...teMap.keys(),...enMap.keys()].filter(Boolean))].sort((a,b)=>{
 const aa=Number(String(a).split("-")[0]),bb=Number(String(b).split("-")[0]);
 return aa-bb||String(a).localeCompare(b,undefined,{numeric:true});
 });
-const verses=labels.map(number=>({number,te:teMap.get(number)||"",en:enMap.get(number)||""}));
+
+const verses=labels.map(number=>({
+number,
+te:teMap.get(number)||"",
+en:enMap.get(number)||""
+}));
+
 const meta=teDoc||enDoc;
+
 const data={
 mode:"te-en",
 bookId,
@@ -1127,6 +1260,7 @@ verses,
 updatedAt:serverTimestamp(),
 ...(parallelSnap.exists()?{}:{createdAt:serverTimestamp()})
 };
+
 await setDoc(parallelRef,data,{merge:true});
 }
 
@@ -1141,20 +1275,26 @@ document.querySelectorAll("[data-bible-book-jump]").forEach(b=>b.addEventListene
 async function openBibleVersePicker(chapter){
 selectedChapter=chapter;
 setBiblePage("bibleVerseCard",true);
+
 const count=bibleVerseCounts[selectedBook[0]]?.[chapter-1]||0;
 
 $("bibleVersePickerTitle").textContent=selectedBook[1]+" — "+chapter+"వ అధ్యాయం | Select Verse";
 $("bibleVerseNumbers").innerHTML="<p class='small'>Loading saved verses...</p>";
 
 const saved=new Set();
+
 try{
 const snap=await getDoc(doc(db,bibleCollection(),bibleDocIdFor(selectedBook[0],chapter)));
+
 if(snap.exists()&&snap.data().mode===bibleMode){
 (snap.data().verses||[]).forEach(v=>saved.add(String(v.number)));
 }
-}catch(e){console.warn("Could not inspect saved verses",e)}
+}catch(e){
+console.warn("Could not inspect saved verses",e);
+}
 
 const labels=new Set();
+
 for(let n=1;n<=count;n++)labels.add(String(n));
 saved.forEach(n=>labels.add(n));
 
@@ -1174,6 +1314,7 @@ $("bibleVerseNumbers").innerHTML=ordered.map(n=>
 $("bibleVerseNumbers").addEventListener("click",async e=>{
 const b=e.target.closest("[data-verse]");
 if(!b)return;
+
 selectedVerse=String(b.dataset.verse);
 await openBibleEditor(selectedChapter,selectedVerse);
 });
@@ -1183,46 +1324,57 @@ $("backToBibleChaptersFromVerses").addEventListener("click",()=>history.back());
 function updateBibleEditorFields(){
 const mode=BIBLE_MODES[bibleMode];
 const readOnly=!!mode.readOnly;
+
 $("bibleTeluguEditor").classList.toggle("hidden",mode.lang==="en");
 $("bibleEnglishEditor").classList.toggle("hidden",mode.lang==="te");
+
 $("bibleTeluguVerses").placeholder="1 తెలుగు వచనం";
 $("bibleEnglishVerses").placeholder="1 English verse text";
+
 $("bibleTeluguVerses").readOnly=readOnly;
 $("bibleEnglishVerses").readOnly=readOnly;
+
 $("uploadTeluguTxt").classList.toggle("hidden",readOnly);
 $("uploadEnglishTxt").classList.toggle("hidden",readOnly);
 $("bibleTeluguFile").classList.toggle("hidden",readOnly);
 $("bibleEnglishFile").classList.toggle("hidden",readOnly);
 $("saveBibleChapter").classList.toggle("hidden",readOnly);
 $("deleteBibleChapter").classList.toggle("hidden",readOnly);
-
 }
 
 async function openBibleEditor(chapter,verseNumber=1){
 selectedVerse=String(verseNumber||"1");
 selectedChapter=chapter;
+
 $("bibleChapterNumber").value=chapter;
 
 const referenceCount=bibleVerseCounts[selectedBook[0]]?.[chapter-1];
+
 $("bibleEditorTitle").textContent=BIBLE_MODES[bibleMode].label+" — "+selectedBook[1]+" "+chapter+(referenceCount?" ("+referenceCount+" verses reference)":"");
 
 setBiblePage("bibleEditorCard",true);
+
 $("bibleTeluguVerses").value="";
 $("bibleEnglishVerses").value="";
 $("bibleTeluguFile").value="";
 $("bibleEnglishFile").value="";
+
 updateBibleEditorFields();
 
 $("saveBibleChapter").textContent="Save Chapter";
 $("deleteBibleChapter").classList.add("hidden");
+
 bibleCurrentData=null;
+
 showStatus("bibleStatus","Loading chapter...");
 
 try{
 if(BIBLE_MODES[bibleMode].readOnly){
 await syncParallelBibleChapter(selectedBook[0],chapter);
 }
+
 const snap=await getDoc(doc(db,bibleCollection(),bibleDocId()));
+
 if(snap.exists()&&snap.data().mode===bibleMode){
 bibleCurrentData=snap.data();
 const verses=bibleCurrentData.verses||[];
@@ -1238,18 +1390,23 @@ $("bibleEnglishVerses").value=verses.filter(v=>v.en).map(v=>v.number+" "+v.en).j
 
 $("saveBibleChapter").textContent="Update Chapter";
 $("deleteBibleChapter").classList.remove("hidden");
+
 showStatus("bibleStatus","Existing chapter loaded. Edit and save.");
+
 }else{
 showStatus("bibleStatus","New chapter. Enter numbered verses.");
 }
+
 }catch(e){
 console.error(e);
 showStatus("bibleStatus","Could not load chapter. Check Firestore Rules.");
 }
+
 if(BIBLE_MODES[bibleMode].readOnly){
 $("saveBibleChapter").classList.add("hidden");
 $("deleteBibleChapter").classList.add("hidden");
 $("viewBibleChapter").classList.remove("hidden");
+
 if(bibleCurrentData){
 showStatus("bibleStatus","Automatically generated from Telugu and English source chapters. Read-only view.");
 }else{
@@ -1259,8 +1416,10 @@ showStatus("bibleStatus","No combined chapter yet. Save Telugu or English source
 }
 
 /* BUILD SAVED VERSE RECORDS */
+
 function collectBibleVerses(parsed=null){
 const mode=BIBLE_MODES[bibleMode];
+
 if(mode.readOnly&&bibleCurrentData?.verses)return bibleCurrentData.verses;
 
 if(mode.lang==="te"){
@@ -1297,21 +1456,26 @@ reviewNote:tm.has(number)&&em.has(number)
 }
 
 /* SAVE WITH VALIDATION AND MISSING-NUMBER CONFIRMATION */
+
 $("saveBibleChapter").addEventListener("click",async()=>{
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){
 return showStatus("bibleStatus","Admin login required.");
 }
+
 if(!selectedBook){
 return showStatus("bibleStatus","Select a Bible book first.");
 }
 
 const chapter=Number($("bibleChapterNumber").value);
+
 if(!Number.isInteger(chapter)||chapter<1||chapter>selectedBook[4]){
 return showStatus("bibleStatus","Enter a valid chapter number.");
 }
 
 const mode=BIBLE_MODES[bibleMode];
+
 if(mode.readOnly)return showStatus("bibleStatus","This combined Bible is generated automatically. Edit Telugu or English source chapters instead.");
+
 let parsed={};
 let warnings=[];
 let verses=[];
@@ -1320,9 +1484,11 @@ try{
 if(mode.lang==="te"){
 parsed.te=parseNumberedVerses($("bibleTeluguVerses").value,"Telugu");
 warnings.push(...inspectVerseSequence(parsed.te,"Telugu"));
+
 }else if(mode.lang==="en"){
 parsed.en=parseNumberedVerses($("bibleEnglishVerses").value,"English");
 warnings.push(...inspectVerseSequence(parsed.en,"English"));
+
 }else{
 parsed.te=parseNumberedVerses($("bibleTeluguVerses").value,"Telugu");
 parsed.en=parseNumberedVerses($("bibleEnglishVerses").value,"English");
@@ -1339,6 +1505,7 @@ const missingTelugu=[...enLabels].filter(n=>!teLabels.has(n));
 if(missingEnglish.length){
 warnings.push("English is missing these verse labels: "+missingEnglish.join(", ")+".");
 }
+
 if(missingTelugu.length){
 warnings.push("Telugu is missing these verse labels: "+missingTelugu.join(", ")+".");
 }
@@ -1353,6 +1520,7 @@ return showStatus("bibleStatus",e.message);
 if(!verses.length){
 return showStatus("bibleStatus","Enter at least one verse.");
 }
+
 if(verses.length>500){
 return showStatus("bibleStatus","Too many verses in one chapter.");
 }
@@ -1390,6 +1558,7 @@ showStatus("bibleStatus","Saving chapter...");
 await setDoc(doc(db,bibleCollection(),id),data,{merge:true});
 
 let parallelSyncWarning="";
+
 try{
 await syncParallelBibleChapter(selectedBook[0],chapter);
 }catch(syncError){
@@ -1416,8 +1585,10 @@ btn.disabled=false;
 });
 
 /* VIEW CHAPTER */
+
 function renderBibleView(verses){
 const mode=BIBLE_MODES[bibleMode];
+
 $("bibleViewTitle").textContent=mode.label+" | "+selectedBook[1]+" "+selectedChapter;
 
 $("bibleVersesView").innerHTML=verses.map(v=>{
@@ -1425,8 +1596,10 @@ let body="";
 
 if(mode.lang==="te"){
 body=`<div class="verseTe"><span class="verseNo">${safeText(v.number)}.</span>${safeText(v.te||"")}</div>`;
+
 }else if(mode.lang==="en"){
 body=`<div class="verseEn"><span class="verseNo">${safeText(v.number)}.</span>${safeText(v.en||"")}</div>`;
+
 }else{
 const first=v.te;
 const second=v.en;
@@ -1434,7 +1607,6 @@ const second=v.en;
 body=`
 <div class="verseTe"><span class="verseNo">${safeText(v.number)}.</span>${safeText(first||"")}</div>
 <div class="verseEn" style="margin-top:7px">${safeText(second||"")}</div>
-
 `;
 }
 
@@ -1447,8 +1619,11 @@ setBiblePage("bibleViewCard",true);
 $("viewBibleChapter").addEventListener("click",()=>{
 try{
 const verses=collectBibleVerses();
+
 if(!verses.length)return showStatus("bibleStatus","No verses to display.");
+
 renderBibleView(verses);
+
 }catch(e){
 showStatus("bibleStatus",e.message);
 }
@@ -1457,16 +1632,21 @@ showStatus("bibleStatus",e.message);
 $("backFromBibleView").addEventListener("click",()=>history.back());
 
 /* DELETE CHAPTER */
+
 $("deleteBibleChapter").addEventListener("click",async()=>{
 if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){
 return showStatus("bibleStatus","Admin login required.");
 }
+
 if(BIBLE_MODES[bibleMode]?.readOnly)return showStatus("bibleStatus","The combined Bible is generated automatically and cannot be deleted here.");
+
 if(!selectedBook||!confirm("Delete this chapter permanently from the selected Bible mode?"))return;
 
 try{
 await deleteDoc(doc(db,bibleCollection(),bibleDocId()));
+
 let parallelSyncWarning="";
+
 try{
 await syncParallelBibleChapter(selectedBook[0],selectedChapter);
 }catch(syncError){
@@ -1482,6 +1662,7 @@ $("saveBibleChapter").textContent="Save Chapter";
 $("deleteBibleChapter").classList.add("hidden");
 
 showStatus("bibleStatus","Source chapter deleted."+parallelSyncWarning);
+
 await renderBibleChapters();
 
 }catch(e){
@@ -1498,6 +1679,7 @@ renderBibleChapters();
 renderBibleBooks("ALL");
 
 /* SHARE AND REFRESH */
+
 $("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(WEBSITE_URL);
 
 $("copyLink").addEventListener("click",async()=>{
@@ -1535,6 +1717,7 @@ $("loginStatus").textContent="Logged out.";
 
 renderSongAlphabet();
 renderVideoAlphabet();
+
 </script>
 </body>
 </html>
