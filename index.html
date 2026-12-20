@@ -698,6 +698,36 @@ footer strong{color:var(--gold)}
 .bibleSelectorRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .bibleSelectorRow .bibleSelectorBtn{min-width:0;font-size:13px;padding:10px 6px}
 @media(max-width:380px){.bibleSelectorRow{grid-template-columns:1fr 1fr}.bibleSelectorRow #bibleVerseSelectBtn{grid-column:1/-1}}
+
+/* Verse-anchored quick popup: the toolbar and every sub-panel move together. */
+#bibleReader #bibleQuickPopup[hidden]{display:none!important}
+#bibleReader #bibleQuickPopup{
+ position:relative;box-sizing:border-box;margin:9px 0 14px;
+ border:1px solid #e4c276;border-radius:14px;padding:9px;
+ background:#091a2d;box-shadow:0 8px 24px #0005;
+}
+#bibleReader #bibleQuickPopup::before{content:"";position:absolute;top:-6px;left:24px;width:10px;height:10px;background:#091a2d;border-top:1px solid #e4c276;border-left:1px solid #e4c276;transform:rotate(45deg)}
+#bibleReader .quickPopupHeader{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#e4c276;font-size:13px;font-weight:700}
+#bibleReader .quickPopupHeader button{background:#102944;border:1px solid var(--line);color:#e4c276;border-radius:8px;padding:7px 11px}
+#bibleReader #bibleQuickPopup .bibleReaderTools{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;background:transparent;margin:7px 0;padding:0}
+#bibleReader #bibleQuickPopup .bibleReaderTools button{min-height:42px;white-space:normal;overflow-wrap:anywhere;padding:8px 4px}
+#bibleReader #bibleQuickPopup .bibleExtraPanel{margin:8px 0 0;padding:10px;overflow-wrap:anywhere}
+#bibleReader .readerPalette{display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:8px;margin:8px 0 14px}
+#bibleReader .readerPalette.gradientPalette{grid-template-columns:repeat(3,minmax(0,1fr))}
+#bibleReader .readerPalette button{min-width:0;min-height:34px;border:1px solid #d5dce7;border-radius:50%;padding:0;aspect-ratio:1;max-width:44px;width:100%}
+#bibleReader .readerPalette.gradientPalette button{border-radius:8px;aspect-ratio:2/1;max-width:none}
+#bibleReader .readerPalette button[aria-pressed=true],#bibleReader .readerSymbols button[aria-pressed=true]{outline:2px solid #e4c276;outline-offset:2px}
+#bibleReader .readerSymbols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+#bibleReader .readerSymbols button{min-height:40px;font-size:21px;line-height:1.1;padding:6px 0}
+#bibleReader .readerMark[hidden]{display:none!important}
+#bibleReader .readerMark{display:block;font-size:19px;line-height:1.1;margin-top:5px}
+#bibleReader .publicBibleVerse.hasReaderHighlight{border-radius:9px;background:var(--reader-highlight)!important;padding:10px 6px}
+#bibleReader .publicBibleVerse.hasReaderHighlight .publicBibleText,#bibleReader .publicBibleVerse.hasReaderHighlight .publicBibleVerseNo{color:#152238!important}
+#bibleReader .publicBibleVerse.hasReaderHighlight .secondaryVerse{border-color:#15223844}
+#bibleReader .publicBibleVerse.hasReaderHighlight.activeVerse .publicBibleText{text-decoration-color:#72531c!important}
+#bibleReader .publicBibleVerse.readerUnderline .publicBibleText{text-decoration:underline!important;text-underline-offset:4px}
+#bibleReader .paletteLabel{font-size:12px;color:#f4dfac;margin:8px 0 3px}
+
 </style>
 </head>
 <body>
@@ -748,7 +778,7 @@ footer strong{color:var(--gold)}
 <button id="pentFeatureLauncher" type="button" aria-label="More ministry features">✦ Ministry Tools</button>
 <section id="pentFeaturePanel" aria-label="Ministry tools" hidden>
  <div class="pentFeatureCard"><div class="pentFeatureHead"><b>PENTEKOSTU MINISTRIES</b><button id="pentFeatureClose" type="button">✕</button></div>
-  <nav class="pentFeatureTabs"><button data-pent-tab="notifications">Notifications</button><button data-pent-tab="live">Live Worship</button><button data-pent-tab="progress">Bible Progress</button><button data-pent-tab="poster">Bible Poster</button></nav>
+  <nav class="pentFeatureTabs"><button data-pent-tab="notifications">Notifications</button><button data-pent-tab="live">Live Worship</button><button data-pent-tab="progress">Bible Progress</button><button data-pent-tab="poster">Bible Poster</button><button data-pent-tab="offline">Offline</button></nav>
   <div id="pentFeatureBody"><p>Loading ministry tools…</p></div>
  </div>
 </section>
@@ -955,6 +985,8 @@ target="_blank" rel="noopener noreferrer">
   <h3 id="publicBibleReaderTitle"></h3>
   <div id="publicBibleReaderMode" class="modeLabel"></div>
   <div id="bibleToolsHost" class="bibleToolsHost">
+  <div id="bibleQuickPopup" hidden>
+   <div class="quickPopupHeader"><span id="bibleQuickPopupTitle">వచనం</span><button type="button" id="biblePopupClose" aria-label="Close verse tools">Done ✕</button></div>
   <div id="bibleReaderTools" class="bibleReaderTools" hidden>
    <button type="button" data-bible-tool="share" aria-pressed="false">షేర్</button>
    <button type="button" data-bible-tool="copy" aria-pressed="false">కాపీ</button>
@@ -979,8 +1011,9 @@ target="_blank" rel="noopener noreferrer">
   <div id="bibleSearchPanel" class="bibleExtraPanel" hidden><input id="bibleSearchInput" class="searchBox" placeholder="Search in this chapter"><div id="bibleSearchResults"></div></div>
   <div id="biblePersonalPanel" class="bibleExtraPanel" hidden></div>
   <div id="bibleMemorizePanel" class="bibleExtraPanel" hidden></div>
-  <div id="publicBibleVerses"></div>
   <div id="bibleNotesPanel" class="bibleExtraPanel" hidden><h4>వ్యక్తిగత నోట్స్</h4><textarea id="bibleNoteInput" class="searchBox" rows="3" placeholder="మీ వ్యక్తిగత నోట్ రాయండి"></textarea><button type="button" id="bibleSaveNote">నోట్ సేవ్ చేయండి</button><div id="bibleNotesList"></div></div>
+   </div><!-- /bibleQuickPopup -->
+  <div id="publicBibleVerses"></div>
   </div><!-- /bibleToolsHost -->
  </div>
 </section>
@@ -1044,10 +1077,79 @@ function youtubeEmbed(v){
 const id=getYouTubeId(v);
 return id?"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id):"";
 }
-async function getCollection(name){
-const s=await getDocs(collection(db,name));
-return s.docs.map(d=>({id:d.id,...d.data()}));
+// Store public collection snapshots, not Firebase credentials or private user data.
+const OFFLINE_DATA_CACHE="pentekostu-public-data-v1";
+const OFFLINE_MEDIA_CACHE="pentekostu-public-media-v1";
+const OFFLINE_COLLECTIONS=["bibleTeluguChapters","bibleEnglishChapters","bibleParallelChapters","gallery","songs","posterBackgrounds","notifications"];
+function offlineDataKey(name){return new URL("./__pentekostu_offline__/"+encodeURIComponent(name)+".json",location.href).href;}
+async function getSavedCollection(name){
+ if(!OFFLINE_COLLECTIONS.includes(name)||!("caches" in window))return null;
+ try{const c=await caches.open(OFFLINE_DATA_CACHE),r=await c.match(offlineDataKey(name));return r?await r.json():null;}catch{return null;}
 }
+async function storeSavedCollection(name,rows){
+ if(!OFFLINE_COLLECTIONS.includes(name)||!("caches" in window))return false;
+ try{const c=await caches.open(OFFLINE_DATA_CACHE);
+  const publicRows=name==="notifications"?rows.filter(x=>x.published!==false):rows;
+  await c.put(offlineDataKey(name),new Response(JSON.stringify({rows:publicRows,savedAt:Date.now()}),{headers:{"Content-Type":"application/json"}}));return true;
+ }catch(e){console.warn("Offline data storage:",e);return false;}
+}
+async function getCollection(name,forceOnline=false){
+ if(!navigator.onLine&&!forceOnline){
+  if(name==="videos"||name==="liveWorship")throw new Error("Videos require internet");
+  const saved=await getSavedCollection(name);if(saved)return saved.rows;
+  throw new Error("This content is not saved for offline use yet.");
+ }
+ try{
+  const snap=await getDocs(collection(db,name));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const stored=!snap.metadata?.fromCache?await storeSavedCollection(name,rows):false;
+  if(forceOnline&&(!stored||snap.metadata?.fromCache))throw new Error("Server data could not be stored");
+  return rows;
+ }catch(e){
+  if(!forceOnline&&(!navigator.onLine||e.code==="unavailable"||e.code==="deadline-exceeded")){
+   const saved=await getSavedCollection(name);if(saved)return saved.rows;
+  }
+  throw e;
+ }
+}
+window.pentPublicCollection=getCollection;
+window.pentSavedCollection=getSavedCollection;
+async function fetchPublicImage(url,options={}){
+ try{if("caches" in window){const media=await caches.open(OFFLINE_MEDIA_CACHE),saved=await media.match(url);if(saved&&saved.ok)return saved;}}catch{}
+ return fetch(url,options);
+}
+async function saveOfflineAudio(url){
+ if(!navigator.onLine)throw new Error("Connect to internet first.");
+ if(!("caches" in window))throw new Error("Offline storage unsupported.");
+ const cached=await caches.open(OFFLINE_MEDIA_CACHE),existing=await cached.match(url);
+ if(existing)return;
+ const r=await fetch(url,{mode:"cors",credentials:"omit"});
+ const type=r.headers.get("Content-Type")||"";
+ if(!r.ok||r.status===206||!type.startsWith("audio/"))throw new Error("This audio host does not allow a complete audio download.");
+ await cached.put(url,r);
+}
+async function getOfflineAudio(url){
+ try{const c=await caches.open(OFFLINE_MEDIA_CACHE),r=await c.match(url);return r?URL.createObjectURL(await r.blob()):null;}catch{return null;}
+}
+window.pentOfflineDownload=async (onStatus)=>{
+ if(!navigator.onLine)throw new Error("Connect to the internet before downloading content.");
+ let done=0,failed=[];
+ for(const name of OFFLINE_COLLECTIONS){
+  onStatus("Saving "+name+" ("+(done+failed.length+1)+"/"+OFFLINE_COLLECTIONS.length+")…");
+  try{
+   const rows=await getCollection(name,true);
+   if(!(await getSavedCollection(name)))throw new Error("Could not write cache");
+   if(name==="gallery"||name==="posterBackgrounds"){
+    const urls=rows.map(row=>row.imageUrl).filter(isHttpsUrl),media=await caches.open(OFFLINE_MEDIA_CACHE);
+    for(const url of [...new Set(urls)]){
+     try{if(!(await media.match(url))){const r=await fetch(url,{mode:"cors",credentials:"omit"});if(r.ok&&(r.headers.get("Content-Type")||"").startsWith("image/"))await media.put(url,r);}}catch{/* individual images may not support CORS */}
+    }
+   }
+   done++;
+  }catch(e){failed.push(name);}
+ }
+ return {done,failed,total:OFFLINE_COLLECTIONS.length};
+};
 function localDate(){
 const d=new Date();
 return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -1129,6 +1231,7 @@ let stack=["home"];
 let current="home";
 let historyReady=false;
 function renderView(view){
+if(current==="songReader"&&view!=="songReader")releaseOfflineSongURL();
 current=view;
 $("homePage").style.display="none";
 document.querySelectorAll(".contentPage").forEach(p=>{
@@ -1379,7 +1482,10 @@ return `
 `;
 }).join("");
 }
+let offlineSongObjectURL=null;
+function releaseOfflineSongURL(){if(offlineSongObjectURL){URL.revokeObjectURL(offlineSongObjectURL);offlineSongObjectURL=null;}}
 function openSong(song){
+releaseOfflineSongURL();
 const audio=String(song.audioUrl||"");
 const embed=youtubeEmbed(String(song.songVideoUrl||""));
 $("readerContent").innerHTML=`
@@ -1392,8 +1498,9 @@ ${isHttpsUrl(audio)?`
 <audio class="readerAudio" controls preload="none">
 <source src="${safeText(audio)}">
 </audio>
+<button type="button" id="saveSongAudioOffline">Save audio offline</button><p id="songAudioStatus" class="hint" role="status"></p>
 `:""}
-${embed?`
+${embed&&navigator.onLine?`
 <h3 class="readerMediaTitle">Song Video</h3>
 <iframe
 class="readerVideo"
@@ -1407,6 +1514,11 @@ loading="lazy">
 `;
 go("songReader");
 $("songReader").scrollTop=0;
+ const save=$("saveSongAudioOffline"),status=$("songAudioStatus"),player=$("readerContent").querySelector("audio");
+ if(save&&status&&player){
+  getOfflineAudio(audio).then(url=>{if(!url)return;if(!player.isConnected){URL.revokeObjectURL(url);return;}offlineSongObjectURL=url;if(!navigator.onLine){player.src=url;player.load();}status.textContent="Audio saved offline ✓";});
+  save.onclick=async()=>{save.disabled=true;status.textContent="Saving audio…";try{await saveOfflineAudio(audio);status.textContent="Audio saved offline ✓";}catch(e){status.textContent=e.message;}finally{save.disabled=false;}};
+ }
 }
 $("songsList").addEventListener("click",e=>{
 const b=e.target.closest("[data-song-id]");
@@ -1472,6 +1584,7 @@ arr.map((x,i)=>`
 '<p class="emptyMessage">No videos found for this letter.</p>';
 }
 function openVideo(video){
+if(!navigator.onLine){alert("Videos require an internet connection.");return;}
 const embed=youtubeEmbed(String(video.url||""));
 $("videoReaderContent").innerHTML=`
 <h2 class="videoReaderTitle">
@@ -1574,7 +1687,7 @@ const oldText=shareButton.textContent;
 shareButton.disabled=true;
 shareButton.textContent="Preparing image...";
 try{
-const response=await fetch(p.imageUrl,{mode:"cors"});
+const response=await fetchPublicImage(p.imageUrl,{mode:"cors"});
 if(!response.ok)throw Error("Original image could not be loaded.");
 const blob=await response.blob();
 const mime=blob.type||"image/jpeg";
@@ -1608,7 +1721,7 @@ if(!p||!isHttpsUrl(p.imageUrl))return;
 const old=b.textContent;
 b.textContent="Downloading...";
 try{
-const r=await fetch(p.imageUrl);
+const r=await fetchPublicImage(p.imageUrl);
 if(!r.ok)throw Error("Photo unavailable");
 const blob=await r.blob();
 const u=URL.createObjectURL(blob);
@@ -1620,7 +1733,7 @@ a.click();
 a.remove();
 setTimeout(()=>URL.revokeObjectURL(u),1200);
 try{
-await addDoc(collection(db,"websitePhotoDownloads"),{
+if(navigator.onLine)await addDoc(collection(db,"websitePhotoDownloads"),{
 createdAt:serverTimestamp(),
 date:localDate(),
 photoId:String(p.id)
@@ -1753,7 +1866,7 @@ function saveBibleSaved(v){localStorage.setItem(bibleStoreKey(),JSON.stringify(v
 function verseTextByIndex(i){const v=publicBibleDoc?.verses?.[i];if(!v)return "";return [displayVerseNumber(v,i)+".",v.te||"",v.en||""].filter(Boolean).join("\n")}
 function updateBibleChapterButtons(){
  const nums=publicBibleChapters.filter(x=>x.bookId===publicBibleBook?.[0]&&x.mode===publicBibleMode).map(x=>Number(x.chapterNumber)).sort((a,b)=>a-b),idx=nums.indexOf(Number(publicBibleChapter));
- $("biblePrevChapter").disabled=idx<=0;$("bibleNextChapter").disabled=idx<0||idx>=nums.length-1;
+ if($("biblePrevChapter"))$("biblePrevChapter").disabled=idx<=0;if($("bibleNextChapter"))$("bibleNextChapter").disabled=idx<0||idx>=nums.length-1;
 }
 function openBibleAdjacent(delta){
  const nums=publicBibleChapters.filter(x=>x.bookId===publicBibleBook?.[0]&&x.mode===publicBibleMode).map(x=>Number(x.chapterNumber)).sort((a,b)=>a-b),idx=nums.indexOf(Number(publicBibleChapter)),next=nums[idx+delta];
@@ -1773,7 +1886,7 @@ async function choosePublicBibleMode(mode){
   renderPublicBibleBooks();
  }catch(e){
   console.error("Public Bible load:",e);
-  $("publicBibleModeStatus").textContent="బైబిల్ డేటా లోడ్ కాలేదు. Firestore read rules తనిఖీ చేయండి.";
+  $("publicBibleModeStatus").textContent=navigator.onLine?"బైబిల్ డేటా లోడ్ కాలేదు. Firestore read rules తనిఖీ చేయండి.":"ఈ Bible ముందుగా Offline కోసం డౌన్‌లోడ్ చేసుకోలేదు.";
   $("publicBibleBooks").innerHTML='<p class="emptyMessage">Unable to load Bible. Please try again.</p>';
  }
 }
@@ -1820,20 +1933,49 @@ function renderBibleNotes(){
  let notes=[];try{notes=JSON.parse(localStorage.getItem("pentekostu_bible_notes")||"[]")}catch{}
  $("bibleNotesList").innerHTML=notes.filter(n=>n.key===bibleStoreKey()).map(n=>`<div class="bibleNotesItem"><b>${safeText(n.verse||"Note")}</b><div>${safeText(n.text)}</div><button data-note-edit="${safeText(n.id)}">Edit</button> <button data-note-delete="${safeText(n.id)}">Delete</button></div>`).join("")||'<p class="hint">No personal notes yet.</p>';
 }
+const READER_SOLIDS=[
+ ["Butter Yellow","#FDE68A"],["Peach","#FDBA74"],["Rose","#FDA4AF"],["Pink","#F9A8D4"],["Lavender","#C4B5FD"],["Periwinkle","#A5B4FC"],["Sky Blue","#93C5FD"],["Cyan","#67E8F9"],["Mint","#99F6E4"],["Green","#86EFAC"],["Lime","#BEF264"],["White","#F8FAFC"],["Silver","#CBD5E1"],["Sand","#D6B49B"],["Coral","#FCA5A5"]
+];
+const READER_GRADIENTS=[
+ ["Sunrise","#FDE68A","#FDBA74"],["Orchid","#F9A8D4","#C4B5FD"],["Ocean","#93C5FD","#99F6E4"],["Meadow","#86EFAC","#FDE68A"],["Twilight","#C4B5FD","#93C5FD"],["Warm Glow","#FCA5A5","#FDE68A"],["Blush","#FDBA74","#F9A8D4"],["Fresh Breeze","#67E8F9","#86EFAC"],["Petal","#F9A8D4","#FDE68A"]
+];
+const READER_MARKS=[["⭐","Star"],["❤️","Heart"],["✏️","Pencil"],["📝","Note"],["✝️","Cross"],["🙏","Prayer"],["📌","Pin"],["💎","Diamond"],["🔥","Fire"],["✅","Check"],["🕊️","Dove"],["💡","Idea"],["❗","Important"],["👑","Crown"],["🔖","Bookmark"],["🌹","Rose"],["🛡️","Shield"],["☀️","Sun"]];
+const readerPalette=new Map([...READER_SOLIDS.map((x,i)=>["s"+i,x[1]]),...READER_GRADIENTS.map((x,i)=>["g"+i,`linear-gradient(120deg,${x[1]},${x[2]})`])]);
+function hideReaderPanels(except=""){
+ ["bibleDisplayOptionsPanel","biblePersonalPanel","bibleSearchPanel","bibleMemorizePanel","bibleNotesPanel"].forEach(id=>{if(id!==except)$(id).hidden=true;});
+}
 function resetBibleToolsHost(){
- // Keep the main Bible tools host in its original position. Only move the
- // toolbar itself beside the selected verse; moving the host would create a
- // parent/child cycle because the host already contains the verse list.
- const host=$("bibleToolsHost"),tools=$("bibleReaderTools"),anchor=$("bibleDisplayOptionsPanel");
- if(host&&tools&&tools.parentElement!==host){
-  if(anchor&&anchor.parentElement===host)host.insertBefore(tools,anchor);
-  else host.insertBefore(tools,host.firstChild);
- }
+ const host=$("bibleToolsHost"),popup=$("bibleQuickPopup"),list=$("publicBibleVerses");
+ if(popup.parentElement!==host)host.insertBefore(popup,list);
 }
 function placeBibleToolsNearSelectedVerse(row){
- const tools=$("bibleReaderTools");if(!tools||!row)return;
- // Place only the toolbar after the selected row. Never move bibleToolsHost.
- row.insertAdjacentElement("afterend",tools);
+ if(!row)return;
+ const popup=$("bibleQuickPopup");
+ row.insertAdjacentElement("afterend",popup);
+ $("bibleQuickPopupTitle").textContent="వచనం "+displayVerseNumber(publicBibleDoc.verses[activePublicVerse],activePublicVerse)+" · Verse tools";
+ $("bibleReaderTools").hidden=false;popup.hidden=false;
+}
+function paintReaderVerse(row,mark){
+ const bg=readerPalette.get(mark.highlight);
+ row.classList.toggle("hasReaderHighlight",Boolean(bg));
+ if(bg)row.style.setProperty("--reader-highlight",bg);else row.style.removeProperty("--reader-highlight");
+ row.classList.toggle("readerUnderline",Boolean(mark.underline));
+ let symbol=row.querySelector(".readerMark");
+ const value=READER_MARKS.some(x=>x[0]===mark.symbol)?mark.symbol:mark.bookmark?"🔖":"";
+ if(symbol){symbol.textContent=value;symbol.hidden=!value;}
+}
+function openReaderColour(){
+ hideReaderPanels("biblePersonalPanel");
+ const panel=$("biblePersonalPanel"),saved=bibleSaved()[activePublicVerse]||{};
+ const swatch=(key,label)=>`<button type="button" aria-label="${label}" title="${label}" aria-pressed="${saved.highlight===key}" data-reader-highlight="${key}" style="background:${readerPalette.get(key)}"></button>`;
+ panel.innerHTML=`<h4>వచనం రంగు / Highlight</h4><p class="paletteLabel">Solid Colours</p><div class="readerPalette">${READER_SOLIDS.map((x,i)=>swatch("s"+i,x[0])).join("")}</div><p class="paletteLabel">Gradient Colours</p><div class="readerPalette gradientPalette">${READER_GRADIENTS.map((x,i)=>swatch("g"+i,x[0])).join("")}</div><button type="button" data-reader-highlight="remove">Remove colour</button>`;
+ panel.hidden=false;
+}
+function openReaderSymbols(){
+ hideReaderPanels("biblePersonalPanel");
+ const panel=$("biblePersonalPanel"),saved=bibleSaved()[activePublicVerse]||{};
+ panel.innerHTML=`<h4>గుర్తు / Symbols</h4><div class="readerSymbols">${READER_MARKS.map(([m,label])=>`<button type="button" data-reader-symbol="${m}" title="${label}" aria-label="${label}" aria-pressed="${saved.symbol===m}">${m}</button>`).join("")}</div><button type="button" data-reader-symbol="remove">Remove symbol</button>`;
+ panel.hidden=false;
 }
 function renderPublicBibleReader(){
  resetBibleToolsHost();
@@ -1845,11 +1987,12 @@ function renderPublicBibleReader(){
   if(mode.lang==="te")content=`<div class="publicBibleText te">${safeText(mark.editText??v.te??"")}</div>`;
   else if(mode.lang==="en")content=`<div class="publicBibleText en">${safeText(mark.editText??v.en??"")}</div>`;
   else {const first=mode.first==="te"?v.te:v.en,second=mode.first==="te"?v.en:v.te,fc=mode.first==="te"?"te":"en",sc=mode.first==="te"?"en":"te";content=`<div class="publicBibleText ${fc}">${safeText(first||"")}</div><div class="publicBibleText ${sc} secondaryVerse">${safeText(second||"")}</div>`;}
-  return `<div class="publicBibleVerse ${activePublicVerse===i?"activeVerse":""} ${mark.color?`text-${mark.color}`:""}" data-verse-index="${i}" role="button" tabindex="0" aria-label="Select verse ${no}"><button type="button" class="publicBibleVerseNo" data-select-verse="${i}">${no}</button><div class="publicBibleVerseContent">${content}</div></div>`;
+  return `<div class="publicBibleVerse ${activePublicVerse===i?"activeVerse":""} ${mark.color?`text-${mark.color}`:""}" data-verse-index="${i}" role="button" tabindex="0" aria-label="Select verse ${no}"><button type="button" class="publicBibleVerseNo" data-select-verse="${i}">${no}<span class="readerMark" hidden></span></button><div class="publicBibleVerseContent">${content}</div></div>`;
  }).join("")||'<p class="emptyMessage">ఈ అధ్యాయం ఇంకా అందుబాటులో లేదు.</p>';
  // Attach handlers directly to each newly-rendered verse. This avoids relying on
  // bubbling/delegation, which can fail when the action toolbar is moved into a row.
  document.querySelectorAll("#publicBibleVerses .publicBibleVerse[data-verse-index]").forEach(row=>{
+  paintReaderVerse(row,saved[Number(row.dataset.verseIndex)]||{});
   const activate=event=>{
    // Verse rows live inside bibleToolsHost; do not reject taps based on that
    // ancestor. Toolbar buttons are outside the verse row and have their own handler.
@@ -1862,6 +2005,9 @@ function renderPublicBibleReader(){
   });
  });
  document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");renderBibleRails(false);renderBibleNotes();
+  const selected=activePublicVerse===null?null:$("publicBibleVerses").querySelector(`[data-verse-index="${activePublicVerse}"]`);
+  if(selected)placeBibleToolsNearSelectedVerse(selected);
+  else{$("bibleQuickPopup").hidden=true;$("bibleReaderTools").hidden=true;hideReaderPanels();}
 }
 async function openBibleChapterDoc(book,chapter){
  const target=publicBibleChapters.find(x=>x.mode===publicBibleMode&&x.bookId===book[0]&&Number(x.chapterNumber)===Number(chapter));
@@ -1898,6 +2044,7 @@ $("bibleChapterOptions").addEventListener("click",e=>{
 function clearPublicVerseSelection(){
  document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));
  activePublicVerse=null;
+ $("bibleQuickPopup").hidden=true;
  $("bibleReaderTools").hidden=true;
  $("bibleDisplayOptionsPanel").hidden=true;
  $("biblePersonalPanel").hidden=true;
@@ -1912,6 +2059,7 @@ function selectPublicVerse(i,scroll=true){
  if(activePublicVerse===i){clearPublicVerseSelection();return;}
  document.querySelectorAll(".publicBibleVerse.activeVerse").forEach(x=>x.classList.remove("activeVerse"));
  selectedRow.classList.add("activeVerse");
+ $("bibleReaderTools").querySelectorAll(".selectedTool").forEach(b=>{b.classList.remove("selectedTool");b.setAttribute("aria-pressed","false");});
  activePublicVerse=i;
  $("bibleDisplayOptionsPanel").hidden=true;
  $("biblePersonalPanel").hidden=true;
@@ -1922,30 +2070,50 @@ function selectPublicVerse(i,scroll=true){
  placeBibleToolsNearSelectedVerse(selectedRow);
  if(scroll)selectedRow.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+$("biblePopupClose").addEventListener("click",clearPublicVerseSelection);
 $("bibleVerseOptions").addEventListener("click",e=>{const b=e.target.closest("[data-reader-verse]");if(!b)return;const i=Number(b.dataset.readerVerse);$("bibleVersePicker").hidden=true;selectPublicVerse(i);});
-$("biblePersonalPanel").addEventListener("click",e=>{const c=e.target.closest("[data-reader-color]");if(!c)return;const i=activePublicVerse??0,st=bibleSaved();st[i]={...(st[i]||{})};st[i].color=c.dataset.readerColor;saveBibleSaved(st);$("biblePersonalPanel").hidden=true;renderPublicBibleReader();});
+$("biblePersonalPanel").addEventListener("click",e=>{
+ const colour=e.target.closest("[data-reader-highlight]"),symbol=e.target.closest("[data-reader-symbol]");
+ if((!colour&&!symbol)||activePublicVerse===null)return;
+ const i=activePublicVerse,st=bibleSaved(),mark=st[i]={...(st[i]||{})};
+ if(colour){
+  const key=colour.dataset.readerHighlight;
+  if(key==="remove"){
+   delete mark.highlight;delete mark.color;
+   $("publicBibleVerses").querySelector(`[data-verse-index="${i}"]`)?.classList.remove(...["yellow","green","blue","pink","orange","white","purple","red","teal"].map(c=>"text-"+c));
+  }else if(readerPalette.has(key)){mark.highlight=key;delete mark.color;}
+ }else{
+  const key=symbol.dataset.readerSymbol;
+  if(key==="remove"){delete mark.symbol;delete mark.bookmark;}
+  else if(READER_MARKS.some(x=>x[0]===key)){mark.symbol=key;mark.bookmark=true;}
+ }
+ saveBibleSaved(st);
+ const row=$("publicBibleVerses").querySelector(`[data-verse-index="${i}"]`);
+ if(row){if(colour&&!mark.color)row.classList.remove(...["yellow","green","blue","pink","orange","white","purple","red","teal"].map(c=>"text-"+c));paintReaderVerse(row,mark);}
+ if(colour)openReaderColour();else openReaderSymbols();
+});
 $("bibleDisplayOptionsPanel").addEventListener("click",e=>{
  const b=e.target.closest("[data-display-action]");if(!b)return;
  const action=b.dataset.displayAction,i=activePublicVerse??0;
  if(action==="fontdown"){bibleFontSize=Math.max(12,bibleFontSize-1);localStorage.setItem("publicBibleFontSize",bibleFontSize);document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");b.classList.add("selectedTool");return;}
  if(action==="fontup"){bibleFontSize=Math.min(32,bibleFontSize+1);localStorage.setItem("publicBibleFontSize",bibleFontSize);document.querySelectorAll(".publicBibleText").forEach(el=>el.style.fontSize=bibleFontSize+"px");b.classList.add("selectedTool");return;}
- if(action==="color"){$("biblePersonalPanel").hidden=false;$ ("biblePersonalPanel").innerHTML=`<h4>వచన రంగు</h4><div class="bibleColourOptions"><button type="button" data-reader-color="yellow" aria-label="పసుపు"></button><button type="button" data-reader-color="green" aria-label="ఆకుపచ్చ"></button><button type="button" data-reader-color="blue" aria-label="నీలం"></button><button type="button" data-reader-color="pink" aria-label="గులాబీ"></button><button type="button" data-reader-color="orange" aria-label="నారింజ"></button><button type="button" data-reader-color="white" aria-label="White"></button><button type="button" data-reader-color="purple" aria-label="Purple"></button><button type="button" data-reader-color="red" aria-label="Red"></button><button type="button" data-reader-color="teal" aria-label="Teal"></button></div>`;return;}
+ if(action==="color"){openReaderColour();return;}
  if(action==="underline"){const st=bibleSaved();st[i]={...(st[i]||{}),underline:!st[i]?.underline};saveBibleSaved(st);renderPublicBibleReader();}
 });
 $("bibleReaderTools").addEventListener("click",async e=>{
  const b=e.target.closest("[data-bible-tool]");if(!b)return;const tool=b.dataset.bibleTool;
  const i=activePublicVerse??0,verse=publicBibleDoc?.verses?.[i];if(!verse&&tool!=="search")return;
- if(tool==="display"){$("bibleDisplayOptionsPanel").hidden=!$("bibleDisplayOptionsPanel").hidden;const opened=!$("bibleDisplayOptionsPanel").hidden;b.setAttribute("aria-pressed",String(opened));b.classList.toggle("selectedTool",opened);return;}
- if(tool==="color"){$("biblePersonalPanel").hidden=false;$("bibleSearchPanel").hidden=true;$("bibleMemorizePanel").hidden=true;$("biblePersonalPanel").innerHTML=`<h4>వచన రంగు</h4><div class="bibleColourOptions"><button type="button" data-reader-color="yellow" aria-label="Yellow"></button><button type="button" data-reader-color="green" aria-label="Green"></button><button type="button" data-reader-color="blue" aria-label="Blue"></button><button type="button" data-reader-color="pink" aria-label="Pink"></button><button type="button" data-reader-color="orange" aria-label="Orange"></button><button type="button" data-reader-color="white" aria-label="White"></button><button type="button" data-reader-color="purple" aria-label="Purple"></button><button type="button" data-reader-color="red" aria-label="Red"></button><button type="button" data-reader-color="teal" aria-label="Teal"></button></div>`;return;}
+ if(tool==="display"){const wasOpen=!$("bibleDisplayOptionsPanel").hidden;hideReaderPanels();$("bibleDisplayOptionsPanel").hidden=wasOpen;const opened=!$("bibleDisplayOptionsPanel").hidden;b.setAttribute("aria-pressed",String(opened));b.classList.toggle("selectedTool",opened);return;}
+ if(tool==="color"){openReaderColour();return;}
  if(tool==="share"||tool==="copy"){b.classList.add("selectedTool");b.setAttribute("aria-pressed","true");setTimeout(()=>{b.classList.remove("selectedTool");b.setAttribute("aria-pressed","false");},650);}
  const txt=verseTextByIndex(i);
- if(tool==="comment"){$("biblePersonalPanel").hidden=false;$ ("biblePersonalPanel").innerHTML=`<h4>Comment</h4><textarea id="biblePersonalText" class="searchBox" rows="3">${safeText(bibleSaved()[i]?.comment||"")}</textarea><button id="biblePersonalSave">Save Comment</button>`;$ ("biblePersonalSave").onclick=()=>{const saved=bibleSaved();saved[i]={...(saved[i]||{}),comment:$("biblePersonalText").value};saveBibleSaved(saved);renderPublicBibleReader();};}
- if(tool==="note"){$("bibleNotesPanel").hidden=!$("bibleNotesPanel").hidden;$ ("bibleNotesPanel").scrollIntoView({behavior:"smooth",block:"nearest"});return;}
- if(tool==="memorize"){$("bibleMemorizePanel").hidden=false;$ ("bibleSearchPanel").hidden=true;$ ("biblePersonalPanel").hidden=true;const full=txt;const words=full.split(/\s+/).filter(Boolean);const hidden=words.map((w,n)=>n%4===1?"_____":w).join(" ");$("bibleMemorizePanel").innerHTML=`<h4>Read and Memorize</h4><p class="bibleMemQuestion">${safeText(full)}</p><button id="bibleHideVerse">Hide verse & Recall</button><button id="bibleFillBlank">Fill in the blanks</button><button id="bibleMemoryTest">Memory Test</button><div id="bibleMemoryArea"></div>`;$("bibleHideVerse").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p class="bibleMemQuestion">${safeText(hidden)}</p><button id="bibleRevealVerse">Show verse</button>`;$ ("bibleRevealVerse").onclick=()=>{$("bibleMemoryArea").textContent=full;};};$("bibleFillBlank").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p>${safeText(hidden)}</p><textarea id="bibleFillAnswer" class="searchBox" rows="3" placeholder="Type the complete verse"></textarea><button id="bibleCheckFill">Check</button><p id="bibleFillResult"></p>`;$("bibleCheckFill").onclick=()=>{$("bibleFillResult").textContent=$("bibleFillAnswer").value.trim()===full.trim()?"Correct!":"Try again. Read the verse once more.";};};$("bibleMemoryTest").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p>Write the verse from memory.</p><textarea id="bibleTestAnswer" class="searchBox" rows="4"></textarea><button id="bibleCheckTest">Review</button><p id="bibleTestResult"></p>`;$("bibleCheckTest").onclick=()=>{$("bibleTestResult").textContent=$("bibleTestAnswer").value.trim()===full.trim()?"Correct — well memorized!":"Review the verse and try again.";};};}
- if(tool==="search"){$("biblePersonalPanel").hidden=true;$ ("bibleSearchPanel").hidden=!$("bibleSearchPanel").hidden;$("biblePersonalPanel").hidden=true;$("bibleMemorizePanel").hidden=true;}
+ if(tool==="comment"){hideReaderPanels("biblePersonalPanel");$("biblePersonalPanel").hidden=false;$ ("biblePersonalPanel").innerHTML=`<h4>Comment</h4><textarea id="biblePersonalText" class="searchBox" rows="3">${safeText(bibleSaved()[i]?.comment||"")}</textarea><button id="biblePersonalSave">Save Comment</button>`;$ ("biblePersonalSave").onclick=()=>{const saved=bibleSaved();saved[i]={...(saved[i]||{}),comment:$("biblePersonalText").value};saveBibleSaved(saved);renderPublicBibleReader();};}
+ if(tool==="note"){const wasOpen=!$("bibleNotesPanel").hidden;hideReaderPanels();$("bibleNotesPanel").hidden=wasOpen;return;}
+ if(tool==="memorize"){hideReaderPanels("bibleMemorizePanel");$("bibleMemorizePanel").hidden=false;$ ("bibleSearchPanel").hidden=true;$ ("biblePersonalPanel").hidden=true;const full=txt;const words=full.split(/\s+/).filter(Boolean);const hidden=words.map((w,n)=>n%4===1?"_____":w).join(" ");$("bibleMemorizePanel").innerHTML=`<h4>Read and Memorize</h4><p class="bibleMemQuestion">${safeText(full)}</p><button id="bibleHideVerse">Hide verse & Recall</button><button id="bibleFillBlank">Fill in the blanks</button><button id="bibleMemoryTest">Memory Test</button><div id="bibleMemoryArea"></div>`;$("bibleHideVerse").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p class="bibleMemQuestion">${safeText(hidden)}</p><button id="bibleRevealVerse">Show verse</button>`;$ ("bibleRevealVerse").onclick=()=>{$("bibleMemoryArea").textContent=full;};};$("bibleFillBlank").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p>${safeText(hidden)}</p><textarea id="bibleFillAnswer" class="searchBox" rows="3" placeholder="Type the complete verse"></textarea><button id="bibleCheckFill">Check</button><p id="bibleFillResult"></p>`;$("bibleCheckFill").onclick=()=>{$("bibleFillResult").textContent=$("bibleFillAnswer").value.trim()===full.trim()?"Correct!":"Try again. Read the verse once more.";};};$("bibleMemoryTest").onclick=()=>{$("bibleMemoryArea").innerHTML=`<p>Write the verse from memory.</p><textarea id="bibleTestAnswer" class="searchBox" rows="4"></textarea><button id="bibleCheckTest">Review</button><p id="bibleTestResult"></p>`;$("bibleCheckTest").onclick=()=>{$("bibleTestResult").textContent=$("bibleTestAnswer").value.trim()===full.trim()?"Correct — well memorized!":"Review the verse and try again.";};};}
+ if(tool==="search"){const wasOpen=!$("bibleSearchPanel").hidden;hideReaderPanels();$("bibleSearchPanel").hidden=wasOpen;}
  if(tool==="copy")await navigator.clipboard?.writeText(txt);
  if(tool==="share"){if(navigator.share)await navigator.share({title:$("publicBibleReaderTitle").textContent,text:txt});else await navigator.clipboard?.writeText(txt);}
- if(tool==="bookmark"){const st=bibleSaved();st[i]={...(st[i]||{}),bookmark:!st[i]?.bookmark};saveBibleSaved(st);renderPublicBibleReader();} if(tool==="image"){const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1080;const c=canvas.getContext("2d");c.fillStyle="#071326";c.fillRect(0,0,1080,1080);c.fillStyle="#e4c276";c.font="bold 48px sans-serif";c.textAlign="center";c.fillText("PENTEKOSTU MINISTRIES",540,100);c.fillStyle="#f7f4ec";c.font="38px sans-serif";const lines=txt.match(/.{1,34}/gu)||[txt];lines.slice(0,16).forEach((line,n)=>c.fillText(line,540,250+n*52));c.fillStyle="#e4c276";c.font="30px sans-serif";c.fillText($("publicBibleReaderTitle").textContent,540,990);const a=document.createElement("a");a.download="bible-verse.png";a.href=canvas.toDataURL("image/png");a.click();}
+ if(tool==="bookmark"){openReaderSymbols();return;} if(tool==="image"){if(typeof window.pentOpenVersePoster==="function"){window.pentOpenVersePoster(verse,$("publicBibleReaderTitle").textContent+" : "+displayVerseNumber(verse,i));return;}const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1080;const c=canvas.getContext("2d");c.fillStyle="#071326";c.fillRect(0,0,1080,1080);c.fillStyle="#e4c276";c.font="bold 48px sans-serif";c.textAlign="center";c.fillText("PENTEKOSTU MINISTRIES",540,100);c.fillStyle="#f7f4ec";c.font="38px sans-serif";const lines=txt.match(/.{1,34}/gu)||[txt];lines.slice(0,16).forEach((line,n)=>c.fillText(line,540,250+n*52));c.fillStyle="#e4c276";c.font="30px sans-serif";c.fillText($("publicBibleReaderTitle").textContent,540,990);const a=document.createElement("a");a.download="bible-verse.png";a.href=canvas.toDataURL("image/png");a.click();}
 });
 $("bibleSearchInput").addEventListener("input",()=>{const q=$("bibleSearchInput").value.trim().toLowerCase();$("bibleSearchResults").innerHTML=publicBibleDoc.verses.map((v,i)=>({v,i})).filter(x=>(x.v.te||"").toLowerCase().includes(q)||(x.v.en||"").toLowerCase().includes(q)||String(x.v.number).includes(q)).map(x=>`<button data-search-verse="${x.i}">${safeText(displayVerseNumber(x.v,x.i))}: ${safeText((x.v.te||x.v.en||"").slice(0,80))}</button>`).join("");});
 $("bibleSearchResults").addEventListener("click",e=>{const b=e.target.closest("[data-search-verse]");if(b)document.querySelector(`[data-verse-index="${b.dataset.searchVerse}"]`)?.scrollIntoView({behavior:"smooth"});});
@@ -1954,7 +2122,7 @@ $("bibleNotesList").addEventListener("click",e=>{const ed=e.target.closest("[dat
 /* Horizontal swipe only changes chapters. Vertical touch and wheel gestures are reserved for normal reading scroll. */
 let bibleTouchStart=null;
 $("bibleReader").addEventListener("touchstart",e=>{
- if(e.touches.length!==1||e.target.closest(".biblePickerPanel,.bibleReaderTools,.bibleExtraPanel,button,input,textarea")){
+ if(e.touches.length!==1||e.target.closest(".biblePickerPanel,#bibleQuickPopup,.bibleReaderTools,.bibleExtraPanel,button,input,textarea")){
   bibleTouchStart=null;return;
  }
  const t=e.touches[0];
@@ -2039,18 +2207,46 @@ if(window.__PENTEKOSTU_REMOVE_FALLBACK__)window.__PENTEKOSTU_REMOVE_FALLBACK__()
 import {getApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getFirestore,collection,getDocs,doc,setDoc,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const pDb=getFirestore(getApp());
-const pGet=async n=>(await getDocs(collection(pDb,n))).docs.map(d=>({id:d.id,...d.data()}));
+const pGet=async n=>window.pentPublicCollection?window.pentPublicCollection(n):(await getDocs(collection(pDb,n))).docs.map(d=>({id:d.id,...d.data()}));
 const pEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pPanel=document.getElementById('pentFeaturePanel'),pBody=document.getElementById('pentFeatureBody');let pTab='notifications',pPosterImage='';
+const pPanel=document.getElementById('pentFeaturePanel'),pBody=document.getElementById('pentFeatureBody');document.body.appendChild(pPanel);let pTab='notifications',pPosterImage='';
 const pBg=[
  ['Cross Sunrise','https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85'],['Open Bible','https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=900&q=85'],['Mountain Light','https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85'],['Golden Sky','https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=85'],['Blue Sea','https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=85'],['Forest','https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=85'],['Clouds','https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=900&q=85'],['Sunset','https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85'],['Navy Gold','navy'],['Heavenly Light','https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=85'],['Lake','https://images.unsplash.com/photo-1473116763249-2c1a5b1a4fauto=format&fit=crop&w=900&q=85'],['Desert','https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=85']
 ];
-function pTabUI(tab){pTab=tab;document.querySelectorAll('[data-pent-tab]').forEach(b=>b.classList.toggle('active',b.dataset.pentTab===tab));if(tab==='notifications')return pNotifications();if(tab==='live')return pLive();if(tab==='progress')return pProgress();pPoster();}
-async function pNotifications(){pBody.innerHTML='<p>Loading notifications…</p>';try{const rows=await pGet('websiteNotifications');pBody.innerHTML=rows.filter(x=>x.published!==false).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(x=>`<article style="padding:12px;border-bottom:1px solid #8e7848"><b>${pEsc(x.title)}</b><p>${pEsc(x.message)}</p><small class="muted">${pEsc(x.createdAt?.toDate?.().toLocaleString()||'')}</small><button data-p-read="${pEsc(x.id)}">Mark read</button></article>`).join('')||'<p>No notifications yet.</p>';const seen=JSON.parse(localStorage.getItem('pent_notifications_read')||'[]');document.querySelectorAll('[data-p-read]').forEach(b=>b.onclick=()=>{if(!seen.includes(b.dataset.pRead))seen.push(b.dataset.pRead);localStorage.setItem('pent_notifications_read',JSON.stringify(seen));b.textContent='Read ✓';});}catch(e){pBody.innerHTML='<p>Notifications are unavailable. Check internet and Firestore Rules.</p>';}}
-async function pLive(){try{const rows=await pGet('liveWorship'),x=rows.find(v=>v.active)||rows.sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0))[0];if(!x){pBody.innerHTML='<p>Live worship details will appear here.</p>';return;}const id=(x.youtubeUrl||'').match(/(?:youtu\.be\/|v=|live\/|embed\/)([\w-]{6,})/);pBody.innerHTML=`<h3>${pEsc(x.title||'Live Worship')}</h3><p>${pEsc(x.description||'')}</p><p>${x.active?'🔴 LIVE NOW':pEsc(x.status||'Upcoming / Offline')}</p>${id?`<iframe style="width:100%;aspect-ratio:16/9;border:0" allowfullscreen src="https://www.youtube-nocookie.com/embed/${id[1]}?rel=0"></iframe>`:'<p>Live video link will be available soon.</p>'}`;}catch(e){pBody.textContent='Live worship details are unavailable.';}}
+function pTabUI(tab){pTab=tab;document.querySelectorAll('[data-pent-tab]').forEach(b=>b.classList.toggle('active',b.dataset.pentTab===tab));if(tab==='notifications')return pNotifications();if(tab==='live')return pLive();if(tab==='progress')return pProgress();if(tab==='offline')return pOffline();pPoster();}
+async function pNotifications(){pBody.innerHTML='<p>Loading notifications…</p>';try{const rows=await pGet('notifications');pBody.innerHTML=rows.filter(x=>x.published!==false).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).map(x=>`<article style="padding:12px;border-bottom:1px solid #8e7848"><b>${pEsc(x.title)}</b><p>${pEsc(x.message)}</p><small class="muted">${pEsc(x.createdAt?.toDate?.().toLocaleString()||'')}</small><button data-p-read="${pEsc(x.id)}">Mark read</button></article>`).join('')||'<p>No notifications yet.</p>';const seen=JSON.parse(localStorage.getItem('pent_notifications_read')||'[]');document.querySelectorAll('[data-p-read]').forEach(b=>b.onclick=()=>{if(!seen.includes(b.dataset.pRead))seen.push(b.dataset.pRead);localStorage.setItem('pent_notifications_read',JSON.stringify(seen));b.textContent='Read ✓';});}catch(e){pBody.innerHTML='<p>Notifications are unavailable. Check internet and Firestore Rules.</p>';}}
+async function pLive(){if(!navigator.onLine){pBody.textContent='Live worship requires internet.';return;}try{const rows=await pGet('liveWorship'),x=rows.find(v=>v.active)||rows.sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0))[0];if(!x){pBody.innerHTML='<p>Live worship details will appear here.</p>';return;}const id=(x.youtubeUrl||'').match(/(?:youtu\.be\/|v=|live\/|embed\/)([\w-]{6,})/);pBody.innerHTML=`<h3>${pEsc(x.title||'Live Worship')}</h3><p>${pEsc(x.description||'')}</p><p>${x.active?'🔴 LIVE NOW':pEsc(x.status||'Upcoming / Offline')}</p>${id?`<iframe style="width:100%;aspect-ratio:16/9;border:0" allowfullscreen src="https://www.youtube-nocookie.com/embed/${id[1]}?rel=0"></iframe>`:'<p>Live video link will be available soon.</p>'}`;}catch(e){pBody.textContent='Live worship details are unavailable.';}}
 function pProgress(){const key='pent_bible_reading_progress';let data=JSON.parse(localStorage.getItem(key)||'{"done":[]}');const books=['ఆదికాండము','నిర్గమకాండము','లేవీయకాండము','సంఖ్యాకాండము','ద్వితీయోపదేశకాండము','యెహోషువ','న్యాయాధిపతులు','రూతు','1 సమూయేలు','2 సమూయేలు','1 రాజులు','2 రాజులు','1 దినవృత్తాంతములు','2 దినవృత్తాంతములు','ఎజ్రా','నెహెమ్యా','ఎస్తేరు','యోబు','కీర్తనలు','సామెతలు','ప్రసంగి','పరమగీతము','యెషయా','యిర్మీయా','విలాపవాక్యములు','యెహెజ్కేలు','దానియేలు','హోషేయ','యోవేలు','ఆమోసు','ఓబద్యా','యోనా','మీకా','నాహూము','హబక్కూకు','జెఫన్యా','హగ్గయి','జెకర్యా','మలాకీ','మత్తయి','మార్కు','లూకా','యోహాను','అపొస్తలుల కార్యములు','రోమీయులకు','1 కొరింథీయులకు','2 కొరింథీయులకు','గలతీయులకు','ఎఫెసీయులకు','ఫిలిప్పీయులకు','కొలొస్సయులకు','1 థెస్సలొనీకయులకు','2 థెస్సలొనీకయులకు','1 తిమోతికి','2 తిమోతికి','తీతుకు','ఫిలేమోనుకు','హెబ్రీయులకు','యాకోబు','1 పేతురు','2 పేతురు','1 యోహాను','2 యోహాను','3 యోహాను','యూదా','ప్రకటన గ్రంథము'];const pct=Math.round(data.done.length/66*100);pBody.innerHTML=`<h3>నా బైబిల్ పఠన ప్రగతి</h3><p>${data.done.length}/66 పుస్తకాలు · ${pct}% పూర్తి</p><progress max="66" value="${data.done.length}" style="width:100%"></progress><div class="featureGrid">${books.map((b,i)=>`<label style="padding:7px;border:1px solid #806d48;border-radius:8px"><input type="checkbox" data-progress="${i}" ${data.done.includes(i)?'checked':''}> ${b}</label>`).join('')}</div><p class="muted">ఈ పఠన ప్రగతి ఈ పరికరంలో భద్రపరచబడుతుంది.</p>`;pBody.querySelectorAll('[data-progress]').forEach(c=>c.onchange=()=>{const n=Number(c.dataset.progress);data.done=c.checked?[...new Set([...data.done,n])]:data.done.filter(x=>x!==n);localStorage.setItem(key,JSON.stringify(data));pProgress();});}
 async function pPoster(){let extra=[];try{extra=await pGet('posterBackgrounds');}catch{}const choices=[...pBg,...extra.map(x=>[x.name,x.imageUrl])];pBody.innerHTML=`<h3>Bible Poster Maker</h3><p class="muted">Background image ఎంచుకోండి లేదా మీ ఫోటో upload చేయండి.</p><div class="featureGrid" id="pPosterChoices">${choices.map((x,i)=>`<button class="posterChoice" data-poster="${i}" style="background-image:${x[1]==='navy'?'linear-gradient(135deg,#071326,#e4c276)':`url('${x[1]}')`}"><span>${x[0]}</span></button>`).join('')}</div><input id="pPosterUpload" type="file" accept="image/*"><input id="pPosterTe" placeholder="తెలుగు వాక్యం"><input id="pPosterEn" placeholder="English verse (optional)"><input id="pPosterRef" placeholder="Bible Reference"><button id="pPosterMake">Create Poster</button><button id="pPosterDownload">Download PNG</button><button id="pPosterShare">Share</button><canvas id="pPosterCanvas" width="1080" height="1350"></canvas>`;pBody.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>{pPosterImage=choices[Number(b.dataset.poster)][1];pBody.querySelectorAll('[data-poster]').forEach(x=>x.style.outline='');b.style.outline='3px solid #e4c276';});document.getElementById('pPosterUpload').onchange=e=>{const f=e.target.files[0];if(f){pPosterImage=URL.createObjectURL(f);}};document.getElementById('pPosterMake').onclick=async()=>{const c=document.getElementById('pPosterCanvas'),ctx=c.getContext('2d');ctx.fillStyle='#071326';ctx.fillRect(0,0,c.width,c.height);if(pPosterImage&&pPosterImage!=='navy'){try{const im=new Image();im.crossOrigin='anonymous';im.src=pPosterImage;await im.decode();const scale=Math.max(c.width/im.width,c.height/im.height);ctx.drawImage(im,(c.width-im.width*scale)/2,(c.height-im.height*scale)/2,im.width*scale,im.height*scale);}catch{}}ctx.fillStyle='#07132699';ctx.fillRect(0,0,1080,1350);try{const logo=new Image();logo.crossOrigin='anonymous';logo.src='https://raw.githubusercontent.com/sudarshan88860/word-of-god-telugu/main/IMG_20250809_162920.png';await logo.decode();ctx.drawImage(logo,455,135,170,170);}catch{}ctx.textAlign='center';ctx.fillStyle='#e4c276';ctx.font='bold 44px sans-serif';ctx.fillText('PENTEKOSTU MINISTRIES',540,365);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';const lines=(document.getElementById('pPosterTe').value+'\n'+document.getElementById('pPosterEn').value).split('\n');let y=520;for(const line of lines){if(!line)continue;ctx.fillText(line.slice(0,42),540,y);y+=75;}ctx.fillStyle='#e4c276';ctx.font='36px sans-serif';ctx.fillText(document.getElementById('pPosterRef').value,540,1190);ctx.font='25px sans-serif';ctx.fillText('PENTEKOSTU MINISTRIES OFFICIAL CHP',540,1290);};document.getElementById('pPosterDownload').onclick=()=>{const a=document.createElement('a');a.download='pentekostu-bible-poster.png';a.href=document.getElementById('pPosterCanvas').toDataURL('image/png');a.click();};document.getElementById('pPosterShare').onclick=async()=>{const c=document.getElementById('pPosterCanvas');c.toBlob(async blob=>{if(blob&&navigator.canShare?.({files:[new File([blob],'poster.png',{type:'image/png'})]}))await navigator.share({files:[new File([blob],'poster.png',{type:'image/png'})],title:'Bible Poster'});else alert('Download the poster and share it through WhatsApp.');});};}
+async function pOffline(){
+ const labels={bibleTeluguChapters:"తెలుగు బైబిల్",bibleEnglishChapters:"English Bible",bibleParallelChapters:"తెలుగు + English",gallery:"దేవుని వాగ్దానాలు / Gallery",songs:"పాటల సాహిత్యం",posterBackgrounds:"Poster Backgrounds",notifications:"Website Notifications"};
+ pBody.innerHTML='<h3>Offline Website</h3><p>ఇంటర్నెట్ ఉన్నప్పుడు Bible, వాగ్దానాలు, పాటల సాహిత్యం మరియు ఇతర పబ్లిక్ కంటెంట్ సేవ్ చేసుకోండి. వీడియోలు, Live Worship కోసం ఇంటర్నెట్ అవసరం.</p><p class="muted">మొత్తం Bible సేవ్ చేయడానికి డేటా, సమయం, పరికరంలో స్థలం అవసరం. పాటల ఆడియోను ఒక్కో పాట దగ్గర Save audio offline ద్వారా సేవ్ చేయండి. CORS అనుమతి ఉన్న ఫోటోలు మాత్రమే డౌన్‌లోడ్ అవుతాయి.</p><button id="pOfflineDownload">Download / Update Offline Content</button><p id="pOfflineState" role="status"></p><div id="pOfflineList"></div>';
+ const status=pBody.querySelector('#pOfflineState'),list=pBody.querySelector('#pOfflineList'),button=pBody.querySelector('#pOfflineDownload');
+ async function render(){
+  const rows=await Promise.all(Object.entries(labels).map(async ([key,label])=>{const data=await window.pentSavedCollection?.(key);return `<div style="padding:8px;border-bottom:1px solid #8e7848">${pEsc(label)} · ${data?`Saved (${data.rows.length})`:"Not saved"}</div>`;}));
+  if(list.isConnected)list.innerHTML=rows.join('');
+ }
+ await render();
+ button.onclick=async()=>{
+  if(!navigator.onLine){status.textContent="Connect to internet first.";return;}
+  if(typeof window.pentOfflineDownload!=="function"){status.textContent="Public app is not ready. Reload online.";return;}
+  button.disabled=true;
+  try{
+   const result=await window.pentOfflineDownload(msg=>status.textContent=msg);
+   status.textContent=result.failed.length?`Saved ${result.done}/${result.total} collections. Retry: ${result.failed.join(", ")}`:`Saved ${result.done}/${result.total} collections. Available text data is ready; some remote images or audio may still need internet.`;
+  }catch(e){status.textContent=e.message;}finally{button.disabled=false;await render();}
+ };
+}
+
+window.pentOpenVersePoster=async (verse,reference)=>{
+ pPanel.hidden=false;pTab='poster';
+ document.querySelectorAll('[data-pent-tab]').forEach(b=>b.classList.toggle('active',b.dataset.pentTab==='poster'));
+ await pPoster();
+ const te=document.getElementById('pPosterTe'),en=document.getElementById('pPosterEn'),ref=document.getElementById('pPosterRef');
+ if(te&&en&&ref){te.value=verse.te||'';en.value=verse.en||'';ref.value=reference;}
+};
 document.getElementById('pentFeatureLauncher').onclick=()=>{pPanel.hidden=false;pTabUI('notifications')};document.getElementById('pentFeatureClose').onclick=()=>pPanel.hidden=true;document.querySelectorAll('[data-pent-tab]').forEach(b=>b.onclick=()=>pTabUI(b.dataset.pentTab));
+if(new URLSearchParams(location.search).get('offline')==='1'){pPanel.hidden=false;pTabUI('offline');}
 </script>
 </body>
 </html>
