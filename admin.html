@@ -318,6 +318,37 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <button class="secondary" data-bible-mode="en">English Bible</button>
 <button class="secondary" data-bible-mode="te-en">తెలుగు + English (Auto)</button>
 </div>
+<div style="margin-top:18px;border-top:1px solid var(--line);padding-top:15px">
+<h3>బైబిల్ ప్రత్యేక నిర్వహణ | Bible Annotations</h3>
+<div class="bibleTabs" style="flex-direction:column">
+<button type="button" class="secondary" data-pent-anno="red" style="color:#ff7378">యేసుక్రీస్తు మాటలు | Red Words</button>
+<button type="button" class="secondary" data-pent-anno="blue" style="color:#70b6ff">వాగ్దాన వచనాలు | Blue Promises</button>
+<button type="button" class="secondary" data-pent-anno="notes">a, b, c, d — Footnotes Manager</button>
+<button type="button" class="secondary" id="pentIntroOpen">పుస్తక పరిచయం | Book Introduction</button>
+</div></div>
+<dialog id="pentAnnoDialog" aria-labelledby="pentAnnoTitle" style="width:min(96vw,740px);max-height:90dvh;overflow:auto;background:#102747;color:white;border:1px solid #e4c276;border-radius:15px;padding:16px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 id="pentAnnoTitle"></h2><button type="button" class="secondary" id="pentAnnoClose">✕ Close</button></div>
+<label for="pentAnnoLang">Bible language</label><select id="pentAnnoLang"><option value="te">తెలుగు</option><option value="en">English</option></select>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="pentAnnoBook">పుస్తకం | Book</label><select id="pentAnnoBook"></select></div><div><label for="pentAnnoChapter">అధ్యాయం | Chapter</label><select id="pentAnnoChapter"></select></div></div>
+<div id="pentAnnoNoteFilter" hidden><label for="pentAnnoFilter">Footnote status</label><select id="pentAnnoFilter"><option value="all">All markers</option><option value="pending">Pending explanation</option><option value="saved">Saved explanation</option></select></div>
+<button type="button" class="secondary" id="pentAnnoRefresh">Refresh uploaded chapters</button><p class="status" id="pentAnnoStatus" role="status"></p>
+<div id="pentAnnoResults"></div><div id="pentAnnoEdit"></div>
+</dialog>
+<dialog id="pentIntroDialog" aria-labelledby="pentIntroTitle" style="width:min(96vw,740px);max-height:90dvh;overflow:auto;background:#102747;color:white;border:1px solid #e4c276;border-radius:15px;padding:16px">
+<h2 id="pentIntroTitle">పుస్తక పరిచయం | Book Introduction</h2>
+<button type="button" class="secondary" id="pentIntroClose">← Back</button>
+<label for="pentIntroLang">భాష | Language</label>
+<select id="pentIntroLang"><option value="te">తెలుగు</option><option value="en">English</option></select>
+<label for="pentIntroBook">పుస్తకం | Book</label><select id="pentIntroBook"></select>
+<label for="pentIntroText">పరిచయం | Introduction</label>
+<textarea id="pentIntroText" rows="14" placeholder="పుస్తకం పూర్తి పరిచయాన్ని యథాతథంగా పేస్ట్ చేయండి / Paste the complete introduction"></textarea>
+<label for="pentIntroFile">లేదా TXT ఫైల్ | Or upload TXT</label>
+<input id="pentIntroFile" type="file" accept=".txt,text/plain">
+<button type="button" class="primary" id="pentIntroSave">Save / Update Introduction</button>
+<button type="button" class="danger" id="pentIntroDelete">Delete Introduction</button>
+<p class="status" id="pentIntroStatus" role="status" aria-live="polite"></p>
+<details><summary>Public Preview</summary><div id="pentIntroPreview" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.9;padding:12px 0"></div></details>
+</dialog>
 </div>
 <div class="card hidden" id="bibleBooksCard">
 <button class="backBtn" id="backToBibleModes">← Back to Bible Options</button>
@@ -419,7 +450,7 @@ PENTEKOSTU MINISTRIES OFFICIAL CHP
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,serverTimestamp,setDoc,getDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,serverTimestamp,setDoc,getDoc,runTransaction,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyCMuH5Dc9VjLoIFYAHqZe8UpkLdS3QaBl4",
@@ -984,6 +1015,35 @@ catch(e){console.error(e);showStatus("videoStatus","Delete failed.")}
 
 $("refreshVideos").addEventListener("click",loadVideos);
 
+/* PENTEKOSTU: published Bible annotations (source text is never rewritten). */
+const pentAnnotationKey=lang=>lang==="en"?"enAnnotations":"teAnnotations";
+const pentVerseText=(v,lang)=>String(v?.[lang]??v?.text??"");
+function pentAnnotations(v,lang){
+ const text=pentVerseText(v,lang),a=v?.[pentAnnotationKey(lang)];
+ return a&&a.text===text?{text,ranges:Array.isArray(a.ranges)?a.ranges:[],notes:Array.isArray(a.notes)?a.notes:[]}:{text,ranges:[],notes:[]};
+}
+function pentMarkers(text){
+ // Single Latin letters (including adjacent Telugu text) and Unicode superscripts.
+ // Multi-letter English words are not candidates.
+ const supers="ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ",letters="abcdefghijklmnoprstuvwxyz";
+ const out=[];
+ for(const m of String(text).matchAll(/(?<![A-Za-z])[a-z](?![A-Za-z])|[ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ]/g)){
+  const raw=m[0],start=m.index,letter=supers.includes(raw)?letters[supers.indexOf(raw)]:raw;
+  out.push({start,end:start+raw.length,letter,raw});
+ }
+ return out;
+}
+function pentValidRange(r,text){return r&&Number.isInteger(r.start)&&Number.isInteger(r.end)&&r.start>=0&&r.end>r.start&&r.end<=text.length&&["red","blue"].includes(r.color);}
+const pentNoteColors=["normal","red","blue","black"];
+function pentValidNote(n,text){return n&&Number.isInteger(n.start)&&Number.isInteger(n.end)&&n.start>=0&&n.end>n.start&&n.end<=text.length&&typeof n.letter==="string"&&text.slice(n.start,n.end)===n.raw&&typeof n.meaning==="string"&&n.meaning.trim();}
+function pentNewRange(ranges,start,end,color,text){
+ // Last explicitly applied color wins only within the selected range.
+ return [...ranges.filter(r=>pentValidRange(r,text)).flatMap(r=>{
+  if(r.end<=start||r.start>=end)return [r];
+  return [...(r.start<start?[{...r,end:start}]:[]),...(r.end>end?[{...r,start:end}]:[])];
+ }),{start,end,color}].sort((a,b)=>a.start-b.start||a.end-b.end);
+}
+
 /* THREE BIBLE MODES */
 const BIBLE_MODES={
 te:{label:"తెలుగు బైబిల్",collection:"bibleTeluguChapters",lang:"te"},
@@ -1276,10 +1336,14 @@ const aa=Number(String(a).split("-")[0]),bb=Number(String(b).split("-")[0]);
 return aa-bb||String(a).localeCompare(b,undefined,{numeric:true});
 });
 
+const teAnno=new Map((teDoc?.verses||[]).map(v=>[normalizeVerseNumber(v.number),v.teAnnotations]));
+const enAnno=new Map((enDoc?.verses||[]).map(v=>[normalizeVerseNumber(v.number),v.enAnnotations]));
 const verses=labels.map(number=>({
 number,
 te:teMap.get(number)||"",
-en:enMap.get(number)||""
+en:enMap.get(number)||"",
+...(teAnno.get(number)?{teAnnotations:teAnno.get(number)}:{}),
+...(enAnno.get(number)?{enAnnotations:enAnno.get(number)}:{})
 }));
 
 const meta=teDoc||enDoc;
@@ -1490,6 +1554,215 @@ reviewNote:tm.has(number)&&em.has(number)
 }));
 }
 
+/* Independent Admin annotation manager. Existing chapter collections and admin login are reused. */
+let pentAnnoType="red",pentAnnoRows=[],pentAnnoEntries=[],pentAnnoSelection=null,pentAnnoPage=0,pentAnnoLoadId=0,pentAnnoBusy=false;
+const pentAnnoDialog=$("pentAnnoDialog"),pentAnnoResults=$("pentAnnoResults"),pentAnnoEdit=$("pentAnnoEdit");
+const pentAnnoStatus=msg=>{$("pentAnnoStatus").textContent=msg};
+const pentAnnoLang=()=>$("pentAnnoLang").value;
+function pentAnnoAdmin(){return auth.currentUser?.uid===ADMIN_UID;}
+function pentAnnoChapterRef(entry){return doc(db,BIBLE_MODES[entry.lang].collection,entry.id);}
+function pentAnnoRefLabel(entry){const b=BIBLE_BOOKS.find(x=>x[0]===entry.bookId);return (b?.[1]||entry.bookId)+" "+entry.chapter+":"+entry.number;}
+function pentAnnoChapterOptions(){
+ const book=$("pentAnnoBook").value;
+ const rows=pentAnnoRows.filter(x=>!book||x.bookId===book);
+ const nums=[...new Set(rows.map(x=>Number(x.chapterNumber)))].sort((a,b)=>a-b);
+ $("pentAnnoChapter").innerHTML='<option value="">All uploaded chapters</option>'+nums.map(n=>'<option value="'+n+'">'+n+'</option>').join("");
+}
+function pentAnnoRender(reset=true){
+ if(reset){pentAnnoPage=0;pentAnnoSelection=null;pentAnnoEdit.innerHTML="";}
+ const book=$("pentAnnoBook").value,chapter=$("pentAnnoChapter").value,filter=$("pentAnnoFilter").value,lang=pentAnnoLang();
+ const rows=pentAnnoRows.filter(d=>(!book||d.bookId===book)&&(!chapter||String(d.chapterNumber)===chapter)).sort((a,b)=>BIBLE_BOOKS.findIndex(x=>x[0]===a.bookId)-BIBLE_BOOKS.findIndex(x=>x[0]===b.bookId)||Number(a.chapterNumber)-Number(b.chapterNumber));
+ pentAnnoEntries=[];
+ for(const d of rows){
+  for(const v of (Array.isArray(d.verses)?d.verses:[])){
+   const a=pentAnnotations(v,lang),text=a.text;
+   if(!text)continue;
+   const e={id:d.id,bookId:d.bookId,chapter:Number(d.chapterNumber),number:String(v.number),lang,text};
+   if(pentAnnoType==="notes"){
+    for(const marker of pentMarkers(text)){
+     const note=a.notes.find(n=>pentValidNote(n,text)&&n.start===marker.start&&n.end===marker.end);
+     if(filter==="saved"&&!note||filter==="pending"&&note)continue;
+     pentAnnoEntries.push({...e,marker,note,saved:!!note});
+    }
+   }else{
+    pentAnnoEntries.push({...e,saved:a.ranges.some(r=>pentValidRange(r,text)&&r.color===pentAnnoType)});
+   }
+  }
+ }
+ const per=70,last=Math.max(0,Math.ceil(pentAnnoEntries.length/per)-1);pentAnnoPage=Math.min(pentAnnoPage,last);
+ const start=pentAnnoPage*per,items=pentAnnoEntries.slice(start,start+per);
+ pentAnnoResults.innerHTML='<p class="small">'+pentAnnoEntries.length+' '+(pentAnnoType==="notes"?"markers":"verses")+' · '+(items.length?start+1:0)+'–'+(start+items.length)+'</p>'+
+ items.map((e,i)=>'<button type="button" class="secondary" style="display:block;width:100%;text-align:left;margin:4px 0;overflow-wrap:anywhere" data-pent-entry="'+(start+i)+'"><strong>'+safeText(pentAnnoRefLabel(e))+(e.marker?' · '+safeText(e.marker.letter):'')+'</strong> · '+(e.saved?'✓ Saved':'Pending')+'<br><small>'+safeText(e.marker?e.text.slice(Math.max(0,e.marker.start-35),e.marker.end+40):e.text.slice(0,100))+'</small></button>').join("")+
+ (items.length?'<div><button type="button" class="secondary" data-pent-page="-1" '+(pentAnnoPage===0?'disabled':'')+'>Previous</button><button type="button" class="secondary" data-pent-page="1" '+(pentAnnoPage===last?'disabled':'')+'>Next</button></div>':'<p class="small">No matching uploaded verses or markers.</p>');
+}
+async function pentAnnoLoad(){
+ if(!pentAnnoAdmin()){pentAnnoStatus("Admin login required.");return;}
+ const lang=pentAnnoLang(),loadId=++pentAnnoLoadId;
+ pentAnnoRows=[];pentAnnoEntries=[];pentAnnoSelection=null;pentAnnoResults.innerHTML="";pentAnnoEdit.innerHTML="";
+ pentAnnoStatus("Scanning uploaded "+(lang==="te"?"Telugu":"English")+" chapters…");
+ try{
+  const snap=await getDocs(collection(db,BIBLE_MODES[lang].collection));
+  if(loadId!==pentAnnoLoadId)return;
+  pentAnnoRows=snap.docs.map(d=>({...d.data(),id:d.id})).filter(d=>d.mode===lang&&BIBLE_BOOKS.some(b=>b[0]===d.bookId));
+  pentAnnoChapterOptions();pentAnnoRender();pentAnnoStatus(pentAnnoRows.length+" uploaded chapters scanned.");
+ }catch(e){if(loadId===pentAnnoLoadId){console.error(e);pentAnnoStatus("Could not load chapters. Check Firestore access / connection.");}}
+}
+document.querySelectorAll("[data-pent-anno]").forEach(b=>b.addEventListener("click",()=>{
+ if(!pentAnnoAdmin())return;
+ pentAnnoType=b.dataset.pentAnno;
+ $("pentAnnoTitle").textContent={red:"యేసుక్రీస్తు మాటలు — Red",blue:"వాగ్దాన వచనాలు — Blue",notes:"Footnotes — a, b, c, d"}[pentAnnoType];
+ $("pentAnnoLang").value="te";$("pentAnnoLang").disabled=pentAnnoType==="notes";
+ $("pentAnnoBook").innerHTML='<option value="">All 66 books</option>'+BIBLE_BOOKS.map(b=>'<option value="'+b[0]+'">'+safeText(b[1])+' / '+safeText(b[2])+'</option>').join("");
+ $("pentAnnoChapter").innerHTML='<option value="">All uploaded chapters</option>';
+ $("pentAnnoNoteFilter").hidden=pentAnnoType!=="notes";$("pentAnnoFilter").value="all";
+ pentAnnoDialog.showModal();pentAnnoLoad();
+}));
+$("pentAnnoClose").onclick=()=>{if(!pentAnnoBusy)pentAnnoDialog.close();};
+pentAnnoDialog.addEventListener("cancel",e=>{if(pentAnnoBusy)e.preventDefault();});
+$("pentAnnoLang").onchange=pentAnnoLoad;
+$("pentAnnoRefresh").onclick=pentAnnoLoad;
+$("pentAnnoBook").onchange=()=>{pentAnnoChapterOptions();pentAnnoRender();};
+$("pentAnnoChapter").onchange=()=>pentAnnoRender();
+$("pentAnnoFilter").onchange=()=>pentAnnoRender();
+pentAnnoResults.addEventListener("click",e=>{
+ const p=e.target.closest("[data-pent-page]"),b=e.target.closest("[data-pent-entry]");
+ if(p){pentAnnoPage+=Number(p.dataset.pentPage);pentAnnoRender(false);}
+ if(b&&!pentAnnoBusy)pentAnnoOpenEntry(pentAnnoEntries[Number(b.dataset.pentEntry)]);
+});
+function pentAnnoOpenEntry(entry){
+ if(!entry)return;pentAnnoSelection=entry;
+ const row=pentAnnoRows.find(d=>d.id===entry.id),v=row?.verses?.find(v=>String(v.number)===entry.number);
+ const a=pentAnnotations(v,entry.lang);
+ pentAnnoEdit.innerHTML='<hr><h3>'+safeText(pentAnnoRefLabel(entry))+'</h3>';
+ if(pentAnnoType==="notes"){
+  const m=entry.marker,n=a.notes.find(n=>pentValidNote(n,entry.text)&&n.start===m.start&&n.end===m.end);
+  pentAnnoEdit.innerHTML+='<p style="white-space:pre-wrap;line-height:1.85">'+safeText(entry.text.slice(0,m.start))+'<mark style="background:#e4c276;color:#071326;padding:2px 4px">'+safeText(m.raw)+'</mark>'+safeText(entry.text.slice(m.end))+'</p><label>అక్షరం '+safeText(m.letter)+' — వివరణ / Meaning</label><textarea id="pentAnnoMeaning" maxlength="4000" rows="5" placeholder="వివరణ నమోదు చేయండి"></textarea><label>Marker colour</label><select id="pentAnnoNoteColor"><option value="normal">Normal / Default</option><option value="red">Red</option><option value="blue">Blue</option><option value="black">Black</option></select><button type="button" class="primary" data-pent-save="note">Save explanation</button><button type="button" class="danger" data-pent-save="delete-note" '+(n?'':'disabled')+'>Delete explanation</button>';
+  $("pentAnnoMeaning").value=n?.meaning||"";$("pentAnnoNoteColor").value=pentNoteColors.includes(n?.color)?n.color:"normal";
+ }else{
+  pentAnnoEdit.innerHTML+='<label>Select the exact words below, or apply colour to the whole verse.</label><textarea id="pentAnnoVerseText" readonly rows="6" style="user-select:text;-webkit-user-select:text"></textarea><p class="small">Saved '+pentAnnoType+' portions: '+a.ranges.filter(r=>pentValidRange(r,entry.text)&&r.color===pentAnnoType).map(r=>safeText(entry.text.slice(r.start,r.end))).join(" · ")+'</p><button type="button" class="primary" data-pent-save="selection">Apply to selected words</button><button type="button" class="primary" data-pent-save="whole">Apply to full verse</button><button type="button" class="danger" data-pent-save="remove-color">Remove this colour</button>';
+  $("pentAnnoVerseText").value=entry.text;
+ }
+ pentAnnoEdit.insertAdjacentHTML("beforeend",'<p id="pentAnnoEditStatus" role="status" class="status"></p>');
+ pentAnnoEdit.scrollIntoView({behavior:"smooth",block:"start"});
+}
+pentAnnoEdit.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-pent-save]");if(!button||!pentAnnoSelection||pentAnnoBusy)return;
+ if(!pentAnnoAdmin()){pentAnnoStatus("Admin login required.");return;}
+ const e=pentAnnoSelection,action=button.dataset.pentSave,color=pentAnnoType,status=$("pentAnnoEditStatus");
+ let start=0,end=e.text.length,meaning="",noteColor="normal";
+ if(action==="selection"){start=$("pentAnnoVerseText").selectionStart;end=$("pentAnnoVerseText").selectionEnd;if(start===end){status.textContent="First select the words in the verse.";return;}}
+ if(action==="note"){meaning=$("pentAnnoMeaning").value.trim();noteColor=$("pentAnnoNoteColor").value;if(!meaning){status.textContent="Enter the explanation.";return;}}
+ if(action==="delete-note"&&!confirm("Delete this explanation? The original letter will remain."))return;
+ if(action==="remove-color"&&!confirm("Remove the selected colour from this verse?"))return;
+ pentAnnoBusy=true;button.disabled=true;status.textContent="Saving…";
+ try{
+  const key=pentAnnotationKey(e.lang),ref=pentAnnoChapterRef(e);
+  const saved=await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);if(!snap.exists())throw Error("Chapter was deleted. Refresh.");
+   const data=snap.data(),verses=[...(data.verses||[])],idx=verses.findIndex(v=>String(v.number)===e.number);
+   if(idx<0||pentVerseText(verses[idx],e.lang)!==e.text)throw Error("Verse text changed. Refresh before editing.");
+   const v=verses[idx],a=pentAnnotations(v,e.lang);
+   a.ranges=a.ranges.filter(r=>pentValidRange(r,e.text));a.notes=a.notes.filter(n=>pentValidNote(n,e.text));
+   if(action==="selection"||action==="whole")a.ranges=pentNewRange(a.ranges,start,end,color,e.text);
+   else if(action==="remove-color")a.ranges=a.ranges.filter(r=>r.color!==color);
+   else {
+    const m=e.marker;a.notes=a.notes.filter(n=>n.start!==m.start||n.end!==m.end);
+    if(action==="note")a.notes.push({...m,meaning,color:noteColor});
+   }
+   verses[idx]={...v,[key]:a};tx.update(ref,{verses,updatedAt:serverTimestamp()});return verses;
+  });
+  const row=pentAnnoRows.find(d=>d.id===e.id);if(row)row.verses=saved;
+  // Keep currently open chapter-editor data coherent.
+  if(bibleMode===e.lang&&selectedBook?.[0]===e.bookId&&Number(selectedChapter)===e.chapter&&bibleCurrentData)bibleCurrentData.verses=saved;
+  let warning="";try{await syncParallelBibleChapter(e.bookId,e.chapter);}catch(err){console.error(err);warning=" Source saved; combined Bible refresh failed. Check Firestore permissions.";}
+  pentAnnoRender(false);pentAnnoOpenEntry(e);$("pentAnnoEditStatus").textContent="Saved. Public Bible uses the same saved data."+warning;pentAnnoStatus("Saved successfully."+warning);
+ }catch(err){console.error(err);status.textContent=err?.message||"Save failed. Check connection and Firestore Rules.";}
+ finally{pentAnnoBusy=false;if(button.isConnected)button.disabled=false;}
+});
+
+
+/* Book introductions: independent of numbered chapters and annotations.
+   Keep one record per language/book in the existing language collection and
+   mirror the same record in the parallel collection in a single atomic batch. */
+const pentIntroDialog=$("pentIntroDialog"),pentIntroLang=$("pentIntroLang"),pentIntroBook=$("pentIntroBook"),pentIntroText=$("pentIntroText");
+let pentIntroBusy=false,pentIntroLoaded=false,pentIntroSaved="",pentIntroContext=null;
+const pentIntroStatus=message=>{$("pentIntroStatus").textContent=message;};
+function pentIntroId(lang,book){return "intro_"+lang+"_"+book;}
+function pentIntroSource(lang,book){return doc(db,BIBLE_MODES[lang].collection,pentIntroId(lang,book));}
+function pentIntroParallel(lang,book){return doc(db,BIBLE_MODES["te-en"].collection,pentIntroId(lang,book));}
+function pentIntroPreview(){$("pentIntroPreview").textContent=pentIntroText.value;}
+function pentIntroControls(busy){
+ pentIntroBusy=busy;
+ for(const id of ["pentIntroLang","pentIntroBook","pentIntroClose"])$(id).disabled=busy;
+ for(const id of ["pentIntroText","pentIntroFile","pentIntroSave"])$(id).disabled=busy||!pentIntroLoaded;
+ $("pentIntroDelete").disabled=busy||!pentIntroLoaded||!pentIntroSaved.trim();
+}
+function pentIntroMayLeave(){
+ return !pentIntroBusy&&(!pentIntroLoaded||pentIntroText.value===pentIntroSaved||confirm("Discard unsaved introduction changes?"));
+}
+async function pentIntroLoad(){
+ if(!pentAnnoAdmin())return;
+ pentIntroLoaded=false;pentIntroSaved="";pentIntroText.value="";$("pentIntroFile").value="";pentIntroPreview();
+ pentIntroContext={lang:pentIntroLang.value,book:pentIntroBook.value};
+ pentIntroControls(true);pentIntroStatus("Loading introduction…");
+ try{
+  const {lang,book}=pentIntroContext,snap=await getDoc(pentIntroSource(lang,book));
+  const data=snap.exists()?snap.data():null;
+  if(data&&(data.kind!=="bookIntroduction"||data.bookId!==book||data.language!==lang||typeof data.introduction!=="string"))throw Error("Invalid introduction record.");
+  pentIntroText.value=data?.introduction??"";pentIntroSaved=pentIntroText.value;pentIntroLoaded=true;pentIntroPreview();
+  pentIntroStatus(pentIntroSaved.trim()?"Saved introduction loaded. Edit or replace it.":"No introduction saved yet.");
+ }catch(e){console.error(e);pentIntroStatus("Could not load. Check Firestore access, then close and reopen to retry.");}
+ finally{pentIntroControls(false);}
+}
+$("pentIntroOpen").addEventListener("click",()=>{
+ if(!pentAnnoAdmin()||pentIntroDialog.open)return;
+ pentIntroLang.value="te";
+ pentIntroBook.innerHTML=BIBLE_BOOKS.map(b=>'<option value="'+safeText(b[0])+'">'+safeText(b[1])+' | '+safeText(b[2])+'</option>').join("");
+ pentIntroDialog.showModal();pentIntroLoad();
+});
+for(const el of [pentIntroBook,pentIntroLang])el.addEventListener("change",()=>{
+ if(!pentIntroMayLeave()){
+  if(pentIntroContext){pentIntroLang.value=pentIntroContext.lang;pentIntroBook.value=pentIntroContext.book;}
+  return;
+ }
+ pentIntroLoad();
+});
+$("pentIntroClose").addEventListener("click",()=>{if(pentIntroMayLeave())pentIntroDialog.close();});
+pentIntroDialog.addEventListener("cancel",e=>{if(!pentIntroMayLeave())e.preventDefault();});
+pentIntroText.addEventListener("input",pentIntroPreview);
+$("pentIntroFile").addEventListener("change",async()=>{
+ const input=$("pentIntroFile"),file=input.files[0];if(!file||!pentIntroLoaded||pentIntroBusy)return;
+ pentIntroControls(true);
+ try{
+  if(!/\.txt$/i.test(file.name)||file.size>750000)throw Error("Choose a TXT file under 750 KB.");
+  const text=(await file.text()).replace(/^\uFEFF/,"");
+  pentIntroText.value=text;pentIntroPreview();pentIntroStatus("TXT loaded. Save to publish.");
+ }catch(e){pentIntroStatus(e.message||"Could not read file.");}
+ finally{input.value="";pentIntroControls(false);}
+});
+async function pentIntroWrite(remove=false){
+ if(!pentAnnoAdmin()||pentIntroBusy||!pentIntroLoaded||!pentIntroContext)return;
+ const {lang,book}=pentIntroContext,text=pentIntroText.value;
+ if(!remove&&!text.trim()){pentIntroStatus("Enter introduction text, or use Delete to remove it.");return;}
+ if(!remove&&new TextEncoder().encode(text).length>750000){pentIntroStatus("Introduction must be under 750 KB (UTF-8).");return;}
+ if(remove&&!confirm("Delete this book introduction in "+(lang==="te"?"Telugu":"English")+"? Chapters and other language remain unchanged."))return;
+ pentIntroControls(true);pentIntroStatus(remove?"Deleting…":"Saving…");
+ try{
+  const batch=writeBatch(db),source=pentIntroSource(lang,book),parallel=pentIntroParallel(lang,book);
+  if(remove){batch.delete(source);batch.delete(parallel);}
+  else{
+   const data={kind:"bookIntroduction",bookId:book,language:lang,introduction:text,updatedAt:serverTimestamp()};
+   batch.set(source,data);batch.set(parallel,data);
+  }
+  await batch.commit();
+  pentIntroSaved=remove?"":text;pentIntroText.value=pentIntroSaved;pentIntroPreview();
+  pentIntroStatus(remove?"Deleted. Public Bible will skip this introduction.":"Saved. Public Bible will display this introduction automatically.");
+ }catch(e){console.error(e);pentIntroStatus("Save failed. Check Firestore rules and connection. Your text is still here.");}
+ finally{pentIntroControls(false);}
+}
+$("pentIntroSave").addEventListener("click",()=>pentIntroWrite(false));
+$("pentIntroDelete").addEventListener("click",()=>pentIntroWrite(true));
+
 /* SAVE WITH VALIDATION AND MISSING-NUMBER CONFIRMATION */
 
 $("saveBibleChapter").addEventListener("click",async()=>{
@@ -1590,7 +1863,15 @@ try{
 btn.disabled=true;
 showStatus("bibleStatus","Saving chapter...");
 
-await setDoc(doc(db,bibleCollection(),id),data,{merge:true});
+const sourceRef=doc(db,bibleCollection(),id);
+data.verses=await runTransaction(db,async tx=>{
+ const snap=await tx.get(sourceRef),prior=new Map((snap.exists()?snap.data().verses||[]:[]).map(v=>[String(v.number),v]));
+ const keep=data.verses.map(v=>{
+  const old=prior.get(String(v.number))||{};
+  return {...v,...(old.teAnnotations?{teAnnotations:old.teAnnotations}:{}),...(old.enAnnotations?{enAnnotations:old.enAnnotations}:{})};
+ });
+ tx.set(sourceRef,{...data,verses:keep},{merge:true});return keep;
+});
 
 let parallelSyncWarning="";
 
