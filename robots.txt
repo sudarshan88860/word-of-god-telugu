@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://sudarshan88860.github.io/word-of-god-telugu/sitemap.xml
