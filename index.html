@@ -767,9 +767,13 @@ footer strong{color:var(--gold)}
 #bibleReader .paletteLabel{font-size:12px;color:#f4dfac;margin:8px 0 3px}
 
 
-/* Book introduction: preserve the admin's complete text and line breaks. */
-#bibleReader .pentIntroContent{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.95;color:var(--text);padding:8px 2px 18px}
+/* Book introduction: retain normal body text; style headings and link same-book references. */
+#bibleReader .pentIntroContent{white-space:normal;overflow-wrap:anywhere;line-height:1.95;color:var(--text);padding:8px 2px 18px}
 #bibleReader .pentIntroContent + .pentIntroContent{border-top:1px solid var(--line);padding-top:18px}
+#bibleReader .pentIntroLine{min-height:1.55em;white-space:pre-wrap}
+#bibleReader .pentIntroHeading{display:inline-block;color:#e4c276;font-weight:700;text-decoration:underline;text-decoration-color:#e4c276;text-decoration-thickness:1.5px;text-underline-offset:5px;margin:7px 0 2px}
+#bibleReader .pentIntroRef{display:inline;padding:0 1px;border:0;background:transparent;color:#e4c276;font:inherit;font-weight:700;text-decoration:underline;text-decoration-color:#e4c276;text-underline-offset:3px;cursor:pointer}
+#bibleReader .pentIntroRef:focus-visible{outline:2px solid #e4c276;outline-offset:3px;border-radius:3px}
 #bibleReader .pentIntroNext{display:block;width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#102944;color:var(--gold2);font-size:15px;margin:12px 0;cursor:pointer}
 #bibleReader .pentIntroNext:disabled{opacity:.6;cursor:default}
 #bibleReader [hidden].pentIntroHidden,#bibleReader #bibleVerseSelectBtn[hidden]{display:none!important}
@@ -1950,6 +1954,45 @@ function pentApplyBibleRows(rows,loadId){
  }else if(changedIntro||changedChapters){renderBibleRails(!$("bibleVersePicker").hidden);}
 }
 function pentIntroLabel(){return publicBibleMode==="en"?"Introduction":publicBibleMode==="te-en"?"పరిచయం / Introduction":"పరిచయం";}
+// Recognise the book-introduction side headings; all explanatory matter stays normal text.
+const PENT_INTRO_HEADINGS=new Set([
+ "పుస్తకము పేరు","పుస్తకం పేరు","అర్థము","అర్థం","రచయిత","వ్రాయబడిన కాలము","వ్రాయబడిన కాలం",
+ "ముఖ్యమైన వచనాలు","ముఖ్య వచనాలు","ముఖ్యాంశాలు","ముఖ్య ఉద్దేశం","ముఖ్య ఉద్దేశము",
+ "ముఖ్య వ్యక్తులు","ముఖ్య ప్రదేశాలు","అధ్యాయాలు","ప్రధాన విభజన","ప్రత్యేకత",
+ "book name","meaning","author","date written","important verses","key verses",
+ "main themes","main purpose","key people","key places","chapters","outline","特色"
+]);
+function pentIntroHeadingMatch(line){
+ const trimmed=line.trim();
+ const m=trimmed.match(/^([^:：—–-]{2,48}?)(?:\s*[:：—–-]\s*(.*))?$/);
+ if(!m)return null;
+ const key=m[1].trim().toLocaleLowerCase();
+ return PENT_INTRO_HEADINGS.has(key)?{heading:m[1].trim(),rest:m[2]||""}:null;
+}
+function pentIntroAppendReferences(parent,text){
+ const re=/(?<![\w])([0-9]{1,3})\s*:\s*([0-9]{1,3})(?![\w])/g;
+ let last=0,match;
+ while((match=re.exec(text))){
+  parent.appendChild(document.createTextNode(text.slice(last,match.index)));
+  const button=document.createElement("button");button.type="button";button.className="pentIntroRef";
+  button.dataset.introChapter=match[1];button.dataset.introVerse=match[2];button.textContent=match[0].replace(/\s/g,"");
+  button.setAttribute("aria-label",`Open ${publicBibleMode==="en"?"chapter":"అధ్యాయం"} ${match[1]}, ${publicBibleMode==="en"?"verse":"వచనం"} ${match[2]} in this book`);
+  parent.appendChild(button);last=re.lastIndex;
+ }
+ parent.appendChild(document.createTextNode(text.slice(last)));
+}
+function pentIntroRenderText(container,source){
+ String(source??"").replace(/\r\n?/g,"\n").split("\n").forEach(line=>{
+  const row=document.createElement("div");row.className="pentIntroLine";
+  const heading=pentIntroHeadingMatch(line);
+  if(heading){
+   const title=document.createElement("span");title.className="pentIntroHeading";title.textContent=heading.heading;row.appendChild(title);
+   if(heading.rest){row.appendChild(document.createTextNode(" "));pentIntroAppendReferences(row,heading.rest);}
+  }else pentIntroAppendReferences(row,line);
+  if(!line.trim())row.innerHTML="&nbsp;";
+  container.appendChild(row);
+ });
+}
 function pentIntroRows(book){
  const langs=publicBibleMode==="te-en"?["te","en"]:[publicBibleMode];
  return langs.map(lang=>publicBibleIntroductions.find(row=>row.kind==="bookIntroduction"&&row.bookId===book?.[0]&&row.language===lang&&typeof row.introduction==="string"&&row.introduction.trim())).filter(Boolean);
@@ -1971,7 +2014,7 @@ function pentRenderIntroduction(){
  const list=$("publicBibleVerses");list.replaceChildren();
  for(const row of pentIntroRows(publicBibleBook)){
   const body=document.createElement("div");body.className="pentIntroContent";body.lang=row.language;
-  body.style.fontSize=bibleFontSize+"px";body.textContent=row.introduction;list.appendChild(body);
+  body.style.fontSize=bibleFontSize+"px";pentIntroRenderText(body,row.introduction);list.appendChild(body);
  }
  const next=document.createElement("button");next.type="button";next.className="pentIntroNext";
  const chapterOne=bibleChapterDocs().some(d=>Number(d.chapterNumber)===1);
@@ -2078,6 +2121,22 @@ $("publicBibleBooks").addEventListener("click",e=>{
 $("publicBibleChapters").addEventListener("click",e=>{
  const b=e.target.closest("[data-public-chapter]");if(!b||b.disabled)return;
  if(openBibleChapterDoc(publicBibleBook,b.dataset.publicChapter))go("bibleReader");
+});
+// A reference in an introduction is always resolved inside the current book.
+$("publicBibleVerses").addEventListener("click",e=>{
+ const ref=e.target.closest(".pentIntroRef");if(!ref)return;
+ e.preventDefault();e.stopPropagation();
+ const chapter=Number(ref.dataset.introChapter),verse=Number(ref.dataset.introVerse);
+ const target=publicBibleChapters.find(x=>x.mode===publicBibleMode&&x.bookId===publicBibleBook?.[0]&&Number(x.chapterNumber)===chapter);
+ if(!Number.isInteger(chapter)||chapter<1||chapter>Number(publicBibleBook?.[4])||!target){
+  alert(`ఈ పుస్తకంలోని ${chapter}వ అధ్యాయం ప్రస్తుతం అప్‌లోడ్ కాలేదు.`);return;
+ }
+ if(!openBibleChapterDoc(publicBibleBook,chapter)){alert("ఈ అధ్యాయం అందుబాటులో లేదు.");return;}
+ go("bibleReader");
+ const verses=Array.isArray(publicBibleDoc?.verses)?publicBibleDoc.verses:[];
+ const index=verses.findIndex((v,i)=>displayVerseNumber(v,i)===String(verse));
+ if(index<0){alert(`ఈ పుస్తకంలోని ${chapter}:${verse} వచనం ప్రస్తుతం అప్‌లోడ్ కాలేదు.`);return;}
+ selectPublicVerse(index,true);
 });
 /* Enhanced Bible Reader helpers */
 function bibleBookIndex(){return PUBLIC_BIBLE_BOOKS.findIndex(b=>b[0]===publicBibleBook?.[0]);}
