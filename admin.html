@@ -380,6 +380,14 @@ footer{text-align:center;padding:20px 12px;color:#d9bd7c;border-top:1px solid va
 <h2 id="bibleEditorTitle">Chapter Editor</h2>
 <label>Chapter Number</label>
 <input id="bibleChapterNumber" type="number" min="1" max="150" placeholder="Chapter number">
+<div id="bibleTeluguTitleEditor">
+<label>కీర్తన / అధ్యాయ శీర్షిక (Optional · తెలుగు)</label>
+<input id="bibleTeluguChapterTitle" type="text" maxlength="1000" placeholder="ఉదా: దావీదు కీర్తన">
+</div>
+<div id="bibleEnglishTitleEditor">
+<label>Chapter / Psalm Title (Optional · English)</label>
+<input id="bibleEnglishChapterTitle" type="text" maxlength="1000" placeholder="e.g. A Psalm of David">
+</div>
 <div id="bibleTeluguEditor">
 <label>తెలుగు వచనాలు</label>
 <input id="bibleTeluguFile" type="file" accept=".txt,text/plain">
@@ -1088,6 +1096,8 @@ if(!matches.length){
 }
 
 const out=[];
+/* Preserve the unnumbered Psalm/chapter heading before the first numbered verse. */
+out.chapterTitle=source.slice(0,matches[0].boundaryStart).trim();
 const seen=new Set();
 for(let i=0;i<matches.length;i++){
  const item=matches[i];
@@ -1355,6 +1365,10 @@ bookNameTe:teDoc?.bookNameTe||enDoc?.bookNameTe||"",
 bookNameEn:teDoc?.bookNameEn||enDoc?.bookNameEn||"",
 testament:teDoc?.testament||enDoc?.testament||"",
 chapterNumber:Number(chapter),
+chapterTitles:{
+ te:String(teDoc?.chapterTitles?.te||teDoc?.chapterTitle||""),
+ en:String(enDoc?.chapterTitles?.en||enDoc?.chapterTitle||"")
+},
 verses,
 updatedAt:serverTimestamp(),
 ...(parallelSnap.exists()?{}:{createdAt:serverTimestamp()})
@@ -1426,12 +1440,16 @@ const readOnly=!!mode.readOnly;
 
 $("bibleTeluguEditor").classList.toggle("hidden",mode.lang==="en");
 $("bibleEnglishEditor").classList.toggle("hidden",mode.lang==="te");
+$("bibleTeluguTitleEditor").classList.toggle("hidden",mode.lang==="en");
+$("bibleEnglishTitleEditor").classList.toggle("hidden",mode.lang==="te");
 
 $("bibleTeluguVerses").placeholder="1 తెలుగు వచనం";
 $("bibleEnglishVerses").placeholder="1 English verse text";
 
 $("bibleTeluguVerses").readOnly=readOnly;
 $("bibleEnglishVerses").readOnly=readOnly;
+$("bibleTeluguChapterTitle").disabled=readOnly;
+$("bibleEnglishChapterTitle").disabled=readOnly;
 
 $("uploadTeluguTxt").classList.toggle("hidden",readOnly);
 $("uploadEnglishTxt").classList.toggle("hidden",readOnly);
@@ -1455,6 +1473,8 @@ setBiblePage("bibleEditorCard",true);
 
 $("bibleTeluguVerses").value="";
 $("bibleEnglishVerses").value="";
+$("bibleTeluguChapterTitle").value="";
+$("bibleEnglishChapterTitle").value="";
 $("bibleTeluguFile").value="";
 $("bibleEnglishFile").value="";
 
@@ -1477,6 +1497,8 @@ const snap=await getDoc(doc(db,bibleCollection(),bibleDocId()));
 if(snap.exists()&&snap.data().mode===bibleMode){
 bibleCurrentData=snap.data();
 const verses=bibleCurrentData.verses||[];
+$("bibleTeluguChapterTitle").value=String(bibleCurrentData.chapterTitles?.te||bibleCurrentData.chapterTitle||bibleCurrentData.psalmTitle||bibleCurrentData.titleTe||"");
+$("bibleEnglishChapterTitle").value=String(bibleCurrentData.chapterTitles?.en||"");
 
 if(bibleMode==="te"){
 $("bibleTeluguVerses").value=verses.map(v=>v.number+" "+(v.te||"")).join("\n");
@@ -1556,6 +1578,8 @@ reviewNote:tm.has(number)&&em.has(number)
 
 /* Independent Admin annotation manager. Existing chapter collections and admin login are reused. */
 let pentAnnoType="red",pentAnnoRows=[],pentAnnoEntries=[],pentAnnoSelection=null,pentAnnoPage=0,pentAnnoLoadId=0,pentAnnoBusy=false;
+const pentAnnoSelectedKeys=new Set();
+const pentAnnoEntryKey=e=>`${e.id}|${e.number}|${e.lang}`;
 const pentAnnoDialog=$("pentAnnoDialog"),pentAnnoResults=$("pentAnnoResults"),pentAnnoEdit=$("pentAnnoEdit");
 const pentAnnoStatus=msg=>{$("pentAnnoStatus").textContent=msg};
 const pentAnnoLang=()=>$("pentAnnoLang").value;
@@ -1569,7 +1593,7 @@ function pentAnnoChapterOptions(){
  $("pentAnnoChapter").innerHTML='<option value="">All uploaded chapters</option>'+nums.map(n=>'<option value="'+n+'">'+n+'</option>').join("");
 }
 function pentAnnoRender(reset=true){
- if(reset){pentAnnoPage=0;pentAnnoSelection=null;pentAnnoEdit.innerHTML="";}
+ if(reset){pentAnnoPage=0;pentAnnoSelection=null;pentAnnoSelectedKeys.clear();pentAnnoEdit.innerHTML="";}
  const book=$("pentAnnoBook").value,chapter=$("pentAnnoChapter").value,filter=$("pentAnnoFilter").value,lang=pentAnnoLang();
  const rows=pentAnnoRows.filter(d=>(!book||d.bookId===book)&&(!chapter||String(d.chapterNumber)===chapter)).sort((a,b)=>BIBLE_BOOKS.findIndex(x=>x[0]===a.bookId)-BIBLE_BOOKS.findIndex(x=>x[0]===b.bookId)||Number(a.chapterNumber)-Number(b.chapterNumber));
  pentAnnoEntries=[];
@@ -1592,7 +1616,8 @@ function pentAnnoRender(reset=true){
  const per=70,last=Math.max(0,Math.ceil(pentAnnoEntries.length/per)-1);pentAnnoPage=Math.min(pentAnnoPage,last);
  const start=pentAnnoPage*per,items=pentAnnoEntries.slice(start,start+per);
  pentAnnoResults.innerHTML='<p class="small">'+pentAnnoEntries.length+' '+(pentAnnoType==="notes"?"markers":"verses")+' · '+(items.length?start+1:0)+'–'+(start+items.length)+'</p>'+
- items.map((e,i)=>'<button type="button" class="secondary" style="display:block;width:100%;text-align:left;margin:4px 0;overflow-wrap:anywhere" data-pent-entry="'+(start+i)+'"><strong>'+safeText(pentAnnoRefLabel(e))+(e.marker?' · '+safeText(e.marker.letter):'')+'</strong> · '+(e.saved?'✓ Saved':'Pending')+'<br><small>'+safeText(e.marker?e.text.slice(Math.max(0,e.marker.start-35),e.marker.end+40):e.text.slice(0,100))+'</small></button>').join("")+
+ (pentAnnoType!=="notes"?'<div class="secondary" style="padding:10px;border:1px solid #e4c276;border-radius:10px;margin:8px 0"><strong>Multiple selection · ఎంపిక చేసినవి: '+pentAnnoSelectedKeys.size+'</strong><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="secondary" data-pent-bulk="all">Select All</button><button type="button" class="secondary" data-pent-bulk="clear">Select None</button><input id="pentAnnoBulkCount" type="number" min="1" max="'+pentAnnoEntries.length+'" value="5" style="width:76px" aria-label="Number of verses"><button type="button" class="secondary" data-pent-bulk="first">Select first N</button><input id="pentAnnoRangeInput" type="text" placeholder="Verse range: 1-5, 10-12" style="width:150px" aria-label="Verse range"><button type="button" class="secondary" data-pent-bulk="range">Select range</button><button type="button" class="primary" data-pent-bulk="apply">Apply '+(pentAnnoType==="red"?"Red":"Blue")+' to selected</button><button type="button" class="danger" data-pent-bulk="remove">Remove colour</button></div></div>':'')+
+ items.map((e,i)=>'<div style="display:flex;gap:8px;align-items:flex-start;margin:5px 0;padding:7px;border:1px solid #ffffff22;border-radius:9px">'+(pentAnnoType!=="notes"?'<input type="checkbox" data-pent-select="'+(start+i)+'" '+(pentAnnoSelectedKeys.has(pentAnnoEntryKey(e))?'checked':'')+' aria-label="Select '+safeText(pentAnnoRefLabel(e))+'" style="width:20px;height:20px;flex:0 0 auto;margin-top:8px">':'')+'<button type="button" class="secondary" style="flex:1;min-width:0;text-align:left;overflow-wrap:anywhere" data-pent-entry="'+(start+i)+'"><strong>'+safeText(pentAnnoRefLabel(e))+(e.marker?' · '+safeText(e.marker.letter):'')+'</strong> · '+(e.saved?'✓ Saved':'Pending')+'<br><small>'+safeText(e.marker?e.text.slice(Math.max(0,e.marker.start-35),e.marker.end+40):e.text.slice(0,100))+'</small></button></div>').join("")+
  (items.length?'<div><button type="button" class="secondary" data-pent-page="-1" '+(pentAnnoPage===0?'disabled':'')+'>Previous</button><button type="button" class="secondary" data-pent-page="1" '+(pentAnnoPage===last?'disabled':'')+'>Next</button></div>':'<p class="small">No matching uploaded verses or markers.</p>');
 }
 async function pentAnnoLoad(){
@@ -1624,7 +1649,71 @@ $("pentAnnoRefresh").onclick=pentAnnoLoad;
 $("pentAnnoBook").onchange=()=>{pentAnnoChapterOptions();pentAnnoRender();};
 $("pentAnnoChapter").onchange=()=>pentAnnoRender();
 $("pentAnnoFilter").onchange=()=>pentAnnoRender();
+async function pentAnnoApplyBulk(remove=false){
+ if(pentAnnoType==="notes"||!pentAnnoSelectedKeys.size||pentAnnoBusy)return;
+ if(!pentAnnoAdmin()){pentAnnoStatus("Admin login required.");return;}
+ const chosen=pentAnnoEntries.filter(e=>pentAnnoSelectedKeys.has(pentAnnoEntryKey(e)));
+ if(!chosen.length)return;
+ const color=pentAnnoType,groups=new Map();
+ for(const entry of chosen){const key=entry.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(entry);}
+ if(!confirm((remove?"Remove "+color+" colour from ":"Apply "+color+" colour to ")+chosen.length+" selected verses?"))return;
+ pentAnnoBusy=true;pentAnnoStatus("Applying to "+chosen.length+" selected verses…");
+ try{
+  for(const [id,entries] of groups){
+   const first=entries[0],ref=pentAnnoChapterRef(first),saved=await runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);if(!snap.exists())throw Error("A chapter was deleted. Refresh and retry.");
+    const data=snap.data(),verses=[...(data.verses||[])];
+    for(const entry of entries){
+     const idx=verses.findIndex(v=>String(v.number)===entry.number);
+     if(idx<0||pentVerseText(verses[idx],entry.lang)!==entry.text)throw Error("Verse text changed in "+pentAnnoRefLabel(entry)+". Refresh and retry.");
+     const v=verses[idx],a=pentAnnotations(v,entry.lang);
+     a.ranges=a.ranges.filter(r=>pentValidRange(r,entry.text));
+     a.notes=a.notes.filter(n=>pentValidNote(n,entry.text));
+     if(remove)a.ranges=a.ranges.filter(r=>r.color!==color);
+     else a.ranges=pentNewRange(a.ranges,0,entry.text.length,color,entry.text);
+     verses[idx]={...v,[pentAnnotationKey(entry.lang)]:a};
+    }
+    tx.update(ref,{verses,updatedAt:serverTimestamp()});return verses;
+   });
+   const row=pentAnnoRows.find(d=>d.id===id);if(row)row.verses=saved;
+   if(bibleMode===first.lang&&selectedBook?.[0]===first.bookId&&Number(selectedChapter)===first.chapter&&bibleCurrentData)bibleCurrentData.verses=saved;
+  }
+  const chapters=[...new Map(chosen.map(e=>[e.bookId+"|"+e.chapter,e])).values()];
+  for(const e of chapters){try{await syncParallelBibleChapter(e.bookId,e.chapter);}catch(err){console.error("Parallel Bible sync",err);}}
+  pentAnnoSelectedKeys.clear();pentAnnoRender(false);
+  pentAnnoStatus((remove?"Colour removed from ":"Colour applied to ")+chosen.length+" verses.");
+ }catch(err){console.error(err);pentAnnoStatus(err?.message||"Bulk update failed. Check Firestore Rules and connection.");}
+ finally{pentAnnoBusy=false;}
+}
+pentAnnoResults.addEventListener("change",e=>{
+ const box=e.target.closest("[data-pent-select]");if(!box)return;
+ const entry=pentAnnoEntries[Number(box.dataset.pentSelect)];if(!entry)return;
+ if(box.checked)pentAnnoSelectedKeys.add(pentAnnoEntryKey(entry));else pentAnnoSelectedKeys.delete(pentAnnoEntryKey(entry));
+ pentAnnoRender(false);
+});
 pentAnnoResults.addEventListener("click",e=>{
+ const bulk=e.target.closest("[data-pent-bulk]");
+ if(bulk){
+  const action=bulk.dataset.pentBulk;
+  if(action==="all"){pentAnnoEntries.forEach(x=>pentAnnoSelectedKeys.add(pentAnnoEntryKey(x)));pentAnnoRender(false);}
+  if(action==="clear"){pentAnnoSelectedKeys.clear();pentAnnoRender(false);}
+  if(action==="first"){
+   const n=Math.max(1,Math.min(pentAnnoEntries.length,Number($("pentAnnoBulkCount")?.value)||5));
+   pentAnnoSelectedKeys.clear();pentAnnoEntries.slice(0,n).forEach(x=>pentAnnoSelectedKeys.add(pentAnnoEntryKey(x)));pentAnnoRender(false);
+  }
+  if(action==="range"){
+   const raw=$("pentAnnoRangeInput")?.value||"",ranges=[];
+   for(const part of raw.split(",")){const m=part.trim().match(/^(\\d+)(?:\\s*[-–]\\s*(\\d+))?$/);if(m){const a=Number(m[1]),b=Number(m[2]||m[1]);if(a>0&&b>=a)ranges.push([a,b]);}}
+   if(!ranges.length){pentAnnoStatus("Enter a range like 1-5, 10-12.");return;}
+   pentAnnoSelectedKeys.clear();
+   pentAnnoEntries.filter(x=>{const n=Number(String(x.number).split("-")[0]);return ranges.some(([a,b])=>n>=a&&n<=b);}).forEach(x=>pentAnnoSelectedKeys.add(pentAnnoEntryKey(x)));
+   pentAnnoRender(false);
+  }
+  if(action==="apply")pentAnnoApplyBulk(false);
+  if(action==="remove")pentAnnoApplyBulk(true);
+  return;
+ }
+
  const p=e.target.closest("[data-pent-page]"),b=e.target.closest("[data-pent-entry]");
  if(p){pentAnnoPage+=Number(p.dataset.pentPage);pentAnnoRender(false);}
  if(b&&!pentAnnoBusy)pentAnnoOpenEntry(pentAnnoEntries[Number(b.dataset.pentEntry)]);
@@ -1787,6 +1876,7 @@ if(mode.readOnly)return showStatus("bibleStatus","This combined Bible is generat
 let parsed={};
 let warnings=[];
 let verses=[];
+let chapterTitles={te:"",en:""};
 
 try{
 if(mode.lang==="te"){
@@ -1819,6 +1909,11 @@ warnings.push("Telugu is missing these verse labels: "+missingTelugu.join(", ")+
 }
 }
 
+/* Explicit title fields take priority; otherwise preserve the unnumbered text before verse 1. */
+chapterTitles={
+ te:String($("bibleTeluguChapterTitle").value||parsed.te?.chapterTitle||"").trim(),
+ en:String($("bibleEnglishChapterTitle").value||parsed.en?.chapterTitle||"").trim()
+};
 verses=collectBibleVerses(parsed);
 
 }catch(e){
@@ -1854,6 +1949,10 @@ bookNameTe:selectedBook[1],
 bookNameEn:selectedBook[2],
 testament:selectedBook[3],
 chapterNumber:chapter,
+chapterTitles:{
+ te:chapterTitles.te||String(bibleCurrentData?.chapterTitles?.te||""),
+ en:chapterTitles.en||String(bibleCurrentData?.chapterTitles?.en||"")
+},
 verses,
 updatedAt:serverTimestamp(),
 ...(bibleCurrentData?{}:{createdAt:serverTimestamp()})
@@ -1907,7 +2006,9 @@ const mode=BIBLE_MODES[bibleMode];
 
 $("bibleViewTitle").textContent=mode.label+" | "+selectedBook[1]+" "+selectedChapter;
 
-$("bibleVersesView").innerHTML=verses.map(v=>{
+const savedTitles=bibleCurrentData?.chapterTitles||{};
+const savedTitle=bibleMode==="en"?savedTitles.en:savedTitles.te;
+$("bibleVersesView").innerHTML=(savedTitle?'<div style="text-align:center;color:#e4c276;font-family:Georgia,serif;font-size:14px;font-weight:600;margin:4px 0 14px;white-space:pre-wrap">'+safeText(savedTitle)+'</div>':"")+verses.map(v=>{
 let body="";
 
 if(mode.lang==="te"){
