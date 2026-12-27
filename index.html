@@ -767,6 +767,13 @@ footer strong{color:var(--gold)}
 #bibleReader .paletteLabel{font-size:12px;color:#f4dfac;margin:8px 0 3px}
 
 
+/* Psalm/chapter superscription supplied by Admin: preserve its wording exactly. */
+#bibleReader .pentChapterTitle{
+ display:block;text-align:center;color:#e4c276;
+ font-family:Georgia,"Noto Serif Telugu",serif;font-size:.88em;
+ font-weight:600;letter-spacing:.015em;line-height:1.7;
+ margin:5px auto 16px;padding:2px 8px;white-space:pre-wrap;overflow-wrap:anywhere;
+}
 /* Book introduction: retain normal body text; style headings and link same-book references. */
 #bibleReader .pentIntroContent{white-space:normal;overflow-wrap:anywhere;line-height:1.95;color:var(--text);padding:8px 2px 18px}
 #bibleReader .pentIntroContent + .pentIntroContent{border-top:1px solid var(--line);padding-top:18px}
@@ -2266,7 +2273,15 @@ function renderPublicBibleReader(){
  const mode=PUBLIC_BIBLE_MODES[publicBibleMode],verses=Array.isArray(publicBibleDoc?.verses)?publicBibleDoc.verses:[],saved=bibleSaved();
  $("publicBibleReaderTitle").textContent=`${publicBibleMode==="en"?publicBibleBook[2]:publicBibleBook[1]} ${publicBibleMode==="en"?"Chapter":"అధ్యాయము"} ${publicBibleChapter}`;
  $("publicBibleReaderMode").textContent=mode.label;
- $("publicBibleVerses").innerHTML=verses.map((v,i)=>{
+ const titleData=publicBibleDoc?.chapterTitles||{};
+ const legacyTitle=publicBibleDoc?.chapterTitle||publicBibleDoc?.psalmTitle||publicBibleDoc?.heading||"";
+ const chapterTitle=publicBibleMode==="en"
+  ? String(titleData.en||publicBibleDoc?.titleEn||legacyTitle||"").trim()
+  : publicBibleMode==="te-en"
+   ? [String(titleData.te||publicBibleDoc?.titleTe||legacyTitle||"").trim(),String(titleData.en||publicBibleDoc?.titleEn||"").trim()].filter(Boolean).join("\n")
+   : String(titleData.te||publicBibleDoc?.titleTe||legacyTitle||"").trim();
+ const chapterTitleHtml=chapterTitle?`<div class="pentChapterTitle">${safeText(chapterTitle)}</div>`:"";
+ $("publicBibleVerses").innerHTML=chapterTitleHtml+verses.map((v,i)=>{
   const mark=saved[i]||{},no=safeText(displayVerseNumber(v,i));let content="";
   if(mode.lang==="te")content=`<div class="publicBibleText te">${pentPublishedText(v,"te",mark.editText??pentVerseText(v,"te"))}</div>`;
   else if(mode.lang==="en")content=`<div class="publicBibleText en">${pentPublishedText(v,"en",mark.editText??pentVerseText(v,"en"))}</div>`;
