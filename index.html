@@ -1923,6 +1923,8 @@ function pentApplyBibleRows(rows,loadId){
  const wasLoading=publicBibleModeLoading||!$("publicBibleBooks").querySelector("[data-public-book]");
  const oldIntro=JSON.stringify(pentIntroRows(publicBibleBook).map(x=>x.introduction));
  const oldVerses=JSON.stringify(publicBibleDoc?.verses||[]);
+ const oldTitle=JSON.stringify(publicBibleDoc?.chapterTitles||{});
+ const oldLegacyTitle=String(publicBibleDoc?.chapterTitle||publicBibleDoc?.psalmTitle||publicBibleDoc?.heading||publicBibleDoc?.titleTe||publicBibleDoc?.titleEn||"");
  const oldAvailable=publicBibleBook?JSON.stringify(bibleChapterDocs().map(d=>d.chapterNumber)):"";
  publicBibleIntroductions=rows.filter(x=>x.kind==="bookIntroduction");
  publicBibleChapters=rows.filter(x=>x.kind!=="bookIntroduction");
@@ -1951,11 +1953,19 @@ function pentApplyBibleRows(rows,loadId){
  if(!updated){clearPublicVerseSelection();publicBibleDoc=null;go("bibleChapters");return;}
  const selectedNumber=activePublicVerse===null?null:publicBibleDoc?.verses?.[activePublicVerse]?.number;
  publicBibleDoc=updated;
- if(oldVerses!==JSON.stringify(updated.verses||[])){
+ const titleChanged=
+  oldTitle!==JSON.stringify(updated.chapterTitles||{})||
+  oldLegacyTitle!==String(updated.chapterTitle||updated.psalmTitle||updated.heading||updated.titleTe||updated.titleEn||"");
+ if(oldVerses!==JSON.stringify(updated.verses||[])||titleChanged){
   const pos=$("bibleReader").scrollTop;
   const idx=selectedNumber==null?-1:(updated.verses||[]).findIndex(v=>String(v.number)===String(selectedNumber));
-  clearPublicVerseSelection();
-  activePublicVerse=idx<0?null:idx;
+  if(oldVerses!==JSON.stringify(updated.verses||[])){
+   clearPublicVerseSelection();
+   activePublicVerse=idx<0?null:idx;
+  }
+  // Re-render even when only the Admin-saved Psalm/chapter title changed.
+  // Previously title-only Firestore updates were not painted until the reader
+  // was reopened, because the live-sync check compared verse text only.
   renderPublicBibleReader();
   $("bibleReader").scrollTop=pos;
  }else if(changedIntro||changedChapters){renderBibleRails(!$("bibleVersePicker").hidden);}
